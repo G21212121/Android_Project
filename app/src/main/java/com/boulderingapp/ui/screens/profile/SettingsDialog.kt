@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.components
+package com.boulderingapp.ui.screens.profile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas

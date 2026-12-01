@@ -18,6 +18,24 @@ object PasswordValidator {
         }
         return validate(password, confirmPassword)
     }
+
+    fun validateChangePassword(
+        oldPassword: String,
+        newPassword: String,
+        confirmNewPassword: String
+    ): String? {
+        if (oldPassword.isBlank()) {
+            return "Old password cannot be empty"
+        }
+        val newPasswordError = validate(newPassword, confirmNewPassword)
+        if (newPasswordError != null) {
+            return newPasswordError
+        }
+        if (oldPassword == newPassword) {
+            return "New password must be different from old password"
+        }
+        return null
+    }
     fun validate(password: String, confirmPassword: String? = null): String? {
         if (password.isEmpty()) {
             return "Password cannot be empty"

@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.components
+package com.boulderingapp.ui.screens.profile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.boulderingapp.ui.components.TopSuccessBanner
 
 @Stable
 class SettingsState(
@@ -55,14 +56,17 @@ fun rememberSettingsState(
     )
 }
 
-/**
- * Pojedyncza funkcja wyświetlająca popout Settings nad całą aplikacją.
- */
+
+ // funkcja wyświetlająca popout Settings na całą aplikacją.
+
 @Composable
 fun SettingsHost(
     state: SettingsState,
     onLogout: () -> Unit
 ) {
+    var showChangePassword by remember { mutableStateOf(false) }
+    var showPasswordSuccess by remember { mutableStateOf(false) }
+
     if (state.isVisible) {
         SettingsDialog(
             isDarkTheme = state.isDarkTheme,
@@ -70,9 +74,7 @@ fun SettingsHost(
             onDismiss = state::dismiss,
             onToggleTheme = state::toggleTheme,
             onVolumeChange = state::updateVolume,
-            onChangePasswordClick = {
-                // TODO: Otwórz dialog zmiany hasła (PasswordValidator + FirebaseAuth)
-            },
+            onChangePasswordClick = { showChangePassword = true },
             onLogOutClick = {
                 state.dismiss()
                 // TODO: FirebaseAuth.getInstance().signOut()
@@ -80,11 +82,28 @@ fun SettingsHost(
             }
         )
     }
+
+    if (showChangePassword) {
+        ChangePasswordOverlay(
+            onNavigateBack = { showChangePassword = false },
+            onPasswordChanged = { oldPassword, newPassword ->
+                // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
+                showChangePassword = false
+                showPasswordSuccess = true
+            }
+        )
+    }
+
+    TopSuccessBanner(
+        visible = showPasswordSuccess,
+        message = "Your password was changed successfully",
+        onDismiss = { showPasswordSuccess = false }
+    )
 }
 
-/**
- * Opcjonalny gotowy pasek z ikoną zębatki.
- */
+
+ //  gotowy pasek z ikoną zębatki.
+
 @Composable
 fun SettingsTopBar(
     onSettingsClick: () -> Unit,

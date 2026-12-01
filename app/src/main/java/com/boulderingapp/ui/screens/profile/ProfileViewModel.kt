@@ -27,6 +27,16 @@ class ProfileViewModel @Inject constructor(
         loadProfileData(period)
     }
 
+    fun onAvatarSelected(avatarUri: String) {
+        _uiState.update { it.copy(avatarUrl = avatarUri) }
+        // TODO: Zapisać plik / wysłać zdjęcie do Firebase Storage i zapisać URL w bazie
+    }
+
+    fun onAvatarReset() {
+        _uiState.update { it.copy(avatarUrl = null) }
+        // TODO: Usunąć zdjęcie z Firebase Storage i wyczyścić URL w bazie
+    }
+
     private fun loadProfileData(period: TimePeriod) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }

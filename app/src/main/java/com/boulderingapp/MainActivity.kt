@@ -9,8 +9,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.boulderingapp.ui.components.SettingsHost
-import com.boulderingapp.ui.components.rememberSettingsState
+import com.boulderingapp.ui.screens.profile.SettingsHost
+import com.boulderingapp.ui.screens.profile.rememberSettingsState
 import com.boulderingapp.ui.screens.auth.ForgotPasswordScreen
 import com.boulderingapp.ui.screens.auth.LoginScreen
 import com.boulderingapp.ui.screens.auth.RegisterScreen
@@ -18,6 +18,12 @@ import com.boulderingapp.ui.screens.auth.ResetPasswordScreen
 import com.boulderingapp.ui.screens.auth.StartingScreen
 import com.boulderingapp.ui.screens.profile.ProfileScreen
 import com.boulderingapp.ui.screens.profile.ProfileViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.boulderingapp.ui.screens.profile.EditProfileDialog
+import com.boulderingapp.ui.screens.profile.ChangePasswordOverlay
+import com.boulderingapp.ui.components.TopSuccessBanner
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,12 +36,14 @@ class MainActivity : ComponentActivity() {
                 navController = navController,
                 startDestination = "starting_screen"
             ) {
+
                 composable("starting_screen") {
                     StartingScreen(
                         onNavigateToLogin = { navController.navigate("login_screen") },
                         onNavigateToRegister = { navController.navigate("register_screen") }
                     )
                 }
+
                 composable("login_screen") {
                     LoginScreen(
                         onNavigateToRegister = { navController.navigate("register_screen") },
@@ -50,12 +58,14 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
+
                 composable("register_screen") {
                     RegisterScreen(
                         onNavigateToLogin = { navController.navigate("login_screen") },
                         onNavigateToStart = { navController.navigate("starting_screen") }
                     )
                 }
+
                 composable("forgot_password_screen") {
                     ForgotPasswordScreen(
                         onNavigateBack = { navController.popBackStack() },
@@ -63,25 +73,62 @@ class MainActivity : ComponentActivity() {
                         onNavigateToResetPassword = { navController.navigate("reset_password_screen") }
                     )
                 }
+
                 composable("reset_password_screen") {
                     ResetPasswordScreen(
                         onNavigateBack = { navController.popBackStack() }
                     )
                 }
+
                 composable("profile_screen") {
                     val viewModel: ProfileViewModel = viewModel()
                     val uiState by viewModel.uiState.collectAsState()
+                    var showEditProfile by remember { mutableStateOf(false) }
+                    var showChangePassword by remember { mutableStateOf(false) }
+                    var showPasswordSuccess by remember { mutableStateOf(false) }
 
                     ProfileScreen(
                         uiState = uiState,
                         onPeriodSelected = viewModel::onPeriodSelected,
-                        onEditProfileClick = {
-                            // TODO: navController.navigate("edit_profile_screen")
-                        },
+                        onEditProfileClick = { showEditProfile = true },
                         onSettingsClick = settingsState::open
+                    )
+
+                    if (showEditProfile) {
+                        EditProfileDialog(
+                            avatarUrl = uiState.avatarUrl,
+                            onDismiss = { showEditProfile = false },
+                            onAvatarSelected = viewModel::onAvatarSelected,
+                            onResetAvatarClick = viewModel::onAvatarReset,
+                            onChangeNameClick = {
+                                // TODO: Otworzyć ekran/popout zmiany nazwy użytkownika
+                            },
+                            onChangeEmailClick = {
+                                // TODO: Otworzyć ekran/popout zmiany adresu e-mail
+                            },
+                            onChangePasswordClick = { showChangePassword = true }
+                        )
+                    }
+
+                    if (showChangePassword) {
+                        ChangePasswordOverlay(
+                            onNavigateBack = { showChangePassword = false },
+                            onPasswordChanged = { oldPassword, newPassword ->
+                                // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
+                                showChangePassword = false
+                            }
+                        )
+                    }
+
+                    TopSuccessBanner(
+                        visible = showPasswordSuccess,
+                        message = "Your password was changed successfully",
+                        onDismiss = { showPasswordSuccess = false }
                     )
                 }
             }
+
+
 
             SettingsHost(
                 state = settingsState,
