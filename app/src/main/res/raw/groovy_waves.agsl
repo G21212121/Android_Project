@@ -74,10 +74,7 @@ half4 main(float2 fragCoord) {
                + fbm(vec2(sc.x * 1.5 + 5.0 + tOffX, sc.y * 1.0 + 3.0 + tOffY)) * waviness * 1.5;
     float displaced = bandY + disp * numBands * 0.3;
 
-    int bandIdx = int(floor(displaced));
-    if (bandIdx < 0) {
-        bandIdx += 4;
-    }
+    int bandIdx = int(mod(floor(displaced), 4.0));
 
     half4 col = bgColor;
     if (bandIdx == 0) {

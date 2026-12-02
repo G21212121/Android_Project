@@ -96,13 +96,12 @@ class MainActivity : ComponentActivity() {
 
                     if (showEditProfile) {
                         EditProfileDialog(
+                            currentName = uiState.username,
                             avatarUrl = uiState.avatarUrl,
                             onDismiss = { showEditProfile = false },
                             onAvatarSelected = viewModel::onAvatarSelected,
                             onResetAvatarClick = viewModel::onAvatarReset,
-                            onChangeNameClick = {
-                                // TODO: Otworzyć ekran/popout zmiany nazwy użytkownika
-                            },
+                            onNameSaved = viewModel :: onUsernameChanged,
                             onChangeEmailClick = {
                                 // TODO: Otworzyć ekran/popout zmiany adresu e-mail
                             },

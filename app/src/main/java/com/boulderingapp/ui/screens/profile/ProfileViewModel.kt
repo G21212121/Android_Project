@@ -32,6 +32,13 @@ class ProfileViewModel @Inject constructor(
         // TODO: Zapisać plik / wysłać zdjęcie do Firebase Storage i zapisać URL w bazie
     }
 
+    fun onUsernameChanged(newUsernme: String){
+        val trimmed = newUsernme.trim()
+        if (trimmed.isNotEmpty()){
+            _uiState.update { it.copy(username = trimmed)}
+            // TODO: Zapisać nową nazwe użytkownika w Backendzie
+        }
+    }
     fun onAvatarReset() {
         _uiState.update { it.copy(avatarUrl = null) }
         // TODO: Usunąć zdjęcie z Firebase Storage i wyczyścić URL w bazie
