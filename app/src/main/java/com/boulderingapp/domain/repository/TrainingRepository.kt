@@ -1,5 +1,15 @@
 package com.boulderingapp.domain.repository
 
-interface TrainingRepository {
+import com.boulderingapp.domain.model.TrainingSession
+import kotlinx.coroutines.flow.Flow
 
+interface TrainingRepository {
+    fun getActiveSession(): Flow<TrainingSession?>
+    fun getFinishedSessions(): Flow<List<TrainingSession>>
+    suspend fun getSessionById(sessionId: String): TrainingSession?
+    suspend fun startSession(session: TrainingSession)
+    suspend fun updateActiveSession(session: TrainingSession)
+    suspend fun finishActiveSession(durationSeconds: Long)
+    suspend fun discardActiveSession()
+    suspend fun deleteSession(sessionId: String)
 }
