@@ -1,4 +1,5 @@
 package com.boulderingapp.domain.repository
 
-class TrainingRepository {
+interface TrainingRepository {
+
 }
