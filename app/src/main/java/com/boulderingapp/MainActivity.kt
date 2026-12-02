@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -24,7 +24,9 @@ import androidx.compose.runtime.setValue
 import com.boulderingapp.ui.screens.profile.EditProfileDialog
 import com.boulderingapp.ui.screens.profile.ChangePasswordOverlay
 import com.boulderingapp.ui.components.TopSuccessBanner
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,7 +83,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 composable("profile_screen") {
-                    val viewModel: ProfileViewModel = viewModel()
+                    val viewModel: ProfileViewModel = hiltViewModel()
                     val uiState by viewModel.uiState.collectAsState()
                     var showEditProfile by remember { mutableStateOf(false) }
                     var showChangePassword by remember { mutableStateOf(false) }

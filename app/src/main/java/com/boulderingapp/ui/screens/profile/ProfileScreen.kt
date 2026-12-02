@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.boulderingapp.R
+import com.boulderingapp.domain.model.ClimbGrade
+import com.boulderingapp.domain.model.GradePyramidItem
+import com.boulderingapp.domain.model.TimePeriod
 import com.boulderingapp.ui.components.AppBackground
 
 private val CardDarkBg = Color(0xFF262728).copy(alpha = 0.94f)
@@ -86,7 +89,7 @@ fun ProfileScreen(
                     ProfileHeaderCard(
                         username = uiState.username,
                         avatarUrl = uiState.avatarUrl,
-                        highestGrade = uiState.highestGrade,
+                        highestGrade = uiState.highestGrade?.label ?: "-",
                         onEditProfileClick = onEditProfileClick
                     )
                 }
@@ -305,7 +308,7 @@ private fun GradePyramidCard(
             ) {
                 items.forEach { item ->
                     Text(
-                        text = item.grade,
+                        text = item.grade.label,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         color = Color(0xFFD6D6D6),
@@ -431,11 +434,23 @@ fun ProfileScreenPreview() {
         uiState = ProfileUiState(
             username = "Profile name",
             avatarUrl = null,
-            highestGrade = "6A+",
+            highestGrade = ClimbGrade.G6B,
             selectedPeriod = TimePeriod.TOTAL,
             topCount = 303,
             flashCount = 147,
-            gradePyramid = defaultGradePyramid(),
+            gradePyramid = listOf(
+                GradePyramidItem(ClimbGrade.G4C, 3),
+                GradePyramidItem(ClimbGrade.G5A, 16),
+                GradePyramidItem(ClimbGrade.G5A_PLUS, 8),
+                GradePyramidItem(ClimbGrade.G5B, 24),
+                GradePyramidItem(ClimbGrade.G5B_PLUS, 12),
+                GradePyramidItem(ClimbGrade.G5C, 29),
+                GradePyramidItem(ClimbGrade.G5C_PLUS, 43),
+                GradePyramidItem(ClimbGrade.G6A, 51),
+                GradePyramidItem(ClimbGrade.G6A_PLUS, 29),
+                GradePyramidItem(ClimbGrade.G6B, 9),
+                GradePyramidItem(ClimbGrade.G6B_PLUS, 0)
+            ),
             isLoading = false
         ),
         onPeriodSelected = {},
