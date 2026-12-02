@@ -1,0 +1,25 @@
+package com.boulderingapp.di
+
+import com.boulderingapp.data.repository.FakeTrainingRepository
+import com.boulderingapp.domain.repository.TrainingRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * Moduł Hilt wiążący interfejsy repozytoriów z ich implementacjami.
+ * Gdy pojawi się Room / backend, wystarczy podmienić tutaj implementację
+ * bez zmieniania ViewModeli i ekranów.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindTrainingRepository(
+        impl: FakeTrainingRepository
+    ): TrainingRepository
+}
