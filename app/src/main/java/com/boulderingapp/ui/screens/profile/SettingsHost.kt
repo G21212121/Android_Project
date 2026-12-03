@@ -8,9 +8,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.components.TopSuccessBanner
+import com.boulderingapp.ui.theme.BoulderingTheme
 
 @Stable
 class SettingsState(
@@ -120,7 +120,7 @@ fun SettingsTopBar(
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = "Settings",
-                tint = Color(0xFFBDBDBD),
+                tint = BoulderingTheme.colors.textMuted,
                 modifier = Modifier.size(34.dp)
             )
         }

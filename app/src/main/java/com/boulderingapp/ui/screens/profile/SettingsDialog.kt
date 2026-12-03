@@ -20,18 +20,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.BoulderingButtonDefaults
+import com.boulderingapp.ui.theme.BoulderingTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-
-private val DialogBg = Color(0xFF2B2B2B)
-private val DialogBorder = Color(0xFF555555)
-private val ActionRed = Color(0xFFA81212)
-private val ThemeAccentBlue = Color(0xFF3B49DF)
-private val LightGreyButton = Color(0xFFE0E0E0)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,6 +40,8 @@ fun SettingsDialog(
     onChangePasswordClick: () -> Unit,
     onLogOutClick: () -> Unit
 ) {
+    val colors = BoulderingTheme.colors
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -53,8 +51,8 @@ fun SettingsDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 36.dp),
             shape = RoundedCornerShape(20.dp),
-            color = DialogBg,
-            border = BorderStroke(1.dp, DialogBorder)
+            color = colors.dialogContainer,
+            border = BorderStroke(1.dp, colors.dialogBorder)
         ) {
             Column(
                 modifier = Modifier
@@ -69,8 +67,8 @@ fun SettingsDialog(
                 ) {
                     Text(
                         text = "Settings",
-                        color = Color.White,
-                        fontSize = 20.sp,
+                        color = colors.textPrimary,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
 
@@ -78,14 +76,14 @@ fun SettingsDialog(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(ActionRed)
+                            .background(colors.dangerContainer)
                             .clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close settings",
-                            tint = Color.White,
+                            tint = colors.dangerContent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -100,22 +98,20 @@ fun SettingsDialog(
                         .fillMaxWidth()
                         .height(44.dp),
                     shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = ThemeAccentBlue
-                    ),
+                    colors = BoulderingButtonDefaults.themeToggleColors(),
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
                     ThemeIcon(
                         isDarkTheme = isDarkTheme,
-                        tint = ThemeAccentBlue,
+                        tint = colors.themeToggleContent,
+                        cutoutColor = colors.themeToggleContainer,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Theme",
-                        color = ThemeAccentBlue,
-                        fontSize = 15.sp,
+                        color = colors.themeToggleContent,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -130,13 +126,13 @@ fun SettingsDialog(
                 ) {
                     Text(
                         text = "Volume",
-                        color = Color(0xFFE0E0E0),
-                        fontSize = 14.sp
+                        color = colors.textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
                         text = "${(volume * 100).toInt()}%",
-                        color = Color(0xFFE0E0E0),
-                        fontSize = 14.sp
+                        color = colors.textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
 
@@ -147,15 +143,15 @@ fun SettingsDialog(
                         .fillMaxWidth()
                         .height(28.dp),
                     colors = SliderDefaults.colors(
-                        thumbColor = Color.White,
-                        activeTrackColor = Color.White,
-                        inactiveTrackColor = Color(0xFF555555)
+                        thumbColor = colors.sliderActive,
+                        activeTrackColor = colors.sliderActive,
+                        inactiveTrackColor = colors.sliderInactive
                     ),
                     thumb = {
                         Box(
                             modifier = Modifier
                                 .size(10.dp)
-                                .background(Color.White, CircleShape)
+                                .background(colors.sliderActive, CircleShape)
                         )
                     }
                 )
@@ -169,15 +165,11 @@ fun SettingsDialog(
                         .fillMaxWidth()
                         .height(44.dp),
                     shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LightGreyButton,
-                        contentColor = Color(0xFF1A1A1A)
-                    )
+                    colors = BoulderingButtonDefaults.primaryActionColors()
                 ) {
                     Text(
                         text = "CHANGE PASSWORD",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
 
@@ -190,15 +182,11 @@ fun SettingsDialog(
                         .fillMaxWidth()
                         .height(44.dp),
                     shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ActionRed,
-                        contentColor = Color.White
-                    )
+                    colors = BoulderingButtonDefaults.dangerActionColors()
                 ) {
                     Text(
                         text = "LOG OUT",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             }
@@ -210,6 +198,7 @@ fun SettingsDialog(
 private fun ThemeIcon(
     isDarkTheme: Boolean,
     tint: Color,
+    cutoutColor: Color,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
@@ -243,7 +232,7 @@ private fun ThemeIcon(
             val moonRadius = size.minDimension * 0.4f
             drawCircle(color = tint, radius = moonRadius, center = center)
             drawCircle(
-                color = Color.White,
+                color = cutoutColor,
                 radius = moonRadius * 0.85f,
                 center = Offset(center.x + moonRadius * 0.45f, center.y - moonRadius * 0.25f)
             )
@@ -254,13 +243,15 @@ private fun ThemeIcon(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun SettingsDialogPreview() {
-    SettingsDialog(
-        isDarkTheme = true,
-        volume = 0.75f,
-        onDismiss = {},
-        onToggleTheme = {},
-        onVolumeChange = {},
-        onChangePasswordClick = {},
-        onLogOutClick = {}
-    )
+    BoulderingAppTheme {
+        SettingsDialog(
+            isDarkTheme = true,
+            volume = 0.75f,
+            onDismiss = {},
+            onToggleTheme = {},
+            onVolumeChange = {},
+            onChangePasswordClick = {},
+            onLogOutClick = {}
+        )
+    }
 }

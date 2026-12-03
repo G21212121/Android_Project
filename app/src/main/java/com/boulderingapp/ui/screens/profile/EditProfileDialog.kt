@@ -24,25 +24,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.boulderingapp.R
-
-private val EditDialogBg = Color(0xFF2B2B2B)
-private val EditDialogBorder = Color(0xFF555555)
-private val CloseRed = Color(0xFFA81212)
-private val ActionButtonGrey = Color(0xFFE0E0E0)
-private val ActionButtonText = Color(0xFF1A1A1A)
+import com.boulderingapp.ui.theme.BoulderingButtonDefaults
+import com.boulderingapp.ui.theme.BoulderingTheme
 
 @Composable
 fun EditProfileDialog(
@@ -55,6 +47,8 @@ fun EditProfileDialog(
     onChangeEmailClick: () -> Unit,
     onChangePasswordClick: () -> Unit
 ) {
+    val colors = BoulderingTheme.colors
+
     // Systemowy selektor zdjęć (galeria) — zwraca Uri wybranego obrazu
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -63,7 +57,7 @@ fun EditProfileDialog(
             onAvatarSelected(uri.toString())
         }
     }
-    var isEditingName by remember {mutableStateOf(false)}
+    var isEditingName by remember { mutableStateOf(false) }
     var editedName by remember(currentName) { mutableStateOf(currentName) }
 
     Dialog(
@@ -75,8 +69,8 @@ fun EditProfileDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 36.dp),
             shape = RoundedCornerShape(20.dp),
-            color = EditDialogBg,
-            border = BorderStroke(1.dp, EditDialogBorder)
+            color = colors.dialogContainer,
+            border = BorderStroke(1.dp, colors.dialogBorder)
         ) {
             Box(
                 modifier = Modifier
@@ -89,14 +83,14 @@ fun EditProfileDialog(
                         .align(Alignment.TopEnd)
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(CloseRed)
+                        .background(colors.dangerContainer)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close edit profile",
-                        tint = Color.White,
+                        tint = colors.dangerContent,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -135,18 +129,12 @@ fun EditProfileDialog(
                                 .weight(1f)
                                 .height(38.dp),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF444444),
-                                contentColor = Color.White,
-                                disabledContainerColor = Color(0xFF353535),
-                                disabledContentColor = Color(0xFF777777)
-                            ),
+                            colors = BoulderingButtonDefaults.secondaryActionColors(),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "RESET AVATAR",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1
                             )
                         }
@@ -162,16 +150,12 @@ fun EditProfileDialog(
                                 .weight(1f)
                                 .height(38.dp),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = ActionButtonGrey,
-                                contentColor = ActionButtonText
-                            ),
+                            colors = BoulderingButtonDefaults.primaryActionColors(),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = "CHANGE AVATAR",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1
                             )
                         }
@@ -187,8 +171,8 @@ fun EditProfileDialog(
                                 .fillMaxWidth()
                                 .height(48.dp),
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF2B2B2B),
-                            border = BorderStroke(1.dp, Color(0xFF555555))
+                            color = colors.dialogContainer,
+                            border = BorderStroke(1.dp, colors.dialogBorder)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -198,9 +182,8 @@ fun EditProfileDialog(
                             ) {
                                 Text(
                                     text = currentName,
-                                    color = Color.White,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    color = colors.textPrimary,
+                                    style = MaterialTheme.typography.titleSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
@@ -215,7 +198,7 @@ fun EditProfileDialog(
                                     Icon(
                                         imageVector = Icons.Default.Edit,
                                         contentDescription = "Edit name",
-                                        tint = Color(0xFFE0E0E0),
+                                        tint = colors.primaryButtonContainer,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -235,7 +218,11 @@ fun EditProfileDialog(
                                 onValueChange = { editedName = it },
                                 singleLine = true,
                                 placeholder = {
-                                    Text(text = "Username", color = Color(0xFFA0A0A0), fontSize = 14.sp)
+                                    Text(
+                                        text = "Username",
+                                        color = colors.textHint,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
                                 },
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                 keyboardActions = KeyboardActions(
@@ -248,13 +235,13 @@ fun EditProfileDialog(
                                 ),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedContainerColor = Color(0xFF2B2B2B),
-                                    unfocusedContainerColor = Color(0xFF2B2B2B),
-                                    focusedBorderColor = Color(0xFFE0E0E0),
-                                    unfocusedBorderColor = Color(0xFF555555),
-                                    cursorColor = Color.White
+                                    focusedTextColor = colors.textPrimary,
+                                    unfocusedTextColor = colors.textPrimary,
+                                    focusedContainerColor = colors.dialogContainer,
+                                    unfocusedContainerColor = colors.dialogContainer,
+                                    focusedBorderColor = colors.primaryButtonContainer,
+                                    unfocusedBorderColor = colors.dialogBorder,
+                                    cursorColor = colors.textPrimary
                                 ),
                                 modifier = Modifier.weight(1f)
                             )
@@ -270,7 +257,7 @@ fun EditProfileDialog(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = "Save name",
-                                    tint = if (canSave) Color(0xFF66BB6A) else Color(0xFF666666),
+                                    tint = if (canSave) colors.successText else colors.disabledIcon,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -285,7 +272,7 @@ fun EditProfileDialog(
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = "Cancel editing",
-                                    tint = Color(0xFFA0A0A0),
+                                    tint = colors.textHint,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -322,15 +309,11 @@ private fun EditProfileActionButton(
             .fillMaxWidth()
             .height(44.dp),
         shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = ActionButtonGrey,
-            contentColor = ActionButtonText
-        )
+        colors = BoulderingButtonDefaults.primaryActionColors()
     ) {
         Text(
             text = text,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }

@@ -1,7 +1,5 @@
 package com.boulderingapp.ui.screens.profile
 
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,19 +21,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import coil.compose.AsyncImage
 import com.boulderingapp.R
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.GradePyramidItem
 import com.boulderingapp.domain.model.TimePeriod
 import com.boulderingapp.ui.components.AppBackground
-
-private val CardDarkBg = Color(0xFF262728).copy(alpha = 0.94f)
-private val InnerSurfaceGrey = Color(0xFF5A5A5A)
-private val BadgeRed = Color(0xFFB91C1C)
-private val BarRed = Color(0xFFFF1515)
-private val MutedText = Color(0xFFBDBDBD)
+import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.BoulderingButtonDefaults
+import com.boulderingapp.ui.theme.BoulderingTheme
 
 @Composable
 fun ProfileScreen(
@@ -46,12 +42,9 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {}
 ) {
-    AppBackground(
-        darkColor = Color(0xFF191818),
-        medColor = Color(0xFF1C1D1E),
-        lightColor = Color(0xFF212326),
-        bgColor = Color(0xFF000000)
-    ) {
+    val colors = BoulderingTheme.colors
+
+    AppBackground {
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = bottomBar,
@@ -77,7 +70,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
                                 contentDescription = "Settings",
-                                tint = MutedText,
+                                tint = colors.textMuted,
                                 modifier = Modifier.size(34.dp)
                             )
                         }
@@ -123,10 +116,12 @@ private fun ProfileHeaderCard(
     highestGrade: String,
     onEditProfileClick: () -> Unit
 ) {
+    val colors = BoulderingTheme.colors
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardDarkBg)
+            .background(colors.cardContainer)
             .padding(vertical = 28.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -139,7 +134,7 @@ private fun ProfileHeaderCard(
                 modifier = Modifier
                     .size(164.dp)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(colors.avatarRing),
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
@@ -160,14 +155,13 @@ private fun ProfileHeaderCard(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .offset(y = 12.dp),
-                    color = BadgeRed,
+                    color = colors.gradeBadgeContainer,
                     shape = CircleShape
                 ) {
                     Text(
                         text = highestGrade,
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = colors.gradeBadgeContent,
+                        style = BoulderingTheme.textStyles.gradeBadge,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
                 }
@@ -178,9 +172,8 @@ private fun ProfileHeaderCard(
 
         Text(
             text = username,
-            color = Color(0xFF9E9E9E),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
+            color = colors.textUsername,
+            style = MaterialTheme.typography.titleLarge
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -188,17 +181,12 @@ private fun ProfileHeaderCard(
         Button(
             onClick = onEditProfileClick,
             shape = RoundedCornerShape(8.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = InnerSurfaceGrey,
-                contentColor = MutedText
-            ),
+            colors = BoulderingButtonDefaults.surfaceActionColors(),
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)
         ) {
             Text(
                 text = "EDIT PROFILE",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 0.5.sp
+                style = MaterialTheme.typography.labelMedium
             )
         }
     }
@@ -209,20 +197,20 @@ private fun GradePyramidCard(
     items: List<GradePyramidItem>,
     isLoading: Boolean
 ) {
+    val colors = BoulderingTheme.colors
     val maxCount = remember(items) { (items.maxOfOrNull { it.count } ?: 1).coerceAtLeast(1) }
     val maxBarHeight = 165.dp
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardDarkBg)
+            .background(colors.cardContainer)
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
         Text(
             text = "Grade Pyramid",
-            color = Color.White,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Normal
+            color = colors.textPrimary,
+            style = MaterialTheme.typography.headlineSmall
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -234,13 +222,13 @@ private fun GradePyramidCard(
                     .height(maxBarHeight + 48.dp),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = BarRed)
+                CircularProgressIndicator(color = colors.pyramidBar)
             }
         } else if (items.isEmpty()) {
             Text(
                 text = "No climbs recorded for this period.",
-                color = MutedText,
-                fontSize = 14.sp
+                color = colors.textMuted,
+                style = MaterialTheme.typography.bodyMedium
             )
         } else {
             // Pionowe słupki + czerwone pigułki z liczbami
@@ -260,15 +248,14 @@ private fun GradePyramidCard(
                         if (item.count > 0) {
                             Box(
                                 modifier = Modifier
-                                    .background(BadgeRed, CircleShape)
+                                    .background(colors.gradeBadgeContainer, CircleShape)
                                     .padding(horizontal = 5.dp, vertical = 1.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = item.count.toString(),
-                                    color = Color.White,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    color = colors.gradeBadgeContent,
+                                    style = BoulderingTheme.textStyles.pyramidCountBadge,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -284,7 +271,7 @@ private fun GradePyramidCard(
                                     .fillMaxWidth()
                                     .height(maxBarHeight * heightFraction)
                                     .background(
-                                        color = BarRed,
+                                        color = colors.pyramidBar,
                                         shape = RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)
                                     )
                             )
@@ -296,7 +283,7 @@ private fun GradePyramidCard(
             // Linia bazowa wykresu
             HorizontalDivider(
                 thickness = 1.5.dp,
-                color = Color(0xFF6E6E6E)
+                color = colors.divider
             )
 
             // Etykiety stopni pod osią
@@ -311,8 +298,8 @@ private fun GradePyramidCard(
                         text = item.grade.label,
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
-                        color = Color(0xFFD6D6D6),
-                        fontSize = 10.sp,
+                        color = colors.textSecondary,
+                        style = BoulderingTheme.textStyles.pyramidAxisLabel,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -329,12 +316,13 @@ private fun StatsSectionCard(
     flashCount: Int,
     onPeriodSelected: (TimePeriod) -> Unit
 ) {
+    val colors = BoulderingTheme.colors
     var expanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardDarkBg)
+            .background(colors.cardContainer)
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
         // Rozwijany przycisk wyboru okresu ("Total")
@@ -342,21 +330,21 @@ private fun StatsSectionCard(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(InnerSurfaceGrey)
+                    .background(colors.innerSurface)
                     .clickable { expanded = true }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = selectedPeriod.label,
-                    color = Color(0xFFD6D6D6),
-                    fontSize = 14.sp
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.width(24.dp))
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = "Select period",
-                    tint = MutedText,
+                    tint = colors.textMuted,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -373,15 +361,15 @@ private fun StatsSectionCard(
                                 .padding(top = 4.dp)
                                 .width(150.dp),
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF333333),
+                            color = colors.popupContainer,
                             shadowElevation = 8.dp
                         ) {
                             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                                 TimePeriod.entries.forEach { period ->
                                     Text(
                                         text = period.label,
-                                        color = Color.White,
-                                        fontSize = 14.sp,
+                                        color = colors.textPrimary,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable {
@@ -403,7 +391,7 @@ private fun StatsSectionCard(
         // Wewnętrzny boks ze statystykami Top i Flash
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = InnerSurfaceGrey,
+            color = colors.innerSurface,
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(
@@ -412,14 +400,14 @@ private fun StatsSectionCard(
             ) {
                 Text(
                     text = "Top: $topCount",
-                    color = Color.White,
-                    fontSize = 20.sp,
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "Flash: $flashCount",
-                    color = Color.White,
-                    fontSize = 20.sp,
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -430,31 +418,33 @@ private fun StatsSectionCard(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ProfileScreenPreview() {
-    ProfileScreen(
-        uiState = ProfileUiState(
-            username = "Profile name",
-            avatarUrl = null,
-            highestGrade = ClimbGrade.G6B,
-            selectedPeriod = TimePeriod.TOTAL,
-            topCount = 303,
-            flashCount = 147,
-            gradePyramid = listOf(
-                GradePyramidItem(ClimbGrade.G4C, 3),
-                GradePyramidItem(ClimbGrade.G5A, 16),
-                GradePyramidItem(ClimbGrade.G5A_PLUS, 8),
-                GradePyramidItem(ClimbGrade.G5B, 24),
-                GradePyramidItem(ClimbGrade.G5B_PLUS, 12),
-                GradePyramidItem(ClimbGrade.G5C, 29),
-                GradePyramidItem(ClimbGrade.G5C_PLUS, 43),
-                GradePyramidItem(ClimbGrade.G6A, 51),
-                GradePyramidItem(ClimbGrade.G6A_PLUS, 29),
-                GradePyramidItem(ClimbGrade.G6B, 9),
-                GradePyramidItem(ClimbGrade.G6B_PLUS, 0)
+    BoulderingAppTheme {
+        ProfileScreen(
+            uiState = ProfileUiState(
+                username = "Profile name",
+                avatarUrl = null,
+                highestGrade = ClimbGrade.G6B,
+                selectedPeriod = TimePeriod.TOTAL,
+                topCount = 303,
+                flashCount = 147,
+                gradePyramid = listOf(
+                    GradePyramidItem(ClimbGrade.G4C, 3),
+                    GradePyramidItem(ClimbGrade.G5A, 16),
+                    GradePyramidItem(ClimbGrade.G5A_PLUS, 8),
+                    GradePyramidItem(ClimbGrade.G5B, 24),
+                    GradePyramidItem(ClimbGrade.G5B_PLUS, 12),
+                    GradePyramidItem(ClimbGrade.G5C, 29),
+                    GradePyramidItem(ClimbGrade.G5C_PLUS, 43),
+                    GradePyramidItem(ClimbGrade.G6A, 51),
+                    GradePyramidItem(ClimbGrade.G6A_PLUS, 29),
+                    GradePyramidItem(ClimbGrade.G6B, 9),
+                    GradePyramidItem(ClimbGrade.G6B_PLUS, 0)
+                ),
+                isLoading = false
             ),
-            isLoading = false
-        ),
-        onPeriodSelected = {},
-        onEditProfileClick = {},
-        onSettingsClick = {}
-    )
+            onPeriodSelected = {},
+            onEditProfileClick = {},
+            onSettingsClick = {}
+        )
+    }
 }

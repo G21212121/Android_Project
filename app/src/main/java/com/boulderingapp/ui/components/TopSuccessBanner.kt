@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,15 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.boulderingapp.ui.theme.BoulderingTheme
 import kotlinx.coroutines.delay
 
 @Composable
@@ -83,6 +83,7 @@ fun TopSuccessBanner(
             enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
             exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
         ) {
+            val colors = BoulderingTheme.colors
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -92,14 +93,14 @@ fun TopSuccessBanner(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF1F2A22),
-                    border = BorderStroke(1.dp, Color(0xFF4CAF50)),
+                    color = colors.successContainer,
+                    border = BorderStroke(1.dp, colors.successBorder),
                     shadowElevation = 8.dp
                 ) {
                     Text(
                         text = message,
-                        color = Color(0xFF66BB6A),
-                        fontSize = 14.sp,
+                        color = colors.successText,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
