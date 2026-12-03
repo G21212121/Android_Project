@@ -20,10 +20,62 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.boulderingapp.ui.components.AppBackground
+import com.boulderingapp.ui.components.TopSuccessBanner
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
 import com.boulderingapp.utils.PasswordValidator
+
+@Stable
+class ChangePasswordState {
+    var isVisible by mutableStateOf(false)
+        private set
+
+    var isSuccessBannerVisible by mutableStateOf(false)
+        private set
+
+    fun open() {
+        isVisible = true
+    }
+
+    fun dismiss() {
+        isVisible = false
+    }
+
+    fun onPasswordChanged() {
+        isVisible = false
+        isSuccessBannerVisible = true
+    }
+
+    fun dismissSuccessBanner() {
+        isSuccessBannerVisible = false
+    }
+}
+
+@Composable
+fun rememberChangePasswordState(): ChangePasswordState = remember { ChangePasswordState() }
+
+@Composable
+fun ChangePasswordHost(
+    state: ChangePasswordState,
+    onPasswordChanged: (oldPassword: String, newPassword: String) -> Unit = { _, _ -> }
+) {
+    if (state.isVisible) {
+        ChangePasswordOverlay(
+            onNavigateBack = state::dismiss,
+            onPasswordChanged = { oldPassword, newPassword ->
+                onPasswordChanged(oldPassword, newPassword)
+                state.onPasswordChanged()
+            }
+        )
+    }
+
+    TopSuccessBanner(
+        visible = state.isSuccessBannerVisible,
+        message = "Your password was changed successfully",
+        onDismiss = state::dismissSuccessBanner
+    )
+}
 
 /*
   Pełnoekranowa nakładka — wyświetla ChangePasswordScreen nad bieżącym ekranem/popupem,

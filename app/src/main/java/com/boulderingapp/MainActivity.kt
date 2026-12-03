@@ -22,8 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.boulderingapp.ui.screens.profile.EditProfileDialog
-import com.boulderingapp.ui.screens.profile.ChangePasswordOverlay
-import com.boulderingapp.ui.components.TopSuccessBanner
+import com.boulderingapp.ui.screens.profile.ChangePasswordHost
+import com.boulderingapp.ui.screens.profile.rememberChangePasswordState
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
             val settingsState = rememberSettingsState()
+            val changePasswordState = rememberChangePasswordState()
 
             BoulderingAppTheme(darkTheme = settingsState.isDarkTheme) {
                 NavHost(
@@ -88,8 +89,6 @@ class MainActivity : ComponentActivity() {
                         val viewModel: ProfileViewModel = hiltViewModel()
                         val uiState by viewModel.uiState.collectAsState()
                         var showEditProfile by remember { mutableStateOf(false) }
-                        var showChangePassword by remember { mutableStateOf(false) }
-                        var showPasswordSuccess by remember { mutableStateOf(false) }
 
                         ProfileScreen(
                             uiState = uiState,
@@ -109,34 +108,26 @@ class MainActivity : ComponentActivity() {
                                 onChangeEmailClick = {
                                     // TODO: Otworzyć ekran/popout zmiany adresu e-mail
                                 },
-                                onChangePasswordClick = { showChangePassword = true }
+                                onChangePasswordClick = changePasswordState::open
                             )
                         }
-
-                        if (showChangePassword) {
-                            ChangePasswordOverlay(
-                                onNavigateBack = { showChangePassword = false },
-                                onPasswordChanged = { oldPassword, newPassword ->
-                                    // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
-                                    showChangePassword = false
-                                }
-                            )
-                        }
-
-                        TopSuccessBanner(
-                            visible = showPasswordSuccess,
-                            message = "Your password was changed successfully",
-                            onDismiss = { showPasswordSuccess = false }
-                        )
                     }
                 }
 
                 SettingsHost(
                     state = settingsState,
+                    onChangePasswordClick = changePasswordState::open,
                     onLogout = {
                         navController.navigate("starting_screen") {
                             popUpTo(0) { inclusive = true }
                         }
+                    }
+                )
+
+                ChangePasswordHost(
+                    state = changePasswordState,
+                    onPasswordChanged = { oldPassword, newPassword ->
+                        // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
                     }
                 )
             }

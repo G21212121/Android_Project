@@ -9,7 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.boulderingapp.ui.components.TopSuccessBanner
 import com.boulderingapp.ui.theme.BoulderingTheme
 
 @Stable
@@ -62,11 +61,9 @@ fun rememberSettingsState(
 @Composable
 fun SettingsHost(
     state: SettingsState,
+    onChangePasswordClick: () -> Unit,
     onLogout: () -> Unit
 ) {
-    var showChangePassword by remember { mutableStateOf(false) }
-    var showPasswordSuccess by remember { mutableStateOf(false) }
-
     if (state.isVisible) {
         SettingsDialog(
             isDarkTheme = state.isDarkTheme,
@@ -74,7 +71,7 @@ fun SettingsHost(
             onDismiss = state::dismiss,
             onToggleTheme = state::toggleTheme,
             onVolumeChange = state::updateVolume,
-            onChangePasswordClick = { showChangePassword = true },
+            onChangePasswordClick = onChangePasswordClick,
             onLogOutClick = {
                 state.dismiss()
                 // TODO: FirebaseAuth.getInstance().signOut()
@@ -82,23 +79,6 @@ fun SettingsHost(
             }
         )
     }
-
-    if (showChangePassword) {
-        ChangePasswordOverlay(
-            onNavigateBack = { showChangePassword = false },
-            onPasswordChanged = { oldPassword, newPassword ->
-                // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
-                showChangePassword = false
-                showPasswordSuccess = true
-            }
-        )
-    }
-
-    TopSuccessBanner(
-        visible = showPasswordSuccess,
-        message = "Your password was changed successfully",
-        onDismiss = { showPasswordSuccess = false }
-    )
 }
 
 
