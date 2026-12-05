@@ -11,6 +11,10 @@ val PyramidBarRed = Color(0xFFFF1515)
 val DangerRed = Color(0xFFA81212)
 val ThemeAccentBlue = Color(0xFF3B49DF)
 
+val SendFlashYellow = Color(0xFFF5C400)
+val SendTopGreen = Color(0xFF22C55E)
+val SendAttemptBlue = Color(0xFF06B6D4)
+
 // --- Tło fal i ekranów Auth ---
 val AuthWaveDark = Color(0xFF1B4B7A)
 val AuthWaveMed = Color(0xFF5B9BD5)
