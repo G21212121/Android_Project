@@ -1,16 +1,18 @@
 package com.boulderingapp.ui.screens.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-import com.boulderingapp.ui.components.*
+import com.boulderingapp.ui.components.AppBackground
+import com.boulderingapp.ui.components.CustomButton
+import com.boulderingapp.ui.components.HeaderLogo
+import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.BoulderingTheme
 
 //Ekran Startowy
 @Composable
@@ -18,7 +20,9 @@ fun StartingScreen(
     onNavigateToLogin: () -> Unit = {},
     onNavigateToRegister: () -> Unit = {}
 ) {
-    AppBackground {
+    val colors = BoulderingTheme.colors
+
+    AppBackground(waveColors = colors.authWave) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -34,10 +38,8 @@ fun StartingScreen(
 
             Text(
                 text = "Bouldering\nTraining App",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryPurple,
-                lineHeight = 36.sp,
+                style = MaterialTheme.typography.displaySmall,
+                color = colors.authAccent,
                 modifier = Modifier.padding(bottom = 60.dp)
             )
 
@@ -51,9 +53,8 @@ fun StartingScreen(
 
             Text(
                 text = "for new users only",
-                color = PrimaryPurple,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
+                color = colors.authAccent,
+                style = MaterialTheme.typography.labelSmall
             )
         }
     }
@@ -63,5 +64,7 @@ fun StartingScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun StartingScreenPreview() {
-    StartingScreen()
+    BoulderingAppTheme {
+        StartingScreen()
+    }
 }

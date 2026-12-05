@@ -14,28 +14,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.components.CustomButton
 import com.boulderingapp.ui.components.CustomTextField
 import com.boulderingapp.ui.components.HeaderLogo
-import com.boulderingapp.ui.components.PrimaryPurple
+import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.BoulderingTheme
 import com.boulderingapp.utils.PasswordValidator
 
 //Ekran resetu halsa:
 @Composable
 fun ResetPasswordScreen(
     onNavigateBack: () -> Unit = {},
-    onResetPasswordClick: (String) -> Unit = { _-> }
+    onResetPasswordClick: (String) -> Unit = { _ -> }
 ) {
     var new_password by remember { mutableStateOf("") }
     var confirm_new_password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val colors = BoulderingTheme.colors
 
-    AppBackground {
+    AppBackground(waveColors = colors.authWave) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -50,10 +50,8 @@ fun ResetPasswordScreen(
 
             Text(
                 text = "Password Reset",
-                fontSize = 28.sp,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryPurple,
+                color = colors.authAccent
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -90,9 +88,9 @@ fun ResetPasswordScreen(
                 onClick = {
                     val error = PasswordValidator.validate(new_password, confirm_new_password)
 
-                    if(error != null){
+                    if (error != null) {
                         errorMessage = error
-                    } else{
+                    } else {
                         errorMessage = null
                         onResetPasswordClick(new_password)
                     }
@@ -112,5 +110,7 @@ fun ResetPasswordScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ResetPasswordScreenPreview() {
-    ResetPasswordScreen()
+    BoulderingAppTheme {
+        ResetPasswordScreen()
+    }
 }

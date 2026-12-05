@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.components.CustomButton
 import com.boulderingapp.ui.components.HeaderLogo
+import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.BoulderingTheme
 
 //Ekran sprawdzeniu maila do resetu halsa:
 @Composable
@@ -37,8 +40,19 @@ fun ForgotPasswordScreen(
     var email by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var isCodeSent by remember { mutableStateOf(false) }
+    val colors = BoulderingTheme.colors
 
-    AppBackground {
+    val authFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = colors.authInputText,
+        unfocusedTextColor = colors.authInputText,
+        focusedBorderColor = colors.authAccent,
+        unfocusedBorderColor = colors.authInputPlaceholder,
+        focusedLabelColor = colors.authAccent,
+        unfocusedLabelColor = colors.authInputPlaceholder,
+        cursorColor = colors.authAccent
+    )
+
+    AppBackground(waveColors = colors.authWave) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -53,14 +67,16 @@ fun ForgotPasswordScreen(
 
             Text(
                 text = "Password Reset",
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineMedium,
+                color = colors.authBodyText
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "Enter your email address to receive a code to reset your password.",
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.authBodyText
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -76,6 +92,7 @@ fun ForgotPasswordScreen(
                     onValueChange = { email = it },
                     label = { Text("Email address") },
                     singleLine = true,
+                    colors = authFieldColors,
                     modifier = Modifier
                         .weight(0.7f)
                         .fillMaxHeight()
@@ -102,6 +119,7 @@ fun ForgotPasswordScreen(
                 onValueChange = { code = it },
                 label = { Text("Code") },
                 singleLine = true,
+                colors = authFieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -125,5 +143,7 @@ fun ForgotPasswordScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ForgotPasswordScreenPreview() {
-    ForgotPasswordScreen()
+    BoulderingAppTheme {
+        ForgotPasswordScreen()
+    }
 }
