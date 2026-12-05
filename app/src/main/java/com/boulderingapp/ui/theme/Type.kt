@@ -14,6 +14,12 @@ val BoulderingTypography = Typography(
         fontSize = 32.sp,
         lineHeight = 36.sp
     ),
+    displayMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 42.sp,
+        lineHeight = 46.sp
+    ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
