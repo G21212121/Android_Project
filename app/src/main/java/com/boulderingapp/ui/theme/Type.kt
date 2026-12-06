@@ -17,8 +17,8 @@ val BoulderingTypography = Typography(
     displayMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
-        fontSize = 42.sp,
-        lineHeight = 46.sp
+        fontSize = 48.sp,
+        lineHeight = 52.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
@@ -106,6 +106,16 @@ data class BoulderingTextStyles(
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp
     ),
+    val gradeCircleMain: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp
+    ),
+    val gradeCircleSuffix: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp
+    ),
     val pyramidAxisLabel: TextStyle = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
@@ -115,5 +125,16 @@ data class BoulderingTextStyles(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize = 9.sp
+    ),
+    val sectionTitle: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp
+    ),
+    val pillButton: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp
     )
 )
