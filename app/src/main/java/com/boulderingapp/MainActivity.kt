@@ -86,7 +86,20 @@ class MainActivity : ComponentActivity() {
 
                     composable("reset_password_screen") {
                         ResetPasswordScreen(
-                            onNavigateBack = { navController.popBackStack() }
+                            onNavigateBack = { navController.popBackStack() },
+                            onResetPasswordClick = { newPassword ->
+                                // TODO: Zaktualizować hasło w backendzie / FirebaseAuth
+                                changePasswordState.showSuccessBanner()
+                                val poppedToLogin = navController.popBackStack(
+                                    route = "login_screen",
+                                    inclusive = false
+                                )
+                                if (!poppedToLogin) {
+                                    navController.navigate("login_screen") {
+                                        popUpTo("starting_screen") { inclusive = false }
+                                    }
+                                }
+                            }
                         )
                     }
 

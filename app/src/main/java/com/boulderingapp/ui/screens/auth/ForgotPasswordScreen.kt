@@ -1,18 +1,15 @@
 package com.boulderingapp.ui.screens.auth
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.components.AppBackground
-import com.boulderingapp.ui.components.CustomButton
-import com.boulderingapp.ui.components.HeaderLogo
+import com.boulderingapp.ui.screens.auth.components.CustomButton
+import com.boulderingapp.ui.screens.auth.components.CustomTextField
+import com.boulderingapp.ui.screens.auth.components.HeaderLogo
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -41,16 +39,6 @@ fun ForgotPasswordScreen(
     var code by remember { mutableStateOf("") }
     var isCodeSent by remember { mutableStateOf(false) }
     val colors = BoulderingTheme.colors
-
-    val authFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = colors.authInputText,
-        unfocusedTextColor = colors.authInputText,
-        focusedBorderColor = colors.authAccent,
-        unfocusedBorderColor = colors.authInputPlaceholder,
-        focusedLabelColor = colors.authAccent,
-        unfocusedLabelColor = colors.authInputPlaceholder,
-        cursorColor = colors.authAccent
-    )
 
     AppBackground(waveColors = colors.authWave) {
         Column(
@@ -82,20 +70,16 @@ fun ForgotPasswordScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedTextField(
+                CustomTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email address") },
-                    singleLine = true,
-                    colors = authFieldColors,
+                    placeholder = "Email address",
                     modifier = Modifier
-                        .weight(0.7f)
-                        .fillMaxHeight()
+                        .weight(0.6f)
+                        .height(52.dp)
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -106,21 +90,22 @@ fun ForgotPasswordScreen(
                         isCodeSent = true
                         onSendCodeClick(email)
                     },
+                    contentPadding = PaddingValues(horizontal = 8.dp),
                     modifier = Modifier
-                        .weight(0.3f)
-                        .fillMaxHeight()
+                        .weight(0.4f)
+                        .height(52.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedTextField(
+            CustomTextField(
                 value = code,
                 onValueChange = { code = it },
-                label = { Text("Code") },
-                singleLine = true,
-                colors = authFieldColors,
-                modifier = Modifier.fillMaxWidth()
+                placeholder = "Code",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
             )
 
             Spacer(modifier = Modifier.height(24.dp))

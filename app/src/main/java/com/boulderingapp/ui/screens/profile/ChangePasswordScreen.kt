@@ -43,7 +43,11 @@ class ChangePasswordState {
     }
 
     fun onPasswordChanged() {
-        isVisible = false
+        dismiss()
+        showSuccessBanner()
+    }
+
+    fun showSuccessBanner() {
         isSuccessBannerVisible = true
     }
 
