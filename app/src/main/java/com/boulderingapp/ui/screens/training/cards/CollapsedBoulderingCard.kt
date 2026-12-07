@@ -102,6 +102,27 @@ fun CollapsedBoulderingCard(
                 )
             }
 
+            // Opcjonalna notatka – pod górnym wierszem, a nad zdjęciami/filmami
+            route.note?.takeIf { it.isNotBlank() }?.let { note ->
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = colors.innerSurface,
+                    border = BorderStroke(1.dp, colors.divider),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Note: $note",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+
             // Dolna sekcja mediów: osobny slot na zdjęcia oraz osobny slot na filmiki
             if (images.isNotEmpty() || videos.isNotEmpty()) {
                 Row(
@@ -232,8 +253,9 @@ private fun RouteMediaTile(
             )
         }
 
-        // Przyciemnienie gdy są 2 lub więcej zdjęcia/filmiki
-        if (count >= 2) {
+        // Przyciemnienie gdy są 2 lub więcej zdjęcia/filmiki (1 pokazane + pozostałe ukryte)
+        val hiddenCount = count - 1
+        if (hiddenCount >= 1) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -241,7 +263,7 @@ private fun RouteMediaTile(
             )
         }
 
-        // Nakładka z ikoną Play i/lub licznikiem +count
+        // Nakładka z ikoną Play i/lub licznikiem +hiddenCount (dodatkowe media poza wyświetlaną miniaturą)
         if (isVideo) {
             // Ikona Play zawsze dokładnie na środku kafelka
             Icon(
@@ -252,10 +274,10 @@ private fun RouteMediaTile(
                     .align(Alignment.Center)
                     .size(68.dp)
             )
-            // "+count" pod ikoną Play bez przesuwania jej ze środka
-            if (count >= 2) {
+            // "+N" pod ikoną Play bez przesuwania jej ze środka
+            if (hiddenCount >= 1) {
                 Text(
-                    text = "+ $count",
+                    text = "+ $hiddenCount",
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.sendBadgeContent,
                     modifier = Modifier
@@ -263,9 +285,9 @@ private fun RouteMediaTile(
                         .padding(bottom = 10.dp)
                 )
             }
-        } else if (count >= 2) {
+        } else if (hiddenCount >= 1) {
             Text(
-                text = "+ $count",
+                text = "+ $hiddenCount",
                 style = MaterialTheme.typography.displayMedium,
                 color = colors.sendBadgeContent,
                 modifier = Modifier.align(Alignment.Center)
@@ -292,21 +314,23 @@ private fun CollapsedBoulderingPreviewContent() {
         attempts = 2,
         tags = listOf("slab")
     )
-    // 2 zdjęcia (+2) + 1 filmik (ikona Play) – dokładnie jak na makiecie
+    // 3 zdjęcia (1 pokazane + "+ 2" ukryte) + 1 filmik (ikona Play) – dokładnie jak na makiecie
     val attemptWithMediaRoute = BoulderRoute(
         id = "preview-route-3",
         grade = ClimbGrade.G6B_PLUS,
         sendType = SendType.ATTEMPT,
         attempts = 5,
         tags = listOf("crimps", "power", "technical", "heel hook"),
+        note = "Heel hook on the left volume",
         media = listOf(
             TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_image_2", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_image_3", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO)
         )
     )
-    // 1 zdjęcie (bez +) + 2 filmiki (przyciemnione + Play + "+2" pod spodem)
-    val singlePhotoAndTwoVideosRoute = BoulderRoute(
+    // 1 zdjęcie (bez +) + 3 filmiki (przyciemnione + Play + "+ 2" pod spodem)
+    val singlePhotoAndMultipleVideosRoute = BoulderRoute(
         id = "preview-route-4",
         grade = ClimbGrade.G6A_PLUS,
         sendType = SendType.TOP,
@@ -315,7 +339,8 @@ private fun CollapsedBoulderingPreviewContent() {
         media = listOf(
             TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO),
-            TrainingMedia(uri = "sample_video_2", type = MediaType.VIDEO)
+            TrainingMedia(uri = "sample_video_2", type = MediaType.VIDEO),
+            TrainingMedia(uri = "sample_video_3", type = MediaType.VIDEO)
         )
     )
 
@@ -329,7 +354,7 @@ private fun CollapsedBoulderingPreviewContent() {
             CollapsedBoulderingCard(route = flashRoute, onEditClick = {})
             CollapsedBoulderingCard(route = topRoute, onEditClick = {})
             CollapsedBoulderingCard(route = attemptWithMediaRoute, onEditClick = {})
-            CollapsedBoulderingCard(route = singlePhotoAndTwoVideosRoute, onEditClick = {})
+            CollapsedBoulderingCard(route = singlePhotoAndMultipleVideosRoute, onEditClick = {})
         }
     }
 }

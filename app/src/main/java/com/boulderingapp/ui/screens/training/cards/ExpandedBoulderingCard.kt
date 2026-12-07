@@ -1,20 +1,31 @@
 package com.boulderingapp.ui.screens.training.cards
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,13 +33,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.ClimbGrade
+import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.components.AttemptsCounter
 import com.boulderingapp.ui.screens.training.components.GradeCircle
 import com.boulderingapp.ui.screens.training.components.RemovableTagChip
@@ -49,11 +65,21 @@ fun ExpandedBoulderingCard(
     onNoteChange: (String) -> Unit,
     onClearNote: () -> Unit,
     onAddMediaClick: () -> Unit,
+    onRemoveMedia: (String) -> Unit,
+    onCollapseClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
     val isFlash = route.sendType == SendType.FLASH
+    val images = route.media
+        .filter { it.type == MediaType.IMAGE }
+        .take(BoulderRoute.MAX_IMAGES)
+    val videos = route.media
+        .filter { it.type == MediaType.VIDEO }
+        .take(BoulderRoute.MAX_VIDEOS)
+    val canAddMoreMedia =
+        images.size < BoulderRoute.MAX_IMAGES || videos.size < BoulderRoute.MAX_VIDEOS
 
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -232,16 +258,157 @@ fun ExpandedBoulderingCard(
                 }
             }
 
-            // 5. Dolny przycisk "Add picture / video"
-            Box(
-                contentAlignment = Alignment.Center,
+            // 5. Osobne sekcje miniaturek w siatce po 4 w rzędzie: u góry zdjęcia (max 12), niżej wideo (max 4)
+            if (images.isNotEmpty()) {
+                EditableMediaSection(
+                    title = "Photos (${images.size}/${BoulderRoute.MAX_IMAGES})",
+                    items = images,
+                    onRemoveMedia = onRemoveMedia
+                )
+            }
+
+            if (videos.isNotEmpty()) {
+                EditableMediaSection(
+                    title = "Videos (${videos.size}/${BoulderRoute.MAX_VIDEOS})",
+                    items = videos,
+                    onRemoveMedia = onRemoveMedia
+                )
+            }
+
+            // 6. Dolny wiersz: "Add picture / video" po lewej + przycisk zatwierdzenia "✓" po prawej
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 SmallAddPillBtn(
                     text = "Add picture / video",
-                    onClick = onAddMediaClick
+                    onClick = onAddMediaClick,
+                    enabled = canAddMoreMedia
                 )
+
+                Surface(
+                    onClick = onCollapseClick,
+                    shape = RoundedCornerShape(8.dp),
+                    color = colors.sendTopBadge,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "Done editing",
+                            tint = colors.sendBadgeContent,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun EditableMediaSection(
+    title: String,
+    items: List<TrainingMedia>,
+    onRemoveMedia: (String) -> Unit,
+    columns: Int = 4,
+    modifier: Modifier = Modifier
+) {
+    val colors = BoulderingTheme.colors
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textMuted
+        )
+
+        items.chunked(columns).forEach { rowItems ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                rowItems.forEach { media ->
+                    EditableMediaThumbnail(
+                        media = media,
+                        onRemoveClick = { onRemoveMedia(media.id) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                repeat(columns - rowItems.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditableMediaThumbnail(
+    media: TrainingMedia,
+    onRemoveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = BoulderingTheme.colors
+    val isVideo = media.type == MediaType.VIDEO
+
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(8.dp))
+            .background(colors.innerSurface)
+    ) {
+        Icon(
+            imageVector = if (isVideo) Icons.Outlined.Videocam else Icons.Outlined.Image,
+            contentDescription = null,
+            tint = colors.textMuted.copy(alpha = 0.45f),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .size(26.dp)
+        )
+
+        if (media.uri.contains("://") || media.uri.startsWith("/")) {
+            AsyncImage(
+                model = media.uri,
+                contentDescription = if (isVideo) "Route video" else "Route photo",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        if (isVideo) {
+            Icon(
+                imageVector = Icons.Outlined.PlayCircle,
+                contentDescription = "Video",
+                tint = colors.sendBadgeContent,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(28.dp)
+            )
+        }
+
+        // Mały czerwony przycisk "×" w prawym górnym rogu miniaturki
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(3.dp)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(colors.dangerContainer)
+                .clickable(onClick = onRemoveClick)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Remove media",
+                tint = colors.dangerContent,
+                modifier = Modifier.size(13.dp)
+            )
         }
     }
 }
@@ -256,7 +423,16 @@ private fun ExpandedBoulderingPreviewContent() {
         sendType = SendType.TOP,
         attempts = 3,
         tags = listOf("Slab", "Technical"),
-        note = "Text example"
+        note = "Text example",
+        media = listOf(
+            TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_image_2", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_image_3", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_image_4", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_image_5", type = MediaType.IMAGE),
+            TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO),
+            TrainingMedia(uri = "sample_video_2", type = MediaType.VIDEO)
+        )
     )
     // Dla Flash przyciski "-" i "+" w AttemptsCounter są oba zablokowane
     val flashRoute = BoulderRoute(
@@ -285,6 +461,8 @@ private fun ExpandedBoulderingPreviewContent() {
                 onNoteChange = {},
                 onClearNote = {},
                 onAddMediaClick = {},
+                onRemoveMedia = {},
+                onCollapseClick = {},
                 onDeleteClick = {}
             )
 
@@ -298,6 +476,8 @@ private fun ExpandedBoulderingPreviewContent() {
                 onNoteChange = {},
                 onClearNote = {},
                 onAddMediaClick = {},
+                onRemoveMedia = {},
+                onCollapseClick = {},
                 onDeleteClick = {}
             )
         }
