@@ -1,5 +1,6 @@
 package com.boulderingapp.ui.screens.training.cards
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -138,6 +138,7 @@ fun CollapsedBoulderingCard(
 }
 
 // Wyświetla wyłącznie pełne tagi w nawiasach; gdy kolejny tag nie mieści się w całości, dodaje "..."
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun WholeTagsSummaryText(
     tags: List<String>,
@@ -149,8 +150,7 @@ private fun WholeTagsSummaryText(
     val textMeasurer = rememberTextMeasurer()
 
     BoxWithConstraints(modifier = modifier) {
-        val density = LocalDensity.current
-        val maxWidthPx = with(density) { maxWidth.roundToPx() }
+        val maxWidthPx = constraints.maxWidth
         val displayText = remember(tags, maxWidthPx, style, maxLines) {
             if (tags.isEmpty() || maxWidthPx <= 0) {
                 ""
