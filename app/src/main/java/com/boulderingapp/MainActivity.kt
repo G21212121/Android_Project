@@ -3,6 +3,7 @@ package com.boulderingapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +25,9 @@ import androidx.compose.runtime.setValue
 import com.boulderingapp.ui.screens.profile.EditProfileDialog
 import com.boulderingapp.ui.screens.profile.ChangePasswordHost
 import com.boulderingapp.ui.screens.profile.rememberChangePasswordState
+import com.boulderingapp.ui.screens.training.CurrentTrainingActions
+import com.boulderingapp.ui.screens.training.CurrentTrainingScreen
+import com.boulderingapp.ui.screens.training.CurrentTrainingViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -39,7 +43,8 @@ class MainActivity : ComponentActivity() {
             BoulderingAppTheme(darkTheme = settingsState.isDarkTheme) {
                 NavHost(
                     navController = navController,
-                    startDestination = "starting_screen"
+                    // TODO: Przywróć "starting_screen" po testach CurrentTrainingScreen
+                    startDestination = "current_training_screen"
                 ) {
 
                     composable("starting_screen") {
@@ -111,6 +116,41 @@ class MainActivity : ComponentActivity() {
                                 onChangePasswordClick = changePasswordState::open
                             )
                         }
+                    }
+
+                    composable("current_training_screen") {
+                        val viewModel: CurrentTrainingViewModel = hiltViewModel()
+                        val uiState by viewModel.uiState.collectAsState()
+
+                        LaunchedEffect(uiState.isTrainingClosed) {
+                            if (uiState.isTrainingClosed) {
+                                navController.navigate("profile_screen") {
+                                    popUpTo("current_training_screen") { inclusive = true }
+                                }
+                            }
+                        }
+
+                        CurrentTrainingScreen(
+                            uiState = uiState,
+                            actions = CurrentTrainingActions(
+                                onCloseClick = viewModel::onDiscardTraining,
+                                onAddSeriesClick = viewModel::onAddSeries,
+                                onSeriesChange = viewModel::onSeriesChange,
+                                onAddExerciseClick = viewModel::onAddExercise,
+                                onToggleRouteExpanded = viewModel::onToggleRouteExpanded,
+                                onSendTypeChange = viewModel::onChangeSendType,
+                                onAttemptsChange = viewModel::onChangeAttempts,
+                                onRemoveTag = viewModel::onRemoveTag,
+                                onRouteNoteChange = viewModel::onRouteNoteChange,
+                                onClearRouteNote = viewModel::onClearRouteNote,
+                                onDeleteRouteClick = viewModel::onDeleteRoute,
+                                onAddRouteClick = viewModel::onAddRoute,
+                                onAddSectionClick = { viewModel.onAddSection(isBouldering = false) },
+                                onFinishClick = viewModel::onFinishTraining
+                                // TODO: Podpiąć pop-upy pod onGradeClick, onAddTagClick, onAddMediaClick,
+                                //  onEditSectionClick, onEditExerciseClick
+                            )
+                        )
                     }
                 }
 
