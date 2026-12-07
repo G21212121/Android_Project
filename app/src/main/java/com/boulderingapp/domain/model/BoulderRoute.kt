@@ -39,4 +39,9 @@ data class BoulderRoute(
     val tags: List<String> = emptyList(),
     val note: String? = null,
     val media: List<TrainingMedia> = emptyList()
-)
+) {
+    companion object {
+        const val MAX_IMAGES = 12
+        const val MAX_VIDEOS = 4
+    }
+}

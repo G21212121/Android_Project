@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
                                 onRemoveTag = viewModel::onRemoveTag,
                                 onRouteNoteChange = viewModel::onRouteNoteChange,
                                 onClearRouteNote = viewModel::onClearRouteNote,
+                                onRemoveMedia = viewModel::onRemoveMedia,
                                 onDeleteRouteClick = viewModel::onDeleteRoute,
                                 onAddRouteClick = viewModel::onAddRoute,
                                 onAddSectionClick = { viewModel.onAddSection(isBouldering = false) },

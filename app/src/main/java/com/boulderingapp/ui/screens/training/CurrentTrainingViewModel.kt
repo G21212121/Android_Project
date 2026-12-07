@@ -6,7 +6,9 @@ import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseSeries
+import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.repository.TrainingRepository
@@ -182,6 +184,27 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
+    fun onAddMedia(sectionId: String, routeId: String, media: TrainingMedia) {
+        updateRoute(sectionId, routeId) { route ->
+            val currentCount = route.media.count { it.type == media.type }
+            val limit = when (media.type) {
+                MediaType.IMAGE -> BoulderRoute.MAX_IMAGES
+                MediaType.VIDEO -> BoulderRoute.MAX_VIDEOS
+            }
+            if (currentCount >= limit) {
+                route
+            } else {
+                route.copy(media = route.media + media)
+            }
+        }
+    }
+
+    fun onRemoveMedia(sectionId: String, routeId: String, mediaId: String) {
+        updateRoute(sectionId, routeId) { route ->
+            route.copy(media = route.media.filterNot { it.id == mediaId })
+        }
+    }
+
     fun onDeleteRoute(sectionId: String, routeId: String) {
         updateSession { session ->
             session.copy(
@@ -200,7 +223,20 @@ class CurrentTrainingViewModel @Inject constructor(
     }
 
     fun onAddRoute(sectionId: String) {
-        val newRoute = BoulderRoute()
+        val currentSections = _uiState.value.session?.sections.orEmpty()
+        val lastGrade = currentSections
+            .filterIsInstance<TrainingSection.BoulderingSection>()
+            .firstOrNull { it.id == sectionId }
+            ?.routes
+            ?.lastOrNull()
+            ?.grade
+            ?: ClimbGrade.G5C
+
+        val newRoute = BoulderRoute(
+            grade = lastGrade,
+            sendType = SendType.TOP,
+            attempts = 1
+        )
         updateSession { session ->
             session.copy(
                 sections = session.sections.map { section ->

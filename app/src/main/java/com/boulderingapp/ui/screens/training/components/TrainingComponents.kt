@@ -244,21 +244,23 @@ fun GradeCircle(
 fun SmallAddPillBtn(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val colors = BoulderingTheme.colors
 
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = RoundedCornerShape(25),
-        color = colors.innerSurface,
-        shadowElevation = 2.dp,
+        color = if (enabled) colors.innerSurface else colors.secondaryButtonDisabledContainer,
+        shadowElevation = if (enabled) 2.dp else 0.dp,
         modifier = modifier
     ) {
         Text(
             text = text,
             style = BoulderingTheme.textStyles.pillButton,
-            color = colors.textPrimary,
+            color = if (enabled) colors.textPrimary else colors.disabledIcon,
             modifier = Modifier
                 .padding(horizontal = 18.dp, vertical = 9.dp)
         )

@@ -64,11 +64,13 @@ data class CurrentTrainingActions(
     val onRouteNoteChange: (sectionId: String, routeId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearRouteNote: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onRemoveMedia: (sectionId: String, routeId: String, mediaId: String) -> Unit = { _, _, _ -> },
     val onDeleteRouteClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddRouteClick: (sectionId: String) -> Unit = {},
     val onAddSectionClick: () -> Unit = {},
     val onFinishClick: () -> Unit = {}
 )
+
 
 // Nagłówek treningu: nazwa planu, przycisk X, stoper i linia podziału
 @Composable
@@ -283,6 +285,16 @@ fun CurrentTrainingScreen(
                                                         onAddMediaClick = {
                                                             actions.onAddMediaClick(section.id, route.id)
                                                         },
+                                                        onRemoveMedia = { mediaId ->
+                                                            actions.onRemoveMedia(
+                                                                section.id,
+                                                                route.id,
+                                                                mediaId
+                                                            )
+                                                        },
+                                                        onCollapseClick = {
+                                                            actions.onToggleRouteExpanded(route.id)
+                                                        },
                                                         onDeleteClick = {
                                                             actions.onDeleteRouteClick(section.id, route.id)
                                                         }
@@ -363,6 +375,7 @@ fun CurrentTrainingScreen(
         }
     }
 }
+
 
 private fun sampleTrainingUiState() = CurrentTrainingUiState(
     session = FakeTrainingRepository.createInitialActiveSession(),
