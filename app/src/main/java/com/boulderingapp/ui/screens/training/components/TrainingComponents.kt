@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

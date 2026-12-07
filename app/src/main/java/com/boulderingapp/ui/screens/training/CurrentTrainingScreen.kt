@@ -30,8 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
-import com.boulderingapp.domain.model.ClimbGrade
-import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
