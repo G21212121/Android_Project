@@ -108,11 +108,12 @@ fun AttemptsCounter(
     attempts: Int,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val colors = BoulderingTheme.colors
-    val canDecrement = attempts > 1
-    val canIncrement = attempts < 99
+    val canDecrement = enabled && attempts > 1
+    val canIncrement = enabled && attempts < 99
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
