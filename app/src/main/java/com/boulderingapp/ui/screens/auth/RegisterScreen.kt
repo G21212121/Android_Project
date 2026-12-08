@@ -11,9 +11,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.components.AppBackground
-import com.boulderingapp.ui.components.CustomButton
-import com.boulderingapp.ui.components.CustomTextField
-import com.boulderingapp.ui.components.HeaderLogo
+import com.boulderingapp.ui.screens.auth.components.CustomButton
+import com.boulderingapp.ui.screens.auth.components.CustomTextField
+import com.boulderingapp.ui.screens.auth.components.HeaderLogo
+import com.boulderingapp.ui.screens.auth.components.OutlinedAuthText
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 import com.boulderingapp.utils.PasswordValidator
@@ -104,10 +105,9 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Text(
+            OutlinedAuthText(
                 text = "Already have an account",
-                color = colors.authAccent,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.clickable { onNavigateToLogin() }
             )
         }

@@ -65,11 +65,19 @@ data class BoulderingColors(
     val errorText: Color,
     val authAccent: Color,
     val authBodyText: Color,
+    val authLogoBorder: Color,
+    val authTextOutline: Color,
     val authButtonContainer: Color,
     val authButtonContent: Color,
     val authInputContainer: Color,
     val authInputText: Color,
-    val authInputPlaceholder: Color
+    val authInputPlaceholder: Color,
+    val navBarContainer: Color,
+    val navItemContainer: Color,
+    val navItemBorder: Color,
+    val navItemIcon: Color,
+    val navAddContainer: Color,
+    val navAddIcon: Color
 )
 
 private val AuthWavePalette = WaveColors(
@@ -128,11 +136,19 @@ private val DarkBoulderingColors = BoulderingColors(
     errorText = DarkErrorRed,
     authAccent = AuthPrimaryPurple,
     authBodyText = AuthBodyText,
+    authLogoBorder = LightWaveLight,
+    authTextOutline = White,
     authButtonContainer = White,
     authButtonContent = AuthPrimaryPurple,
     authInputContainer = AuthInputBg,
     authInputText = AuthInputText,
-    authInputPlaceholder = AuthInputPlaceholder
+    authInputPlaceholder = AuthInputPlaceholder,
+    navBarContainer = DarkNavBarBg,
+    navItemContainer = DarkNavItemBg,
+    navItemBorder = Color.Transparent,
+    navItemIcon = White,
+    navAddContainer = DarkNavAddBg,
+    navAddIcon = White
 )
 
 private val LightBoulderingColors = BoulderingColors(
@@ -184,11 +200,19 @@ private val LightBoulderingColors = BoulderingColors(
     errorText = LightErrorRed,
     authAccent = AuthPrimaryPurple,
     authBodyText = AuthBodyText,
+    authLogoBorder = LightWaveLight,
+    authTextOutline = White,
     authButtonContainer = White,
     authButtonContent = AuthPrimaryPurple,
     authInputContainer = AuthInputBg,
     authInputText = AuthInputText,
-    authInputPlaceholder = AuthInputPlaceholder
+    authInputPlaceholder = AuthInputPlaceholder,
+    navBarContainer = LightNavBarBg,
+    navItemContainer = LightNavItemBg,
+    navItemBorder = LightNavItemBorder,
+    navItemIcon = LightNavItemIcon,
+    navAddContainer = LightNavAddBg,
+    navAddIcon = White
 )
 
 private val DarkColorScheme = darkColorScheme(

@@ -2,6 +2,8 @@ package com.boulderingapp.utils
 
 object PasswordValidator {
 
+    private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+
     fun validateLogin(email: String, password: String): String? {
         if (email.isBlank()) {
             return "Email address cannot be empty"
@@ -33,6 +35,23 @@ object PasswordValidator {
         }
         if (oldPassword == newPassword) {
             return "New password must be different from old password"
+        }
+        return null
+    }
+
+    fun validateChangeEmail(
+        newEmail: String,
+        currentPassword: String
+    ): String? {
+        val trimmedEmail = newEmail.trim()
+        if (trimmedEmail.isEmpty()) {
+            return "Email address cannot be empty"
+        }
+        if (!EMAIL_REGEX.matches(trimmedEmail)) {
+            return "Please enter a valid email address"
+        }
+        if (currentPassword.isBlank()) {
+            return "Current password cannot be empty"
         }
         return null
     }
