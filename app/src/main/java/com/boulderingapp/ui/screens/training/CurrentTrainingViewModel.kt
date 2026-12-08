@@ -129,6 +129,37 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
+    fun onOpenGradePicker(sectionId: String, routeId: String) {
+        val route = _uiState.value.session
+            ?.sections
+            ?.filterIsInstance<TrainingSection.BoulderingSection>()
+            ?.firstOrNull { it.id == sectionId }
+            ?.routes
+            ?.firstOrNull { it.id == routeId }
+            ?: return
+
+        _uiState.update {
+            it.copy(
+                gradePickerTarget = GradePickerTarget(
+                    sectionId = sectionId,
+                    routeId = routeId,
+                    currentGrade = route.grade,
+                    sendType = route.sendType
+                )
+            )
+        }
+    }
+
+    fun onDismissGradePicker() {
+        _uiState.update { it.copy(gradePickerTarget = null) }
+    }
+
+    fun onConfirmGrade(grade: ClimbGrade) {
+        val target = _uiState.value.gradePickerTarget ?: return
+        onChangeGrade(target.sectionId, target.routeId, grade)
+        _uiState.update { it.copy(gradePickerTarget = null) }
+    }
+
     fun onChangeGrade(sectionId: String, routeId: String, grade: ClimbGrade) {
         updateRoute(sectionId, routeId) { route ->
             route.copy(grade = grade)

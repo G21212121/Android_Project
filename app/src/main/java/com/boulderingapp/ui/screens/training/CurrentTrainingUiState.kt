@@ -1,11 +1,21 @@
 package com.boulderingapp.ui.screens.training
 
+import com.boulderingapp.domain.model.ClimbGrade
+import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingSession
+
+data class GradePickerTarget(
+    val sectionId: String,
+    val routeId: String,
+    val currentGrade: ClimbGrade,
+    val sendType: SendType
+)
 
 data class CurrentTrainingUiState(
     val session: TrainingSession? = null,
     val elapsedSeconds: Long = 0L,
     val expandedRouteId: String? = null,
+    val gradePickerTarget: GradePickerTarget? = null,
     val isLoading: Boolean = true,
     val isTrainingClosed: Boolean = false // true po kliknięciu FINISH lub X
 ) {

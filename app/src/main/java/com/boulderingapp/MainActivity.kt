@@ -138,6 +138,9 @@ class MainActivity : ComponentActivity() {
                                 onSeriesChange = viewModel::onSeriesChange,
                                 onAddExerciseClick = viewModel::onAddExercise,
                                 onToggleRouteExpanded = viewModel::onToggleRouteExpanded,
+                                onGradeClick = viewModel::onOpenGradePicker,
+                                onGradeSelected = viewModel::onConfirmGrade,
+                                onDismissGradePicker = viewModel::onDismissGradePicker,
                                 onSendTypeChange = viewModel::onChangeSendType,
                                 onAttemptsChange = viewModel::onChangeAttempts,
                                 onRemoveTag = viewModel::onRemoveTag,
@@ -148,7 +151,7 @@ class MainActivity : ComponentActivity() {
                                 onAddRouteClick = viewModel::onAddRoute,
                                 onAddSectionClick = { viewModel.onAddSection(isBouldering = false) },
                                 onFinishClick = viewModel::onFinishTraining
-                                // TODO: Podpiąć pop-upy pod onGradeClick, onAddTagClick, onAddMediaClick,
+                                // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick,
                                 //  onEditSectionClick, onEditExerciseClick
                             )
                         )

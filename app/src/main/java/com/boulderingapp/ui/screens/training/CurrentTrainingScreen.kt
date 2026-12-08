@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
+import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingSection
@@ -44,6 +45,7 @@ import com.boulderingapp.ui.screens.training.cards.ExerciseCard
 import com.boulderingapp.ui.screens.training.cards.ExpandedBoulderingCard
 import com.boulderingapp.ui.screens.training.components.SectionHeader
 import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
+import com.boulderingapp.ui.screens.training.dialogs.GradePickerDialog
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -57,6 +59,8 @@ data class CurrentTrainingActions(
     val onAddExerciseClick: (sectionId: String) -> Unit = {},
     val onToggleRouteExpanded: (routeId: String) -> Unit = {},
     val onGradeClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onGradeSelected: (grade: ClimbGrade) -> Unit = {},
+    val onDismissGradePicker: () -> Unit = {},
     val onSendTypeChange: (sectionId: String, routeId: String, sendType: SendType) -> Unit = { _, _, _ -> },
     val onAttemptsChange: (sectionId: String, routeId: String, delta: Int) -> Unit = { _, _, _ -> },
     val onRemoveTag: (sectionId: String, routeId: String, tag: String) -> Unit = { _, _, _ -> },
@@ -373,6 +377,15 @@ fun CurrentTrainingScreen(
                 }
             }
         }
+    }
+
+    uiState.gradePickerTarget?.let { target ->
+        GradePickerDialog(
+            initialGrade = target.currentGrade,
+            sendType = target.sendType,
+            onDismiss = actions.onDismissGradePicker,
+            onConfirm = actions.onGradeSelected
+        )
     }
 }
 
