@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
                     NavHost(
                         navController = navController,
                         // TODO: Przywróć Screen.Starting.route po testach CurrentTrainingScreen
-                        startDestination = Screen.CurrentTraining.route,
+                        startDestination = Screen.Profile.route,
                         modifier = navModifier
                     ) {
 
@@ -195,7 +195,7 @@ class MainActivity : ComponentActivity() {
 
                             LaunchedEffect(uiState.isTrainingClosed) {
                                 if (uiState.isTrainingClosed) {
-                                    navController.navigate(Screen.Profile.route) {
+                                    navController.navigate(Screen.HistoryTrainings.route) {
                                         popUpTo(Screen.CurrentTraining.route) { inclusive = true }
                                     }
                                 }
