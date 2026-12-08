@@ -15,7 +15,6 @@ sealed class Screen(val route: String) {
     companion object {
         val bottomNavRoutes = setOf(
             HistoryTrainings.route,
-            CurrentTraining.route,
             Home.route,
             Profile.route
         )

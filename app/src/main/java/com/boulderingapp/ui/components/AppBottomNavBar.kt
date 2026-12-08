@@ -1,12 +1,20 @@
 package com.boulderingapp.ui.components
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -19,9 +27,12 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +76,7 @@ fun AppBottomNavBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
     onAddClick: () -> Unit = {},
+    hasActiveTraining: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -89,6 +101,7 @@ fun AppBottomNavBar(
                     iconColor = colors.navItemIcon,
                     borderColor = colors.navItemBorder,
                     selected = currentRoute == tab.route,
+                    showActiveIndicator = hasActiveTraining && tab.route == Screen.CurrentTraining.route,
                     onClick = { onNavigate(tab.route) }
                 )
             }
@@ -114,7 +127,8 @@ private fun NavCircleButton(
     iconColor: Color,
     borderColor: Color,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    showActiveIndicator: Boolean = false
 ) {
     val border = if (borderColor != Color.Transparent) {
         BorderStroke(1.dp, borderColor)
@@ -122,27 +136,62 @@ private fun NavCircleButton(
         null
     }
 
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = containerColor,
-        border = border,
-        modifier = Modifier
-            .size(44.dp)
-            .semantics { this.selected = selected }
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
+    Box(modifier = Modifier.size(44.dp)) {
+        Surface(
+            onClick = onClick,
+            shape = CircleShape,
+            color = containerColor,
+            border = border,
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics { this.selected = selected }
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = iconColor,
-                modifier = Modifier.size(22.dp)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = iconColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+
+        if (showActiveIndicator) {
+            BlinkingActiveDot(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 1.dp, y = (-1).dp)
             )
         }
     }
+}
+
+// Mała zielona kropka migająca co 1 sekundę (500ms wygaszania + 500ms rozjaśniania) przy aktywnym treningu
+@Composable
+private fun BlinkingActiveDot(modifier: Modifier = Modifier) {
+    val colors = BoulderingTheme.colors
+    val infiniteTransition = rememberInfiniteTransition(label = "activeTrainingBlink")
+    val dotAlpha by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 500),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "activeTrainingDotAlpha"
+    )
+
+    Box(
+        modifier = modifier
+            .size(12.dp)
+            .graphicsLayer { alpha = dotAlpha }
+            .clip(CircleShape)
+            .background(colors.sendTopBadge)
+            .border(1.5.dp, colors.navBarContainer, CircleShape)
+    )
 }
 
 @Preview(showBackground = true, name = "Dark")
@@ -151,7 +200,8 @@ private fun AppBottomNavBarDarkPreview() {
     BoulderingAppTheme(darkTheme = true) {
         AppBottomNavBar(
             currentRoute = Screen.Profile.route,
-            onNavigate = {}
+            onNavigate = {},
+            hasActiveTraining = true
         )
     }
 }
@@ -162,7 +212,8 @@ private fun AppBottomNavBarLightPreview() {
     BoulderingAppTheme(darkTheme = false) {
         AppBottomNavBar(
             currentRoute = Screen.Profile.route,
-            onNavigate = {}
+            onNavigate = {},
+            hasActiveTraining = true
         )
     }
 }

@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.navigation.Screen
 import com.boulderingapp.ui.components.AppBottomNavBar
 import com.boulderingapp.ui.screens.auth.ForgotPasswordScreen
@@ -44,9 +45,14 @@ import com.boulderingapp.ui.screens.training.CurrentTrainingViewModel
 import com.boulderingapp.ui.screens.training.HistoryTrainingsScreen
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var trainingRepository: TrainingRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -57,6 +63,10 @@ class MainActivity : ComponentActivity() {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
             val showBottomBar = currentRoute in Screen.bottomNavRoutes
+            val activeSession by remember {
+                trainingRepository.getActiveSession()
+            }.collectAsState(initial = null)
+            val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
 
             BoulderingAppTheme(darkTheme = settingsState.isDarkTheme) {
                 Scaffold(
@@ -66,6 +76,7 @@ class MainActivity : ComponentActivity() {
                         if (showBottomBar) {
                             AppBottomNavBar(
                                 currentRoute = currentRoute,
+                                hasActiveTraining = hasActiveTraining,
                                 onNavigate = { targetRoute ->
                                     if (currentRoute != targetRoute) {
                                         navController.navigate(targetRoute) {
@@ -94,8 +105,8 @@ class MainActivity : ComponentActivity() {
 
                     NavHost(
                         navController = navController,
-                        // TODO: Przywróć Screen.Starting.route po testach CurrentTrainingScreen
-                        startDestination = Screen.Profile.route,
+                        // TODO: Docelowo ustaw Screen.Starting.route, gdy użytkownik nie jest zalogowany
+                        startDestination = Screen.Home.route,
                         modifier = navModifier
                     ) {
 
@@ -204,7 +215,15 @@ class MainActivity : ComponentActivity() {
                             CurrentTrainingScreen(
                                 uiState = uiState,
                                 actions = CurrentTrainingActions(
-                                    onCloseClick = viewModel::onDiscardTraining,
+                                    onCloseClick = {
+                                        navController.navigate(Screen.HistoryTrainings.route) {
+                                            popUpTo(navController.graph.id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
                                     onAddSeriesClick = viewModel::onAddSeries,
                                     onSeriesChange = viewModel::onSeriesChange,
                                     onAddExerciseClick = viewModel::onAddExercise,
