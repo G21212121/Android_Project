@@ -60,6 +60,10 @@ val DarkSuccessBg = Color(0xFF1F2A22)
 val DarkSuccessBorder = Color(0xFF4CAF50)
 val DarkSuccessText = Color(0xFF66BB6A)
 
+val DarkNavBarBg = Color(0xFF3D0D0D)
+val DarkNavItemBg = Color(0xFF2C2C2C)
+val DarkNavAddBg = Color(0xFFA0040F)
+
 // --- Paleta jasna (Light Theme) ---
 val LightWaveDark = Color(0xFF5B9BD5)
 val LightWaveMed = Color(0xFF9CC4E8)
@@ -93,3 +97,9 @@ val LightErrorRed = Color(0xFFDC2626)
 val LightSuccessBg = Color(0xFFECFDF5)
 val LightSuccessBorder = Color(0xFF16A34A)
 val LightSuccessText = Color(0xFF15803D)
+
+val LightNavBarBg = Color(0xFFF0F8FF)
+val LightNavItemBg = Color(0xFFE0F2FE)
+val LightNavItemBorder = Color(0xFF857276)
+val LightNavItemIcon = Color(0xFF64748B)
+val LightNavAddBg = Color(0xFF1D4E89)

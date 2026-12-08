@@ -70,7 +70,7 @@ fun OutlinedAuthText(
     style: TextStyle = LocalTextStyle.current,
     textColor: Color = BoulderingTheme.colors.authAccent,
     outlineColor: Color = BoulderingTheme.colors.authTextOutline,
-    outlineWidth: Dp = 3.dp
+    outlineWidth: Dp = 1.5.dp
 ) {
     val strokeWidthPx = with(LocalDensity.current) { outlineWidth.toPx() }
 
