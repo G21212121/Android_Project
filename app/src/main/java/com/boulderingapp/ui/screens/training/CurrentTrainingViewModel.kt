@@ -75,18 +75,63 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
+    private fun findNewestRouteId(session: TrainingSession): String? =
+        session.sections
+            .filterIsInstance<TrainingSection.BoulderingSection>()
+            .lastOrNull { it.routes.isNotEmpty() }
+            ?.routes
+            ?.lastOrNull()
+            ?.id
+
+    private fun refreshRouteCommitTimeIfNewest(routeId: String) {
+        val currentSession = _uiState.value.session ?: return
+        if (findNewestRouteId(currentSession) != routeId) return
+
+        val nowElapsed = _uiState.value.elapsedSeconds
+        updateSession { session ->
+            session.copy(
+                sections = session.sections.map { section ->
+                    if (section is TrainingSection.BoulderingSection) {
+                        section.copy(
+                            routes = section.routes.map { route ->
+                                if (route.id == routeId) {
+                                    route.copy(loggedAtSeconds = nowElapsed)
+                                } else {
+                                    route
+                                }
+                            }
+                        )
+                    } else {
+                        section
+                    }
+                }
+            )
+        }
+    }
+
     private fun updateRoute(
         sectionId: String,
         routeId: String,
         transform: (BoulderRoute) -> BoulderRoute
     ) {
+        val nowElapsed = _uiState.value.elapsedSeconds
         updateSession { session ->
+            val newestRouteId = findNewestRouteId(session)
             session.copy(
                 sections = session.sections.map { section ->
                     if (section is TrainingSection.BoulderingSection && section.id == sectionId) {
                         section.copy(
                             routes = section.routes.map { route ->
-                                if (route.id == routeId) transform(route) else route
+                                if (route.id == routeId) {
+                                    val updated = transform(route)
+                                    if (routeId == newestRouteId) {
+                                        updated.copy(loggedAtSeconds = nowElapsed)
+                                    } else {
+                                        updated
+                                    }
+                                } else {
+                                    route
+                                }
                             }
                         )
                     } else {
@@ -122,10 +167,21 @@ class CurrentTrainingViewModel @Inject constructor(
 
     // --- Akcje dla kart boulderów ---
     fun onToggleRouteExpanded(routeId: String) {
+        val previousExpandedId = _uiState.value.expandedRouteId
+        val isClosingCurrent = previousExpandedId == routeId
+
         _uiState.update { state ->
             state.copy(
-                expandedRouteId = if (state.expandedRouteId == routeId) null else routeId
+                expandedRouteId = if (isClosingCurrent) null else routeId
             )
+        }
+
+        // Czas commitu aktualizujemy wyłącznie dla najnowszej trasy (wcześniejsze zachowują swój czas)
+        if (isClosingCurrent) {
+            refreshRouteCommitTimeIfNewest(routeId)
+        } else {
+            previousExpandedId?.let(::refreshRouteCommitTimeIfNewest)
+            refreshRouteCommitTimeIfNewest(routeId)
         }
     }
 
@@ -266,7 +322,8 @@ class CurrentTrainingViewModel @Inject constructor(
         val newRoute = BoulderRoute(
             grade = lastGrade,
             sendType = SendType.TOP,
-            attempts = 1
+            attempts = 1,
+            loggedAtSeconds = _uiState.value.elapsedSeconds
         )
         updateSession { session ->
             session.copy(

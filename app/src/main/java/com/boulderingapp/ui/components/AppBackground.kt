@@ -24,6 +24,7 @@ import com.boulderingapp.ui.theme.WaveColors
 @Composable
 fun AppBackground(
     waveColors: WaveColors = BoulderingTheme.colors.wave,
+    animated: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -42,11 +43,13 @@ fun AppBackground(
                 val shader = remember(rawShader) { RuntimeShader(rawShader) }
                 var time by remember { mutableFloatStateOf(0f) }
 
-                LaunchedEffect(Unit) {
-                    val startTime = System.currentTimeMillis()
-                    while (true) {
-                        time = (System.currentTimeMillis() - startTime) / 1000f
-                        withFrameNanos { }
+                if (animated) {
+                    LaunchedEffect(Unit) {
+                        val startTime = System.currentTimeMillis()
+                        while (true) {
+                            time = (System.currentTimeMillis() - startTime) / 1000f
+                            withFrameNanos { }
+                        }
                     }
                 }
 

@@ -147,7 +147,7 @@ fun CurrentTrainingScreen(
     val colors = BoulderingTheme.colors
     val session = uiState.session
 
-    AppBackground {
+    AppBackground(animated = false) {
         Scaffold(
             containerColor = Color.Transparent,
             modifier = modifier.fillMaxSize()

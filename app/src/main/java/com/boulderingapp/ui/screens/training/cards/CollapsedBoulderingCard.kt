@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,18 @@ import com.boulderingapp.ui.theme.Black
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
+// Formatuje czas dodania trasy względem startu treningu: "12 min" (< 1h) lub "1:08 h" (>= 1h)
+private fun formatRouteTrainingTime(elapsedSeconds: Long): String {
+    val totalMinutes = (elapsedSeconds / 60L).coerceAtLeast(0L)
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0L) {
+        "$hours:%02d h".format(minutes)
+    } else {
+        "$minutes min"
+    }
+}
+
 // Karta pojedynczego boulderu w trybie zwiniętym (podgląd + opcjonalne miniatury zdjęć i filmów)
 @Composable
 fun CollapsedBoulderingCard(
@@ -60,6 +73,9 @@ fun CollapsedBoulderingCard(
     val colors = BoulderingTheme.colors
     val images = route.media.filter { it.type == MediaType.IMAGE }
     val videos = route.media.filter { it.type == MediaType.VIDEO }
+    val formattedCommitTime = remember(route.loggedAtSeconds) {
+        formatRouteTrainingTime(route.loggedAtSeconds)
+    }
 
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -71,7 +87,7 @@ fun CollapsedBoulderingCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            // Górny wiersz: kółko stopnia + status + tagi + przycisk edycji
+            // Górny wiersz: kółko stopnia + status z liczbą prób i godziną + tagi + przycisk edycji
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -82,12 +98,42 @@ fun CollapsedBoulderingCard(
                     sendType = route.sendType
                 )
 
-                Text(
-                    text = route.sendType.label,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.textPrimary
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = route.sendType.label,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "${route.attempts} att. ·",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Normal,
+                            color = colors.textMuted,
+                            maxLines = 1
+                        )
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = "Logged time",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = formattedCommitTime,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Normal,
+                            color = colors.textMuted,
+                            maxLines = 1
+                        )
+                    }
+                }
 
                 WholeTagsSummaryText(
                     tags = route.tags,
@@ -305,14 +351,16 @@ private fun CollapsedBoulderingPreviewContent() {
         grade = ClimbGrade.G5C_PLUS,
         sendType = SendType.FLASH,
         attempts = 1,
-        tags = listOf("overhang", "dyno")
+        tags = listOf("overhang", "dyno"),
+        loggedAtSeconds = 12 * 60L
     )
     val topRoute = BoulderRoute(
         id = "preview-route-2",
         grade = ClimbGrade.G6A,
         sendType = SendType.TOP,
         attempts = 2,
-        tags = listOf("slab")
+        tags = listOf("slab"),
+        loggedAtSeconds = 28 * 60L
     )
     // 3 zdjęcia (1 pokazane + "+ 2" ukryte) + 1 filmik (ikona Play) – dokładnie jak na makiecie
     val attemptWithMediaRoute = BoulderRoute(
@@ -327,7 +375,8 @@ private fun CollapsedBoulderingPreviewContent() {
             TrainingMedia(uri = "sample_image_2", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_image_3", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO)
-        )
+        ),
+        loggedAtSeconds = 51 * 60L
     )
     // 1 zdjęcie (bez +) + 3 filmiki (przyciemnione + Play + "+ 2" pod spodem)
     val singlePhotoAndMultipleVideosRoute = BoulderRoute(
@@ -341,7 +390,8 @@ private fun CollapsedBoulderingPreviewContent() {
             TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO),
             TrainingMedia(uri = "sample_video_2", type = MediaType.VIDEO),
             TrainingMedia(uri = "sample_video_3", type = MediaType.VIDEO)
-        )
+        ),
+        loggedAtSeconds = 68 * 60L
     )
 
     Surface(color = BoulderingTheme.colors.cardContainer) {
