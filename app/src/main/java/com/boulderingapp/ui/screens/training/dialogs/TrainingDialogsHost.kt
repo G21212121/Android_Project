@@ -1,0 +1,60 @@
+package com.boulderingapp.ui.screens.training.dialogs
+
+import androidx.compose.runtime.Composable
+import com.boulderingapp.ui.screens.training.CurrentTrainingActions
+import com.boulderingapp.ui.screens.training.CurrentTrainingUiState
+import com.boulderingapp.ui.screens.training.PinNoteTarget
+
+// Centralny host wszystkich dialogów ekranu CurrentTrainingScreen
+@Composable
+fun TrainingDialogsHost(
+    uiState: CurrentTrainingUiState,
+    actions: CurrentTrainingActions
+) {
+    uiState.gradePickerTarget?.let { target ->
+        GradePickerDialog(
+            initialGrade = target.currentGrade,
+            sendType = target.sendType,
+            onDismiss = actions.routes.onDismissGradePicker,
+            onConfirm = actions.routes.onGradeSelected
+        )
+    }
+
+    uiState.pinNoteTarget?.let { target ->
+        val isPinning = !target.isCurrentlyPinned
+        val dialogMessage = when (target) {
+            is PinNoteTarget.ExerciseNote -> if (isPinning) {
+                "Do you want to pin this note to \"${target.exerciseName}\" in this plan?"
+            } else {
+                "Do you want to unpin this note from \"${target.exerciseName}\" in this plan?"
+            }
+
+            is PinNoteTarget.SectionNote -> if (isPinning) {
+                "Do you want to pin this note to section \"${target.sectionTitle}\" in this plan?"
+            } else {
+                "Do you want to unpin this note from section \"${target.sectionTitle}\" in this plan?"
+            }
+        }
+
+        TrainingConfirmDialog(
+            title = if (isPinning) "Pin note" else "Unpin note",
+            message = dialogMessage,
+            confirmText = "Yes",
+            dismissText = "No",
+            onDismiss = actions.onDismissPinNoteDialog,
+            onConfirm = actions.onConfirmPinNote
+        )
+    }
+
+    uiState.deleteSectionTarget?.let { target ->
+        TrainingConfirmDialog(
+            title = "Delete section",
+            message = "Are you sure you want to delete section \"${target.sectionTitle}\" and all its contents?",
+            confirmText = "Delete",
+            dismissText = "Cancel",
+            isDestructive = true,
+            onDismiss = actions.sections.onDismissDelete,
+            onConfirm = actions.sections.onConfirmDelete
+        )
+    }
+}

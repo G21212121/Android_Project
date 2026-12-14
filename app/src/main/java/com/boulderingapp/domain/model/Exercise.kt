@@ -2,19 +2,31 @@ package com.boulderingapp.domain.model
 
 import java.util.UUID
 
-// Pojedynczy wiersz w tabelce serii ćwiczenia (Series | Reps | Weight)
+// Tryb metryki ćwiczenia: powtórzenia (Reps) albo czas w sekundach (Time)
+enum class ExerciseMetricType(
+    val columnLabel: String,
+    val toggleLabel: String
+) {
+    REPS("Reps", "Reps"),
+    TIME("Time (s)", "Time")
+}
+
+// Pojedynczy wiersz w tabelce serii ćwiczenia (Series | Reps / Time (s) | Weight)
 // weightKg == null oznacza BW (Body Weight)
 data class ExerciseSeries(
     val id: String = UUID.randomUUID().toString(),
     val seriesCount: Int = 1,
     val reps: Int = 10,
+    val durationSeconds: Int = 30,
     val weightKg: Float? = null
 )
 
-// Pojedyncze ćwiczenie w sekcji (np.: DB Bench Press):
+// Pojedyncze ćwiczenie w sekcji (np.: DB Bench Press, Plank):
 data class Exercise(
     val id: String = UUID.randomUUID().toString(),
     val name: String = "New Exercise",
+    val metricType: ExerciseMetricType = ExerciseMetricType.REPS,
     val note: String? = null,
+    val isNotePinned: Boolean = false,
     val series: List<ExerciseSeries> = listOf(ExerciseSeries())
 )

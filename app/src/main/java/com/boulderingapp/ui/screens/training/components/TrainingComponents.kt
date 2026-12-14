@@ -67,42 +67,6 @@ fun EditCircleBtn(
     }
 }
 
-// Nagłówek sekcji: Nazwa, EditBtn
-@Composable
-fun SectionHeader(
-    title: String,
-    onEditClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colors = BoulderingTheme.colors
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp)
-    ) {
-        // Tytuł sekcji:
-        Text(
-            text = title,
-            style = BoulderingTheme.textStyles.sectionTitle,
-            color = colors.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 52.dp)
-        )
-
-        EditCircleBtn(
-            onClick = onEditClick,
-            contentDescription = "Edit $title",
-            modifier = Modifier.align(Alignment.CenterEnd)
-        )
-    }
-}
-
-
-
-
 @Composable
 fun AttemptsCounter(
     attempts: Int,
@@ -236,9 +200,6 @@ fun GradeCircle(
     }
 }
 
-
-
-
 // Przyciski: +Add series +Add exercise +Add route +Add Tag
 @Composable
 fun SmallAddPillBtn(
@@ -306,14 +267,6 @@ fun RemovableTagChip(
     }
 }
 
-
-
-
-
-
-
-
-
 // Preview componentów z TrainingComponents.kt:
 @Composable
 private fun TrainingComponentsPreviewContent() {
@@ -324,11 +277,6 @@ private fun TrainingComponentsPreviewContent() {
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            SectionHeader(
-                title = "BOULDERING\nSECTION",
-                onEditClick = {}
-            )
-
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GradeCircle(grade = ClimbGrade.G5C_PLUS, sendType = SendType.FLASH)
                 GradeCircle(grade = ClimbGrade.G6A, sendType = SendType.TOP)

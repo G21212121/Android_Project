@@ -107,6 +107,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             id = "exercise-2",
                             name = "Exercise nr. 2",
                             note = "Text example",
+                            isNotePinned = true,
                             series = listOf(
                                 ExerciseSeries(
                                     id = "series-2-1",
@@ -127,14 +128,16 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G5C_PLUS,
                             sendType = SendType.FLASH,
                             attempts = 1,
-                            tags = listOf("overhang", "dyno")
+                            tags = listOf("overhang", "dyno"),
+                            loggedAtSeconds = 12 * 60L // 12 min
                         ),
                         BoulderRoute(
                             id = "route-2",
                             grade = ClimbGrade.G6A,
                             sendType = SendType.TOP,
                             attempts = 2,
-                            tags = listOf("slab")
+                            tags = listOf("slab"),
+                            loggedAtSeconds = 28 * 60L // 28 min
                         ),
                         BoulderRoute(
                             id = "route-3",
@@ -163,7 +166,8 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     uri = "sample_image_3",
                                     type = MediaType.IMAGE
                                 )
-                            )
+                            ),
+                            loggedAtSeconds = 51 * 60L // 51 min
                         ),
                         BoulderRoute(
                             id = "route-4",
@@ -171,7 +175,8 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             sendType = SendType.TOP,
                             attempts = 3,
                             tags = listOf("Slab", "Technical"),
-                            note = "Text example"
+                            note = "Text example",
+                            loggedAtSeconds = 68 * 60L // 1:08 h
                         )
                     )
                 )

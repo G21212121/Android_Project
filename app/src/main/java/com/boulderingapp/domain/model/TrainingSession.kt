@@ -6,16 +6,22 @@ import java.util.UUID
 sealed interface TrainingSection {
     val id: String
     val title: String
+    val note: String?
+    val isNotePinned: Boolean
 
     data class ExerciseSection(
         override val id: String = UUID.randomUUID().toString(),
         override val title: String = "WARM UP",
+        override val note: String? = null,
+        override val isNotePinned: Boolean = false,
         val exercises: List<Exercise> = emptyList()
     ) : TrainingSection
 
     data class BoulderingSection(
         override val id: String = UUID.randomUUID().toString(),
         override val title: String = "BOULDERING SECTION",
+        override val note: String? = null,
+        override val isNotePinned: Boolean = false,
         val routes: List<BoulderRoute> = emptyList()
     ) : TrainingSection
 }
