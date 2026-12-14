@@ -1,9 +1,9 @@
-package com.boulderingapp.ui.screens.training.dialogs
+package com.boulderingapp.ui.screens.training.current
 
 import androidx.compose.runtime.Composable
-import com.boulderingapp.ui.screens.training.CurrentTrainingActions
-import com.boulderingapp.ui.screens.training.CurrentTrainingUiState
-import com.boulderingapp.ui.screens.training.PinNoteTarget
+import com.boulderingapp.ui.screens.training.shared.dialogs.AddSectionDialog
+import com.boulderingapp.ui.screens.training.shared.dialogs.GradePickerDialog
+import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
 
 // Centralny host wszystkich dialogów ekranu CurrentTrainingScreen
 @Composable
@@ -11,6 +11,13 @@ fun TrainingDialogsHost(
     uiState: CurrentTrainingUiState,
     actions: CurrentTrainingActions
 ) {
+    if (uiState.isAddSectionDialogOpen) {
+        AddSectionDialog(
+            onDismiss = actions.onDismissAddSectionDialog,
+            onSelectPreset = actions.onSelectSectionPreset
+        )
+    }
+
     uiState.gradePickerTarget?.let { target ->
         GradePickerDialog(
             initialGrade = target.currentGrade,
@@ -24,6 +31,12 @@ fun TrainingDialogsHost(
         val isPinning = !target.isCurrentlyPinned
         val dialogMessage = when (target) {
             is PinNoteTarget.ExerciseNote -> if (isPinning) {
+                "Do you want to pin this note to \"${target.exerciseName}\" in this plan?"
+            } else {
+                "Do you want to unpin this note from \"${target.exerciseName}\" in this plan?"
+            }
+
+            is PinNoteTarget.HangboardNote -> if (isPinning) {
                 "Do you want to pin this note to \"${target.exerciseName}\" in this plan?"
             } else {
                 "Do you want to unpin this note from \"${target.exerciseName}\" in this plan?"

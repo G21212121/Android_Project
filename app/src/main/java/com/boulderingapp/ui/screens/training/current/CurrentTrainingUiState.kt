@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.current
 
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
@@ -15,6 +15,13 @@ sealed interface PinNoteTarget {
     val isCurrentlyPinned: Boolean
 
     data class ExerciseNote(
+        val sectionId: String,
+        val exerciseId: String,
+        val exerciseName: String,
+        override val isCurrentlyPinned: Boolean
+    ) : PinNoteTarget
+
+    data class HangboardNote(
         val sectionId: String,
         val exerciseId: String,
         val exerciseName: String,
@@ -38,7 +45,9 @@ data class CurrentTrainingUiState(
     val elapsedSeconds: Long = 0L,
     val expandedRouteId: String? = null,
     val editingExerciseId: String? = null,
+    val editingHangboardId: String? = null,
     val editingSectionId: String? = null,
+    val isAddSectionDialogOpen: Boolean = false,
     val gradePickerTarget: GradePickerTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,

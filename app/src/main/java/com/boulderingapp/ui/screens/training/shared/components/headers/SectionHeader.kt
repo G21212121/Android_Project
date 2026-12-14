@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.components
+package com.boulderingapp.ui.screens.training.shared.components.headers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
+import com.boulderingapp.ui.screens.training.shared.components.buttons.NotePinButton
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -71,7 +73,6 @@ fun SectionHeader(
                 )
             }
 
-            // Opcjonalna notatka sekcji (wyświetlana gdy istnieje)
             note?.takeIf { it.isNotBlank() }?.let { sectionNote ->
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -114,7 +115,6 @@ fun SectionHeader(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(12.dp)
             ) {
-                // 1. Edytowalna nazwa sekcji + przycisk usunięcia sekcji (z potwierdzeniem)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -171,7 +171,6 @@ fun SectionHeader(
                     }
                 }
 
-                // 2. Edytowalna notatka sekcji + pinezka (przypięcie do planu) + wyczyszczenie
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = colors.innerSurface,
@@ -239,7 +238,6 @@ fun SectionHeader(
                     }
                 }
 
-                // 3. Dolny wiersz: etykieta + zielony przycisk zatwierdzenia "✓"
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,

@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.mutations
+package com.boulderingapp.ui.screens.training.shared.mutations
 
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
@@ -21,6 +21,7 @@ internal fun TrainingSession.updateSectionTitle(
     when (section) {
         is TrainingSection.ExerciseSection -> section.copy(title = title)
         is TrainingSection.BoulderingSection -> section.copy(title = title)
+        is TrainingSection.HangboardSection -> section.copy(title = title)
     }
 }
 
@@ -33,6 +34,7 @@ internal fun TrainingSession.updateSectionNote(
     when (section) {
         is TrainingSection.ExerciseSection -> section.copy(note = cleaned, isNotePinned = pinned)
         is TrainingSection.BoulderingSection -> section.copy(note = cleaned, isNotePinned = pinned)
+        is TrainingSection.HangboardSection -> section.copy(note = cleaned, isNotePinned = pinned)
     }
 }
 
@@ -42,6 +44,7 @@ internal fun TrainingSession.clearSectionNote(
     when (section) {
         is TrainingSection.ExerciseSection -> section.copy(note = null, isNotePinned = false)
         is TrainingSection.BoulderingSection -> section.copy(note = null, isNotePinned = false)
+        is TrainingSection.HangboardSection -> section.copy(note = null, isNotePinned = false)
     }
 }
 
@@ -52,6 +55,7 @@ internal fun TrainingSession.setSectionNotePinned(
     when (section) {
         is TrainingSection.ExerciseSection -> section.copy(isNotePinned = pinned)
         is TrainingSection.BoulderingSection -> section.copy(isNotePinned = pinned)
+        is TrainingSection.HangboardSection -> section.copy(isNotePinned = pinned)
     }
 }
 

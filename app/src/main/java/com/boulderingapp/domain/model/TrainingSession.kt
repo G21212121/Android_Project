@@ -24,6 +24,14 @@ sealed interface TrainingSection {
         override val isNotePinned: Boolean = false,
         val routes: List<BoulderRoute> = emptyList()
     ) : TrainingSection
+
+    data class HangboardSection(
+        override val id: String = UUID.randomUUID().toString(),
+        override val title: String = "HANGBOARD",
+        override val note: String? = null,
+        override val isNotePinned: Boolean = false,
+        val exercises: List<HangboardExercise> = emptyList()
+    ) : TrainingSection
 }
 
 // Aktywna lub zakończona sesja treningowa

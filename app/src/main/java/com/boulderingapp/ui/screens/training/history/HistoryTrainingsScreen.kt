@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.history
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

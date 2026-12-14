@@ -39,13 +39,14 @@ import com.boulderingapp.ui.screens.profile.SettingsHost
 import com.boulderingapp.ui.screens.profile.rememberChangeEmailState
 import com.boulderingapp.ui.screens.profile.rememberChangePasswordState
 import com.boulderingapp.ui.screens.profile.rememberSettingsState
-import com.boulderingapp.ui.screens.training.CurrentTrainingActions
-import com.boulderingapp.ui.screens.training.CurrentTrainingScreen
-import com.boulderingapp.ui.screens.training.CurrentTrainingViewModel
-import com.boulderingapp.ui.screens.training.ExerciseActions
-import com.boulderingapp.ui.screens.training.HistoryTrainingsScreen
-import com.boulderingapp.ui.screens.training.RouteActions
-import com.boulderingapp.ui.screens.training.SectionActions
+import com.boulderingapp.ui.screens.training.current.CurrentTrainingActions
+import com.boulderingapp.ui.screens.training.current.CurrentTrainingScreen
+import com.boulderingapp.ui.screens.training.current.CurrentTrainingViewModel
+import com.boulderingapp.ui.screens.training.current.ExerciseActions
+import com.boulderingapp.ui.screens.training.current.HangboardActions
+import com.boulderingapp.ui.screens.training.current.RouteActions
+import com.boulderingapp.ui.screens.training.current.SectionActions
+import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -227,7 +228,9 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    onAddSectionClick = { viewModel.onAddSection(isBouldering = false) },
+                                    onAddSectionClick = viewModel::onOpenAddSectionDialog,
+                                    onSelectSectionPreset = viewModel::onAddSectionPreset,
+                                    onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
                                     onFinishClick = viewModel::onFinishTraining,
                                     onConfirmPinNote = viewModel::onConfirmPinNote,
                                     onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
@@ -254,6 +257,23 @@ class MainActivity : ComponentActivity() {
                                         onDeleteExercise = viewModel::onDeleteExercise,
                                         onAddExercise = viewModel::onAddExercise
                                     ),
+                                    hangboard = HangboardActions(
+                                        onToggleEditing = viewModel::onToggleHangboardEditing,
+                                        onNameChange = viewModel::onHangboardNameChange,
+                                        onGripTypeChange = viewModel::onHangboardGripTypeChange,
+                                        onToggleFinger = viewModel::onHangboardToggleFinger,
+                                        onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
+                                        onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
+                                        onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
+                                        onNoteChange = viewModel::onHangboardNoteChange,
+                                        onClearNote = viewModel::onClearHangboardNote,
+                                        onRequestPinNote = viewModel::onRequestPinHangboardNote,
+                                        onAddSeries = viewModel::onAddHangboardSeries,
+                                        onSeriesChange = viewModel::onHangboardSeriesChange,
+                                        onDeleteSeries = viewModel::onDeleteHangboardSeries,
+                                        onDeleteExercise = viewModel::onDeleteHangboardExercise,
+                                        onAddExercise = viewModel::onAddHangboardExercise
+                                    ),
                                     routes = RouteActions(
                                         onToggleExpanded = viewModel::onToggleRouteExpanded,
                                         onGradeClick = viewModel::onOpenGradePicker,
@@ -267,7 +287,7 @@ class MainActivity : ComponentActivity() {
                                         onRemoveMedia = viewModel::onRemoveMedia,
                                         onDeleteRoute = viewModel::onDeleteRoute,
                                         onAddRoute = viewModel::onAddRoute
-                                        // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick, onAddSectionClick
+                                        // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick
                                     )
                                 )
                             )

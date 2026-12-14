@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.current
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,31 +7,42 @@ import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
+import com.boulderingapp.domain.model.HangboardExercise
+import com.boulderingapp.domain.model.HangboardFinger
+import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.repository.TrainingRepository
-import com.boulderingapp.ui.screens.training.mutations.addExercise
-import com.boulderingapp.ui.screens.training.mutations.addExerciseSeries
-import com.boulderingapp.ui.screens.training.mutations.addRoute
-import com.boulderingapp.ui.screens.training.mutations.addRouteMedia
-import com.boulderingapp.ui.screens.training.mutations.addSection
-import com.boulderingapp.ui.screens.training.mutations.clearSectionNote
-import com.boulderingapp.ui.screens.training.mutations.deleteExercise
-import com.boulderingapp.ui.screens.training.mutations.deleteExerciseSeries
-import com.boulderingapp.ui.screens.training.mutations.deleteRoute
-import com.boulderingapp.ui.screens.training.mutations.deleteSection
-import com.boulderingapp.ui.screens.training.mutations.findExercise
-import com.boulderingapp.ui.screens.training.mutations.findRoute
-import com.boulderingapp.ui.screens.training.mutations.refreshRouteCommitTimeIfNewest
-import com.boulderingapp.ui.screens.training.mutations.removeRouteMedia
-import com.boulderingapp.ui.screens.training.mutations.setSectionNotePinned
-import com.boulderingapp.ui.screens.training.mutations.updateExercise
-import com.boulderingapp.ui.screens.training.mutations.updateExerciseSeries
-import com.boulderingapp.ui.screens.training.mutations.updateRoute
-import com.boulderingapp.ui.screens.training.mutations.updateSectionNote
-import com.boulderingapp.ui.screens.training.mutations.updateSectionTitle
+import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
+import com.boulderingapp.ui.screens.training.shared.mutations.addExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.addExerciseSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.addHangboardExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.addHangboardSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.addRoute
+import com.boulderingapp.ui.screens.training.shared.mutations.addRouteMedia
+import com.boulderingapp.ui.screens.training.shared.mutations.addSection
+import com.boulderingapp.ui.screens.training.shared.mutations.clearSectionNote
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteExerciseSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteHangboardExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteHangboardSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteRoute
+import com.boulderingapp.ui.screens.training.shared.mutations.deleteSection
+import com.boulderingapp.ui.screens.training.shared.mutations.findExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.findHangboardExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.findRoute
+import com.boulderingapp.ui.screens.training.shared.mutations.refreshRouteCommitTimeIfNewest
+import com.boulderingapp.ui.screens.training.shared.mutations.removeRouteMedia
+import com.boulderingapp.ui.screens.training.shared.mutations.setSectionNotePinned
+import com.boulderingapp.ui.screens.training.shared.mutations.updateExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.updateExerciseSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.updateHangboardExercise
+import com.boulderingapp.ui.screens.training.shared.mutations.updateHangboardSeries
+import com.boulderingapp.ui.screens.training.shared.mutations.updateRoute
+import com.boulderingapp.ui.screens.training.shared.mutations.updateSectionNote
+import com.boulderingapp.ui.screens.training.shared.mutations.updateSectionTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -330,6 +341,136 @@ class CurrentTrainingViewModel @Inject constructor(
     }
 
 
+    // --- Akcje dla sekcji HANGBOARD ---
+    fun onToggleHangboardEditing(exerciseId: String) {
+        _uiState.update { state ->
+            state.copy(editingHangboardId = if (state.editingHangboardId == exerciseId) null else exerciseId)
+        }
+    }
+
+    fun onAddHangboardExercise(sectionId: String) {
+        val targetSection = _uiState.value.session
+            ?.sections
+            ?.filterIsInstance<TrainingSection.HangboardSection>()
+            ?.firstOrNull { it.id == sectionId }
+            ?: return
+
+        val lastHang = targetSection.exercises.lastOrNull()
+        val newHang = HangboardExercise(
+            name = "Hang nr. ${targetSection.exercises.size + 1}",
+            gripType = lastHang?.gripType ?: HangboardGripType.HALF_CRIMP,
+            fingers = lastHang?.fingers ?: HangboardFinger.DEFAULT_FOUR,
+            edgeWidthMm = lastHang?.edgeWidthMm ?: 20,
+            slopeAngleDeg = lastHang?.slopeAngleDeg ?: 0,
+            metricType = lastHang?.metricType ?: ExerciseMetricType.TIME
+        )
+        updateSession { it.addHangboardExercise(sectionId, newHang) }
+        _uiState.update { it.copy(editingHangboardId = newHang.id) }
+    }
+
+    fun onHangboardNameChange(sectionId: String, exerciseId: String, name: String) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(name = name) } }
+    }
+
+    fun onHangboardGripTypeChange(
+        sectionId: String,
+        exerciseId: String,
+        gripType: HangboardGripType
+    ) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(gripType = gripType) } }
+    }
+
+    fun onHangboardToggleFinger(
+        sectionId: String,
+        exerciseId: String,
+        finger: HangboardFinger
+    ) {
+        updateSession {
+            it.updateHangboardExercise(sectionId, exerciseId) { hb ->
+                val updatedFingers = if (finger in hb.fingers) {
+                    if (hb.fingers.size > 1) hb.fingers - finger else hb.fingers
+                } else {
+                    hb.fingers + finger
+                }
+                hb.copy(fingers = updatedFingers)
+            }
+        }
+    }
+
+    fun onHangboardEdgeWidthChange(sectionId: String, exerciseId: String, widthMm: Int?) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(edgeWidthMm = widthMm) } }
+    }
+
+    fun onHangboardSlopeAngleChange(sectionId: String, exerciseId: String, angleDeg: Int) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(slopeAngleDeg = angleDeg) } }
+    }
+
+    fun onHangboardMetricTypeChange(
+        sectionId: String,
+        exerciseId: String,
+        metricType: ExerciseMetricType
+    ) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(metricType = metricType) } }
+    }
+
+    fun onHangboardNoteChange(sectionId: String, exerciseId: String, note: String) {
+        updateSession {
+            it.updateHangboardExercise(sectionId, exerciseId) { hb ->
+                val cleaned = note.ifEmpty { null }
+                hb.copy(
+                    note = cleaned,
+                    isNotePinned = if (cleaned.isNullOrBlank()) false else hb.isNotePinned
+                )
+            }
+        }
+    }
+
+    fun onClearHangboardNote(sectionId: String, exerciseId: String) {
+        updateSession {
+            it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(note = null, isNotePinned = false) }
+        }
+    }
+
+    fun onRequestPinHangboardNote(sectionId: String, exerciseId: String) {
+        val hang = _uiState.value.session?.findHangboardExercise(sectionId, exerciseId) ?: return
+        if (hang.note.isNullOrBlank()) return
+
+        _uiState.update {
+            it.copy(
+                pinNoteTarget = PinNoteTarget.HangboardNote(
+                    sectionId = sectionId,
+                    exerciseId = exerciseId,
+                    exerciseName = hang.name.ifBlank { "this hang" },
+                    isCurrentlyPinned = hang.isNotePinned
+                )
+            )
+        }
+    }
+
+    fun onDeleteHangboardExercise(sectionId: String, exerciseId: String) {
+        updateSession { it.deleteHangboardExercise(sectionId, exerciseId) }
+        _uiState.update { state ->
+            if (state.editingHangboardId == exerciseId) state.copy(editingHangboardId = null) else state
+        }
+    }
+
+    fun onAddHangboardSeries(sectionId: String, exerciseId: String) {
+        updateSession { it.addHangboardSeries(sectionId, exerciseId) }
+    }
+
+    fun onDeleteHangboardSeries(sectionId: String, exerciseId: String, seriesId: String) {
+        updateSession { it.deleteHangboardSeries(sectionId, exerciseId, seriesId) }
+    }
+
+    fun onHangboardSeriesChange(
+        sectionId: String,
+        exerciseId: String,
+        updatedSeries: ExerciseSeries
+    ) {
+        updateSession { it.updateHangboardSeries(sectionId, exerciseId, updatedSeries) }
+    }
+
+
     // --- Akcje edycji sekcji oraz wspólne dialogi potwierdzenia ---
     fun onToggleSectionEditing(sectionId: String) {
         _uiState.update { state ->
@@ -381,6 +522,14 @@ class CurrentTrainingViewModel @Inject constructor(
                 }
             }
 
+            is PinNoteTarget.HangboardNote -> {
+                updateSession {
+                    it.updateHangboardExercise(target.sectionId, target.exerciseId) { hb ->
+                        hb.copy(isNotePinned = newPinnedState)
+                    }
+                }
+            }
+
             is PinNoteTarget.SectionNote -> {
                 updateSession { it.setSectionNotePinned(target.sectionId, newPinnedState) }
             }
@@ -417,16 +566,66 @@ class CurrentTrainingViewModel @Inject constructor(
 
 
     // --- Akcje na poziomie całego treningu ---
-    fun onAddSection(isBouldering: Boolean = false) {
-        val newSection: TrainingSection = if (isBouldering) {
-            TrainingSection.BoulderingSection(title = "BOULDERING SECTION")
-        } else {
-            TrainingSection.ExerciseSection(
-                title = "NEW SECTION",
-                exercises = listOf(Exercise(name = "Exercise nr. 1"))
+    fun onOpenAddSectionDialog() {
+        _uiState.update { it.copy(isAddSectionDialogOpen = true) }
+    }
+
+    fun onDismissAddSectionDialog() {
+        _uiState.update { it.copy(isAddSectionDialogOpen = false) }
+    }
+
+    fun onAddSectionPreset(preset: SectionPreset) {
+        val newSection: TrainingSection = when (preset) {
+            SectionPreset.BOULDERING -> TrainingSection.BoulderingSection(
+                title = "BOULDERING"
+            )
+
+            SectionPreset.WEIGHTLIFTING -> TrainingSection.ExerciseSection(
+                title = "WEIGHTLIFTING",
+                exercises = listOf(
+                    Exercise(
+                        name = "Exercise nr. 1",
+                        metricType = ExerciseMetricType.REPS
+                    )
+                )
+            )
+
+            SectionPreset.HANGBOARD -> TrainingSection.HangboardSection(
+                title = "HANGBOARD",
+                exercises = listOf(HangboardExercise(name = "Hang nr. 1"))
+            )
+
+            SectionPreset.STRETCHING -> TrainingSection.ExerciseSection(
+                title = "STRETCHING",
+                exercises = listOf(
+                    Exercise(
+                        name = "Stretch nr. 1",
+                        metricType = ExerciseMetricType.TIME
+                    )
+                )
+            )
+
+            SectionPreset.WARM_UP -> TrainingSection.ExerciseSection(
+                title = "WARM UP",
+                exercises = listOf(
+                    Exercise(
+                        name = "Warm up nr. 1",
+                        metricType = ExerciseMetricType.REPS
+                    )
+                )
             )
         }
         updateSession { it.addSection(newSection) }
+        _uiState.update { state ->
+            state.copy(
+                isAddSectionDialogOpen = false,
+                editingHangboardId = if (newSection is TrainingSection.HangboardSection) {
+                    newSection.exercises.firstOrNull()?.id
+                } else {
+                    state.editingHangboardId
+                }
+            )
+        }
     }
 
     fun onFinishTraining() {

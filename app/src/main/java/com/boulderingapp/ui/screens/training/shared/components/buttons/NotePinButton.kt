@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.components
+package com.boulderingapp.ui.screens.training.shared.components.buttons
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Wspólny przycisk przypinania notatki (używany na kartach ćwiczeń oraz w nagłówku sekcji)
+// Wspólny przycisk przypinania notatki (używany na kartach ćwiczeń, hangboardu oraz w nagłówku sekcji)
 @Composable
 fun NotePinButton(
     isPinned: Boolean,

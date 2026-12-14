@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.dialogs
+package com.boulderingapp.ui.screens.training.shared.dialogs
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -46,7 +46,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
-import com.boulderingapp.ui.screens.training.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -139,7 +139,6 @@ private fun GradePickerDialogContent(
                 .fillMaxWidth()
                 .padding(20.dp)
         ) {
-            // 1. Nagłówek z tytułem i przyciskiem zamknięcia
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "Select Grade",
@@ -166,7 +165,7 @@ private fun GradePickerDialogContent(
                 }
             }
 
-            // 2. Pasek szybkiego skoku (? , 4 , 5 , 6 , 7 , 8 , 9)
+            // Pasek szybkiego skoku (? , 4 , 5 , 6 , 7 , 8 , 9)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -211,7 +210,6 @@ private fun GradePickerDialogContent(
                 }
             }
 
-            // 3. Pozioma karuzela kółek z wyśrodkowanym snapowaniem + podpowiedź kierunku
             Column(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -243,7 +241,6 @@ private fun GradePickerDialogContent(
                     val itemSlotWidth = 72.dp
                     val sidePadding = ((maxWidth - itemSlotWidth) / 2f).coerceAtLeast(0.dp)
 
-                    // Ramka wyróżniająca aktualnie wybrane (środkowe) kółko
                     Box(
                         modifier = Modifier
                             .size(76.dp)
@@ -313,7 +310,6 @@ private fun GradePickerDialogContent(
                 }
             }
 
-            // 4. Przyciski akcji: Cancel + Select <grade>
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()
