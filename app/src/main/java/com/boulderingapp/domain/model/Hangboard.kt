@@ -4,10 +4,10 @@ import java.util.UUID
 
 // Typy chwytów na chwytotablicy / ściance
 enum class HangboardGripType(val label: String) {
-    HALF_CRIMP("Half Crimp"),
     OPEN_HAND("Open Hand"),
-    DRAG("Drag"),
+    HALF_CRIMP("Half Crimp"),
     FULL_CRIMP("Full Crimp"),
+    DRAG("Drag"),
     SLOPER("Sloper"),
     PINCH("Pinch"),
     POCKET("Pocket"),
@@ -27,11 +27,19 @@ enum class HangboardFinger(val shortLabel: String, val fullName: String) {
     }
 }
 
-// Ćwiczenie w sekcji HANGBOARD (bazowo: 4 palce, 20 mm, 0° płasko, tryb Time w sekundach, waga BW)
+// Wybór ręki / obu rąk podczas zwisu
+enum class HangboardHand(val label: String, val badgeLabel: String) {
+    BOTH("Both", "Both hands"),
+    LEFT("Left", "Left hand"),
+    RIGHT("Right", "Right hand")
+}
+
+// Ćwiczenie w sekcji HANGBOARD (bazowo: obie ręce, 4 palce, 20 mm, 0° płasko, tryb Time w sekundach, waga BW)
 data class HangboardExercise(
     val id: String = UUID.randomUUID().toString(),
     val name: String = "Hang nr. 1",
-    val gripType: HangboardGripType = HangboardGripType.HALF_CRIMP,
+    val hand: HangboardHand = HangboardHand.BOTH,
+    val gripType: HangboardGripType = HangboardGripType.OPEN_HAND,
     val fingers: Set<HangboardFinger> = HangboardFinger.DEFAULT_FOUR,
     val edgeWidthMm: Int? = 20,
     val slopeAngleDeg: Int = 0,

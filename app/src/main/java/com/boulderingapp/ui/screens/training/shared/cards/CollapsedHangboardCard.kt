@@ -24,6 +24,7 @@ import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.HangboardExercise
 import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
+import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.formatFingersSummary
 import com.boulderingapp.ui.screens.training.shared.components.ExerciseSeriesTable
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
@@ -78,6 +79,7 @@ fun CollapsedHangboardCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                HangboardSpecPill(text = exercise.hand.badgeLabel)
                 HangboardSpecPill(text = exercise.gripType.label)
                 HangboardSpecPill(text = exercise.fingers.formatFingersSummary())
                 exercise.edgeWidthMm?.let { widthMm ->
@@ -181,10 +183,11 @@ private fun CollapsedHangboardPreviewContent() {
     val sloperPullups = HangboardExercise(
         id = "preview-hb-2",
         name = "Sloper Pull-ups",
+        hand = HangboardHand.LEFT,
         gripType = HangboardGripType.SLOPER,
         fingers = setOf(HangboardFinger.INDEX, HangboardFinger.MIDDLE, HangboardFinger.RING),
         edgeWidthMm = null,
-        slopeAngleDeg = 35,
+        slopeAngleDeg = 30,
         metricType = ExerciseMetricType.REPS,
         series = listOf(
             ExerciseSeries(seriesCount = 3, reps = 6, weightKg = null)

@@ -10,6 +10,7 @@ import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.HangboardExercise
 import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
+import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
@@ -358,7 +359,8 @@ class CurrentTrainingViewModel @Inject constructor(
         val lastHang = targetSection.exercises.lastOrNull()
         val newHang = HangboardExercise(
             name = "Hang nr. ${targetSection.exercises.size + 1}",
-            gripType = lastHang?.gripType ?: HangboardGripType.HALF_CRIMP,
+            hand = lastHang?.hand ?: HangboardHand.BOTH,
+            gripType = lastHang?.gripType ?: HangboardGripType.OPEN_HAND,
             fingers = lastHang?.fingers ?: HangboardFinger.DEFAULT_FOUR,
             edgeWidthMm = lastHang?.edgeWidthMm ?: 20,
             slopeAngleDeg = lastHang?.slopeAngleDeg ?: 0,
@@ -370,6 +372,14 @@ class CurrentTrainingViewModel @Inject constructor(
 
     fun onHangboardNameChange(sectionId: String, exerciseId: String, name: String) {
         updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(name = name) } }
+    }
+
+    fun onHangboardHandChange(
+        sectionId: String,
+        exerciseId: String,
+        hand: HangboardHand
+    ) {
+        updateSession { it.updateHangboardExercise(sectionId, exerciseId) { hb -> hb.copy(hand = hand) } }
     }
 
     fun onHangboardGripTypeChange(

@@ -260,6 +260,7 @@ class MainActivity : ComponentActivity() {
                                     hangboard = HangboardActions(
                                         onToggleEditing = viewModel::onToggleHangboardEditing,
                                         onNameChange = viewModel::onHangboardNameChange,
+                                        onHandChange = viewModel::onHangboardHandChange,
                                         onGripTypeChange = viewModel::onHangboardGripTypeChange,
                                         onToggleFinger = viewModel::onHangboardToggleFinger,
                                         onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,

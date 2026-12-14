@@ -270,6 +270,9 @@ fun CurrentTrainingScreen(
                                                         onNameChange = { name ->
                                                             actions.hangboard.onNameChange(section.id, hang.id, name)
                                                         },
+                                                        onHandChange = { hand ->
+                                                            actions.hangboard.onHandChange(section.id, hang.id, hand)
+                                                        },
                                                         onGripTypeChange = { grip ->
                                                             actions.hangboard.onGripTypeChange(section.id, hang.id, grip)
                                                         },
