@@ -107,6 +107,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             id = "exercise-2",
                             name = "Exercise nr. 2",
                             note = "Text example",
+                            isNotePinned = true,
                             series = listOf(
                                 ExerciseSeries(
                                     id = "series-2-1",

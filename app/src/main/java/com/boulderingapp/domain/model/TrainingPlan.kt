@@ -11,12 +11,18 @@ data class TrainingPlan(
 ) {
     fun toNewSession(): TrainingSession {
         val copiedSections = sections.map { section ->
+            val keptSectionNote = section.note.takeIf { section.isNotePinned }
             when (section) {
                 is TrainingSection.ExerciseSection -> section.copy(
                     id = UUID.randomUUID().toString(),
+                    note = keptSectionNote,
+                    isNotePinned = keptSectionNote != null,
                     exercises = section.exercises.map { exercise ->
+                        val keptExerciseNote = exercise.note.takeIf { exercise.isNotePinned }
                         exercise.copy(
                             id = UUID.randomUUID().toString(),
+                            note = keptExerciseNote,
+                            isNotePinned = keptExerciseNote != null,
                             series = exercise.series.map {
                                 it.copy(id = UUID.randomUUID().toString())
                             }
@@ -26,6 +32,8 @@ data class TrainingPlan(
 
                 is TrainingSection.BoulderingSection -> section.copy(
                     id = UUID.randomUUID().toString(),
+                    note = keptSectionNote,
+                    isNotePinned = keptSectionNote != null,
                     routes = emptyList()            // Nowy trening zaczyna się od pustej listy dróg
                 )
             }

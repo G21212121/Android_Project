@@ -1,28 +1,19 @@
 package com.boulderingapp.ui.screens.training
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -34,109 +25,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
-import com.boulderingapp.domain.model.ClimbGrade
-import com.boulderingapp.domain.model.ExerciseSeries
-import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.training.cards.CollapsedBoulderingCard
-import com.boulderingapp.ui.screens.training.cards.ExerciseCard
+import com.boulderingapp.ui.screens.training.cards.CollapsedExerciseCard
 import com.boulderingapp.ui.screens.training.cards.ExpandedBoulderingCard
+import com.boulderingapp.ui.screens.training.cards.ExpandedExerciseCard
 import com.boulderingapp.ui.screens.training.components.SectionHeader
 import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
-import com.boulderingapp.ui.screens.training.dialogs.GradePickerDialog
+import com.boulderingapp.ui.screens.training.components.TrainingHeader
+import com.boulderingapp.ui.screens.training.dialogs.TrainingDialogsHost
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
-
-data class CurrentTrainingActions(
-    val onCloseClick: () -> Unit = {},
-    val onEditSectionClick: (sectionId: String) -> Unit = {},
-    val onEditExerciseClick: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
-    val onAddSeriesClick: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
-    val onSeriesChange: (sectionId: String, exerciseId: String, series: ExerciseSeries) -> Unit = { _, _, _ -> },
-    val onAddExerciseClick: (sectionId: String) -> Unit = {},
-    val onToggleRouteExpanded: (routeId: String) -> Unit = {},
-    val onGradeClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
-    val onGradeSelected: (grade: ClimbGrade) -> Unit = {},
-    val onDismissGradePicker: () -> Unit = {},
-    val onSendTypeChange: (sectionId: String, routeId: String, sendType: SendType) -> Unit = { _, _, _ -> },
-    val onAttemptsChange: (sectionId: String, routeId: String, delta: Int) -> Unit = { _, _, _ -> },
-    val onRemoveTag: (sectionId: String, routeId: String, tag: String) -> Unit = { _, _, _ -> },
-    val onAddTagClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
-    val onRouteNoteChange: (sectionId: String, routeId: String, note: String) -> Unit = { _, _, _ -> },
-    val onClearRouteNote: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
-    val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
-    val onRemoveMedia: (sectionId: String, routeId: String, mediaId: String) -> Unit = { _, _, _ -> },
-    val onDeleteRouteClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
-    val onAddRouteClick: (sectionId: String) -> Unit = {},
-    val onAddSectionClick: () -> Unit = {},
-    val onFinishClick: () -> Unit = {}
-)
-
-
-// Nagłówek treningu: nazwa planu, przycisk X, stoper i linia podziału
-@Composable
-private fun TrainingHeader(
-    title: String,
-    formattedTime: String,
-    onCloseClick: () -> Unit
-) {
-    val colors = BoulderingTheme.colors
-
-    Column {
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 12.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.displayMedium,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f)
-            )
-            Column(
-                horizontalAlignment = Alignment.End
-            ) {
-                Surface(
-                    onClick = onCloseClick,
-                    shape = CircleShape,
-                    color = colors.innerSurface,
-                    border = BorderStroke(1.dp, colors.dialogBorder),
-                    shadowElevation = 2.dp,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Minimize training",
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Box(
-                    modifier = Modifier
-                        .border(1.dp, colors.divider, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = formattedTime,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.textSecondary
-                    )
-                }
-            }
-        }
-        HorizontalDivider(thickness = 1.dp, color = colors.divider)
-    }
-}
 
 @Composable
 fun CurrentTrainingScreen(
@@ -209,7 +110,20 @@ fun CurrentTrainingScreen(
                                     item(key = "header_${section.id}") {
                                         SectionHeader(
                                             title = section.title,
-                                            onEditClick = { actions.onEditSectionClick(section.id) }
+                                            note = section.note,
+                                            isNotePinned = section.isNotePinned,
+                                            isEditing = uiState.editingSectionId == section.id,
+                                            onEditClick = { actions.sections.onToggleEditing(section.id) },
+                                            onTitleChange = { title ->
+                                                actions.sections.onTitleChange(section.id, title)
+                                            },
+                                            onNoteChange = { note ->
+                                                actions.sections.onNoteChange(section.id, note)
+                                            },
+                                            onClearNote = { actions.sections.onClearNote(section.id) },
+                                            onPinNoteClick = { actions.sections.onRequestPinNote(section.id) },
+                                            onDeleteSectionClick = { actions.sections.onRequestDelete(section.id) },
+                                            onDoneEditingClick = { actions.sections.onToggleEditing(section.id) }
                                         )
                                     }
 
@@ -219,29 +133,64 @@ fun CurrentTrainingScreen(
                                                 items = section.exercises,
                                                 key = { it.id }
                                             ) { exercise ->
-                                                ExerciseCard(
-                                                    exercise = exercise,
-                                                    onEditClick = {
-                                                        actions.onEditExerciseClick(section.id, exercise.id)
-                                                    },
-                                                    onAddSeriesClick = {
-                                                        actions.onAddSeriesClick(section.id, exercise.id)
-                                                    },
-                                                    onSeriesChange = { updatedSeries ->
-                                                        actions.onSeriesChange(
-                                                            section.id,
-                                                            exercise.id,
-                                                            updatedSeries
-                                                        )
-                                                    }
-                                                )
+                                                if (uiState.editingExerciseId == exercise.id) {
+                                                    ExpandedExerciseCard(
+                                                        exercise = exercise,
+                                                        onNameChange = { name ->
+                                                            actions.exercises.onNameChange(section.id, exercise.id, name)
+                                                        },
+                                                        onMetricTypeChange = { metricType ->
+                                                            actions.exercises.onMetricTypeChange(section.id, exercise.id, metricType)
+                                                        },
+                                                        onNoteChange = { note ->
+                                                            actions.exercises.onNoteChange(section.id, exercise.id, note)
+                                                        },
+                                                        onClearNote = {
+                                                            actions.exercises.onClearNote(section.id, exercise.id)
+                                                        },
+                                                        onPinNoteClick = {
+                                                            actions.exercises.onRequestPinNote(section.id, exercise.id)
+                                                        },
+                                                        onAddSeriesClick = {
+                                                            actions.exercises.onAddSeries(section.id, exercise.id)
+                                                        },
+                                                        onSeriesChange = { updatedSeries ->
+                                                            actions.exercises.onSeriesChange(section.id, exercise.id, updatedSeries)
+                                                        },
+                                                        onDeleteSeriesClick = { seriesId ->
+                                                            actions.exercises.onDeleteSeries(section.id, exercise.id, seriesId)
+                                                        },
+                                                        onDeleteExerciseClick = {
+                                                            actions.exercises.onDeleteExercise(section.id, exercise.id)
+                                                        },
+                                                        onCollapseClick = {
+                                                            actions.exercises.onToggleEditing(exercise.id)
+                                                        }
+                                                    )
+                                                } else {
+                                                    CollapsedExerciseCard(
+                                                        exercise = exercise,
+                                                        onEditClick = {
+                                                            actions.exercises.onToggleEditing(exercise.id)
+                                                        },
+                                                        onAddSeriesClick = {
+                                                            actions.exercises.onAddSeries(section.id, exercise.id)
+                                                        },
+                                                        onSeriesChange = { updatedSeries ->
+                                                            actions.exercises.onSeriesChange(section.id, exercise.id, updatedSeries)
+                                                        },
+                                                        onPinNoteClick = {
+                                                            actions.exercises.onRequestPinNote(section.id, exercise.id)
+                                                        }
+                                                    )
+                                                }
                                             }
 
                                             item(key = "add_exercise_${section.id}") {
                                                 Box(modifier = Modifier.fillMaxWidth()) {
                                                     SmallAddPillBtn(
                                                         text = "+ Add exercise",
-                                                        onClick = { actions.onAddExerciseClick(section.id) }
+                                                        onClick = { actions.exercises.onAddExercise(section.id) }
                                                     )
                                                 }
                                             }
@@ -256,60 +205,44 @@ fun CurrentTrainingScreen(
                                                     ExpandedBoulderingCard(
                                                         route = route,
                                                         onGradeClick = {
-                                                            actions.onGradeClick(section.id, route.id)
+                                                            actions.routes.onGradeClick(section.id, route.id)
                                                         },
                                                         onSendTypeChange = { sendType ->
-                                                            actions.onSendTypeChange(
-                                                                section.id,
-                                                                route.id,
-                                                                sendType
-                                                            )
+                                                            actions.routes.onSendTypeChange(section.id, route.id, sendType)
                                                         },
                                                         onAttemptsChange = { delta ->
-                                                            actions.onAttemptsChange(
-                                                                section.id,
-                                                                route.id,
-                                                                delta
-                                                            )
+                                                            actions.routes.onAttemptsChange(section.id, route.id, delta)
                                                         },
                                                         onRemoveTag = { tag ->
-                                                            actions.onRemoveTag(section.id, route.id, tag)
+                                                            actions.routes.onRemoveTag(section.id, route.id, tag)
                                                         },
                                                         onAddTagClick = {
-                                                            actions.onAddTagClick(section.id, route.id)
+                                                            actions.routes.onAddTagClick(section.id, route.id)
                                                         },
                                                         onNoteChange = { note ->
-                                                            actions.onRouteNoteChange(
-                                                                section.id,
-                                                                route.id,
-                                                                note
-                                                            )
+                                                            actions.routes.onNoteChange(section.id, route.id, note)
                                                         },
                                                         onClearNote = {
-                                                            actions.onClearRouteNote(section.id, route.id)
+                                                            actions.routes.onClearNote(section.id, route.id)
                                                         },
                                                         onAddMediaClick = {
-                                                            actions.onAddMediaClick(section.id, route.id)
+                                                            actions.routes.onAddMediaClick(section.id, route.id)
                                                         },
                                                         onRemoveMedia = { mediaId ->
-                                                            actions.onRemoveMedia(
-                                                                section.id,
-                                                                route.id,
-                                                                mediaId
-                                                            )
+                                                            actions.routes.onRemoveMedia(section.id, route.id, mediaId)
                                                         },
                                                         onCollapseClick = {
-                                                            actions.onToggleRouteExpanded(route.id)
+                                                            actions.routes.onToggleExpanded(route.id)
                                                         },
                                                         onDeleteClick = {
-                                                            actions.onDeleteRouteClick(section.id, route.id)
+                                                            actions.routes.onDeleteRoute(section.id, route.id)
                                                         }
                                                     )
                                                 } else {
                                                     CollapsedBoulderingCard(
                                                         route = route,
                                                         onEditClick = {
-                                                            actions.onToggleRouteExpanded(route.id)
+                                                            actions.routes.onToggleExpanded(route.id)
                                                         }
                                                     )
                                                 }
@@ -319,7 +252,7 @@ fun CurrentTrainingScreen(
                                                 Box(modifier = Modifier.fillMaxWidth()) {
                                                     SmallAddPillBtn(
                                                         text = "+ Add route",
-                                                        onClick = { actions.onAddRouteClick(section.id) }
+                                                        onClick = { actions.routes.onAddRoute(section.id) }
                                                     )
                                                 }
                                             }
@@ -335,43 +268,11 @@ fun CurrentTrainingScreen(
                                     }
                                 }
 
-                                // Dolna sekcja akcji: ADD SECTION + FINISH
                                 item(key = "footer_actions") {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 8.dp)
-                                    ) {
-                                        Button(
-                                            onClick = actions.onAddSectionClick,
-                                            colors = BoulderingButtonDefaults.secondaryActionColors(),
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier
-                                                .fillMaxWidth(0.82f)
-                                                .height(46.dp)
-                                        ) {
-                                            Text(
-                                                text = "ADD SECTION",
-                                                style = MaterialTheme.typography.titleLarge
-                                            )
-                                        }
-
-                                        Button(
-                                            onClick = actions.onFinishClick,
-                                            colors = BoulderingButtonDefaults.dangerActionColors(),
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier
-                                                .fillMaxWidth(0.82f)
-                                                .height(52.dp)
-                                        ) {
-                                            Text(
-                                                text = "FINISH",
-                                                style = MaterialTheme.typography.headlineMedium
-                                            )
-                                        }
-                                    }
+                                    TrainingFooterActions(
+                                        onAddSectionClick = actions.onAddSectionClick,
+                                        onFinishClick = actions.onFinishClick
+                                    )
                                 }
                             }
                         }
@@ -381,16 +282,55 @@ fun CurrentTrainingScreen(
         }
     }
 
-    uiState.gradePickerTarget?.let { target ->
-        GradePickerDialog(
-            initialGrade = target.currentGrade,
-            sendType = target.sendType,
-            onDismiss = actions.onDismissGradePicker,
-            onConfirm = actions.onGradeSelected
-        )
+    TrainingDialogsHost(
+        uiState = uiState,
+        actions = actions
+    )
+}
+
+@Composable
+private fun TrainingFooterActions(
+    onAddSectionClick: () -> Unit,
+    onFinishClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+        Button(
+            onClick = onAddSectionClick,
+            colors = BoulderingButtonDefaults.secondaryActionColors(),
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth(0.82f)
+                .height(46.dp)
+        ) {
+            Text(
+                text = "ADD SECTION",
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+
+        Button(
+            onClick = onFinishClick,
+            colors = BoulderingButtonDefaults.dangerActionColors(),
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth(0.82f)
+                .height(52.dp)
+        ) {
+            Text(
+                text = "FINISH",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
     }
 }
 
+// --- Preview ---
 
 private fun sampleTrainingUiState() = CurrentTrainingUiState(
     session = FakeTrainingRepository.createInitialActiveSession(),
@@ -403,9 +343,7 @@ private fun sampleTrainingUiState() = CurrentTrainingUiState(
 @Composable
 private fun CurrentTrainingScreenDarkPreview() {
     BoulderingAppTheme(darkTheme = true) {
-        CurrentTrainingScreen(
-            uiState = sampleTrainingUiState()
-        )
+        CurrentTrainingScreen(uiState = sampleTrainingUiState())
     }
 }
 
@@ -413,8 +351,6 @@ private fun CurrentTrainingScreenDarkPreview() {
 @Composable
 private fun CurrentTrainingScreenLightPreview() {
     BoulderingAppTheme(darkTheme = false) {
-        CurrentTrainingScreen(
-            uiState = sampleTrainingUiState()
-        )
+        CurrentTrainingScreen(uiState = sampleTrainingUiState())
     }
 }

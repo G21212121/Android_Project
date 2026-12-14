@@ -11,11 +11,37 @@ data class GradePickerTarget(
     val sendType: SendType
 )
 
+sealed interface PinNoteTarget {
+    val isCurrentlyPinned: Boolean
+
+    data class ExerciseNote(
+        val sectionId: String,
+        val exerciseId: String,
+        val exerciseName: String,
+        override val isCurrentlyPinned: Boolean
+    ) : PinNoteTarget
+
+    data class SectionNote(
+        val sectionId: String,
+        val sectionTitle: String,
+        override val isCurrentlyPinned: Boolean
+    ) : PinNoteTarget
+}
+
+data class DeleteSectionTarget(
+    val sectionId: String,
+    val sectionTitle: String
+)
+
 data class CurrentTrainingUiState(
     val session: TrainingSession? = null,
     val elapsedSeconds: Long = 0L,
     val expandedRouteId: String? = null,
+    val editingExerciseId: String? = null,
+    val editingSectionId: String? = null,
     val gradePickerTarget: GradePickerTarget? = null,
+    val pinNoteTarget: PinNoteTarget? = null,
+    val deleteSectionTarget: DeleteSectionTarget? = null,
     val isLoading: Boolean = true,
     val isTrainingClosed: Boolean = false // true po kliknięciu FINISH lub X
 ) {

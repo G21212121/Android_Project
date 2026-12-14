@@ -5,13 +5,33 @@ import androidx.lifecycle.viewModelScope
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
+import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
-import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.repository.TrainingRepository
+import com.boulderingapp.ui.screens.training.mutations.addExercise
+import com.boulderingapp.ui.screens.training.mutations.addExerciseSeries
+import com.boulderingapp.ui.screens.training.mutations.addRoute
+import com.boulderingapp.ui.screens.training.mutations.addRouteMedia
+import com.boulderingapp.ui.screens.training.mutations.addSection
+import com.boulderingapp.ui.screens.training.mutations.clearSectionNote
+import com.boulderingapp.ui.screens.training.mutations.deleteExercise
+import com.boulderingapp.ui.screens.training.mutations.deleteExerciseSeries
+import com.boulderingapp.ui.screens.training.mutations.deleteRoute
+import com.boulderingapp.ui.screens.training.mutations.deleteSection
+import com.boulderingapp.ui.screens.training.mutations.findExercise
+import com.boulderingapp.ui.screens.training.mutations.findRoute
+import com.boulderingapp.ui.screens.training.mutations.refreshRouteCommitTimeIfNewest
+import com.boulderingapp.ui.screens.training.mutations.removeRouteMedia
+import com.boulderingapp.ui.screens.training.mutations.setSectionNotePinned
+import com.boulderingapp.ui.screens.training.mutations.updateExercise
+import com.boulderingapp.ui.screens.training.mutations.updateExerciseSeries
+import com.boulderingapp.ui.screens.training.mutations.updateRoute
+import com.boulderingapp.ui.screens.training.mutations.updateSectionNote
+import com.boulderingapp.ui.screens.training.mutations.updateSectionTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +48,9 @@ class CurrentTrainingViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(CurrentTrainingUiState())
     val uiState: StateFlow<CurrentTrainingUiState> = _uiState.asStateFlow()
+
+    // Zapamiętuje ostatnio wybrany tryb ćwiczenia (Reps / Time) przy dodawaniu kolejnych ćwiczeń
+    private var lastChosenMetricType: ExerciseMetricType? = null
 
     init {
         observeActiveSession()
@@ -65,8 +88,6 @@ class CurrentTrainingViewModel @Inject constructor(
     private fun calculateElapsedSeconds(session: TrainingSession): Long =
         ((System.currentTimeMillis() - session.startedAtMillis) / 1000L).coerceAtLeast(0L)
 
-
-    // --- Helpery do niemutowalnych aktualizacji sesji ---
     private fun updateSession(transform: (TrainingSession) -> TrainingSession) {
         val current = _uiState.value.session ?: return
         val updated = transform(current)
@@ -75,125 +96,41 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    private fun findNewestRouteId(session: TrainingSession): String? =
-        session.sections
-            .filterIsInstance<TrainingSection.BoulderingSection>()
-            .lastOrNull { it.routes.isNotEmpty() }
-            ?.routes
-            ?.lastOrNull()
-            ?.id
-
-    private fun refreshRouteCommitTimeIfNewest(routeId: String) {
-        val currentSession = _uiState.value.session ?: return
-        if (findNewestRouteId(currentSession) != routeId) return
-
-        val nowElapsed = _uiState.value.elapsedSeconds
-        updateSession { session ->
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.BoulderingSection) {
-                        section.copy(
-                            routes = section.routes.map { route ->
-                                if (route.id == routeId) {
-                                    route.copy(loggedAtSeconds = nowElapsed)
-                                } else {
-                                    route
-                                }
-                            }
-                        )
-                    } else {
-                        section
-                    }
-                }
-            )
-        }
-    }
-
-    private fun updateRoute(
+    private fun updateRouteWithTimestamp(
         sectionId: String,
         routeId: String,
         transform: (BoulderRoute) -> BoulderRoute
     ) {
         val nowElapsed = _uiState.value.elapsedSeconds
-        updateSession { session ->
-            val newestRouteId = findNewestRouteId(session)
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.BoulderingSection && section.id == sectionId) {
-                        section.copy(
-                            routes = section.routes.map { route ->
-                                if (route.id == routeId) {
-                                    val updated = transform(route)
-                                    if (routeId == newestRouteId) {
-                                        updated.copy(loggedAtSeconds = nowElapsed)
-                                    } else {
-                                        updated
-                                    }
-                                } else {
-                                    route
-                                }
-                            }
-                        )
-                    } else {
-                        section
-                    }
-                }
-            )
-        }
-    }
-
-    private fun updateExercise(
-        sectionId: String,
-        exerciseId: String,
-        transform: (Exercise) -> Exercise
-    ) {
-        updateSession { session ->
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.ExerciseSection && section.id == sectionId) {
-                        section.copy(
-                            exercises = section.exercises.map { exercise ->
-                                if (exercise.id == exerciseId) transform(exercise) else exercise
-                            }
-                        )
-                    } else {
-                        section
-                    }
-                }
-            )
-        }
+        updateSession { it.updateRoute(sectionId, routeId, nowElapsed, transform) }
     }
 
 
-    // --- Akcje dla kart boulderów ---
+    // --- Akcje dla tras boulderowych ---
     fun onToggleRouteExpanded(routeId: String) {
         val previousExpandedId = _uiState.value.expandedRouteId
         val isClosingCurrent = previousExpandedId == routeId
+        val nowElapsed = _uiState.value.elapsedSeconds
 
         _uiState.update { state ->
-            state.copy(
-                expandedRouteId = if (isClosingCurrent) null else routeId
-            )
+            state.copy(expandedRouteId = if (isClosingCurrent) null else routeId)
         }
 
-        // Czas commitu aktualizujemy wyłącznie dla najnowszej trasy (wcześniejsze zachowują swój czas)
-        if (isClosingCurrent) {
-            refreshRouteCommitTimeIfNewest(routeId)
-        } else {
-            previousExpandedId?.let(::refreshRouteCommitTimeIfNewest)
-            refreshRouteCommitTimeIfNewest(routeId)
+        // Czas commitu aktualizujemy wyłącznie dla najnowszej trasy w treningu
+        updateSession { session ->
+            if (isClosingCurrent) {
+                session.refreshRouteCommitTimeIfNewest(routeId, nowElapsed)
+            } else {
+                val afterPrevious = previousExpandedId?.let {
+                    session.refreshRouteCommitTimeIfNewest(it, nowElapsed)
+                } ?: session
+                afterPrevious.refreshRouteCommitTimeIfNewest(routeId, nowElapsed)
+            }
         }
     }
 
     fun onOpenGradePicker(sectionId: String, routeId: String) {
-        val route = _uiState.value.session
-            ?.sections
-            ?.filterIsInstance<TrainingSection.BoulderingSection>()
-            ?.firstOrNull { it.id == sectionId }
-            ?.routes
-            ?.firstOrNull { it.id == routeId }
-            ?: return
-
+        val route = _uiState.value.session?.findRoute(sectionId, routeId) ?: return
         _uiState.update {
             it.copy(
                 gradePickerTarget = GradePickerTarget(
@@ -217,13 +154,11 @@ class CurrentTrainingViewModel @Inject constructor(
     }
 
     fun onChangeGrade(sectionId: String, routeId: String, grade: ClimbGrade) {
-        updateRoute(sectionId, routeId) { route ->
-            route.copy(grade = grade)
-        }
+        updateRouteWithTimestamp(sectionId, routeId) { it.copy(grade = grade) }
     }
 
     fun onChangeSendType(sectionId: String, routeId: String, sendType: SendType) {
-        updateRoute(sectionId, routeId) { route ->
+        updateRouteWithTimestamp(sectionId, routeId) { route ->
             route.copy(
                 sendType = sendType,
                 attempts = if (sendType == SendType.FLASH) 1 else route.attempts
@@ -232,7 +167,7 @@ class CurrentTrainingViewModel @Inject constructor(
     }
 
     fun onChangeAttempts(sectionId: String, routeId: String, delta: Int) {
-        updateRoute(sectionId, routeId) { route ->
+        updateRouteWithTimestamp(sectionId, routeId) { route ->
             if (route.sendType == SendType.FLASH) {
                 route.copy(attempts = 1)
             } else {
@@ -242,78 +177,48 @@ class CurrentTrainingViewModel @Inject constructor(
     }
 
     fun onRemoveTag(sectionId: String, routeId: String, tag: String) {
-        updateRoute(sectionId, routeId) { route ->
-            route.copy(tags = route.tags - tag)
-        }
+        updateRouteWithTimestamp(sectionId, routeId) { it.copy(tags = it.tags - tag) }
     }
 
     fun onAddTag(sectionId: String, routeId: String, tag: String) {
         val cleaned = tag.trim()
         if (cleaned.isEmpty()) return
-        updateRoute(sectionId, routeId) { route ->
-            if (route.tags.any { it.equals(cleaned, ignoreCase = true) }) {
-                route
-            } else {
-                route.copy(tags = route.tags + cleaned)
-            }
+        updateRouteWithTimestamp(sectionId, routeId) { route ->
+            if (route.tags.any { it.equals(cleaned, ignoreCase = true) }) route
+            else route.copy(tags = route.tags + cleaned)
         }
     }
 
     fun onRouteNoteChange(sectionId: String, routeId: String, note: String) {
-        updateRoute(sectionId, routeId) { route ->
-            route.copy(note = note.ifEmpty { null })
-        }
+        updateRouteWithTimestamp(sectionId, routeId) { it.copy(note = note.ifEmpty { null }) }
     }
 
     fun onClearRouteNote(sectionId: String, routeId: String) {
-        updateRoute(sectionId, routeId) { route ->
-            route.copy(note = null)
-        }
+        updateRouteWithTimestamp(sectionId, routeId) { it.copy(note = null) }
     }
 
     fun onAddMedia(sectionId: String, routeId: String, media: TrainingMedia) {
-        updateRoute(sectionId, routeId) { route ->
-            val currentCount = route.media.count { it.type == media.type }
-            val limit = when (media.type) {
-                MediaType.IMAGE -> BoulderRoute.MAX_IMAGES
-                MediaType.VIDEO -> BoulderRoute.MAX_VIDEOS
-            }
-            if (currentCount >= limit) {
-                route
-            } else {
-                route.copy(media = route.media + media)
-            }
-        }
+        val nowElapsed = _uiState.value.elapsedSeconds
+        updateSession { it.addRouteMedia(sectionId, routeId, media, nowElapsed) }
     }
 
     fun onRemoveMedia(sectionId: String, routeId: String, mediaId: String) {
-        updateRoute(sectionId, routeId) { route ->
-            route.copy(media = route.media.filterNot { it.id == mediaId })
-        }
+        val nowElapsed = _uiState.value.elapsedSeconds
+        updateSession { it.removeRouteMedia(sectionId, routeId, mediaId, nowElapsed) }
     }
 
     fun onDeleteRoute(sectionId: String, routeId: String) {
-        updateSession { session ->
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.BoulderingSection && section.id == sectionId) {
-                        section.copy(routes = section.routes.filterNot { it.id == routeId })
-                    } else {
-                        section
-                    }
-                }
-            )
-        }
+        updateSession { it.deleteRoute(sectionId, routeId) }
         _uiState.update { state ->
             if (state.expandedRouteId == routeId) state.copy(expandedRouteId = null) else state
         }
     }
 
     fun onAddRoute(sectionId: String) {
-        val currentSections = _uiState.value.session?.sections.orEmpty()
-        val lastGrade = currentSections
-            .filterIsInstance<TrainingSection.BoulderingSection>()
-            .firstOrNull { it.id == sectionId }
+        val lastGrade = _uiState.value.session
+            ?.sections
+            ?.filterIsInstance<TrainingSection.BoulderingSection>()
+            ?.firstOrNull { it.id == sectionId }
             ?.routes
             ?.lastOrNull()
             ?.grade
@@ -325,61 +230,187 @@ class CurrentTrainingViewModel @Inject constructor(
             attempts = 1,
             loggedAtSeconds = _uiState.value.elapsedSeconds
         )
-        updateSession { session ->
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.BoulderingSection && section.id == sectionId) {
-                        section.copy(routes = section.routes + newRoute)
-                    } else {
-                        section
-                    }
-                }
-            )
-        }
+        updateSession { it.addRoute(sectionId, newRoute) }
         _uiState.update { it.copy(expandedRouteId = newRoute.id) }
     }
 
 
-    // --- Akcje dla sekcji ćwiczeń ---
+    // --- Akcje dla ćwiczeń i serii ---
+    fun onToggleExerciseEditing(exerciseId: String) {
+        _uiState.update { state ->
+            state.copy(editingExerciseId = if (state.editingExerciseId == exerciseId) null else exerciseId)
+        }
+    }
+
     fun onAddExercise(sectionId: String) {
-        updateSession { session ->
-            session.copy(
-                sections = session.sections.map { section ->
-                    if (section is TrainingSection.ExerciseSection && section.id == sectionId) {
-                        val nextNumber = section.exercises.size + 1
-                        section.copy(
-                            exercises = section.exercises + Exercise(name = "Exercise nr. $nextNumber")
-                        )
-                    } else {
-                        section
-                    }
-                }
+        val targetSection = _uiState.value.session
+            ?.sections
+            ?.filterIsInstance<TrainingSection.ExerciseSection>()
+            ?.firstOrNull { it.id == sectionId }
+            ?: return
+
+        val inheritedMetricType = lastChosenMetricType
+            ?: targetSection.exercises.lastOrNull()?.metricType
+            ?: ExerciseMetricType.REPS
+
+        val newExercise = Exercise(
+            name = "Exercise nr. ${targetSection.exercises.size + 1}",
+            metricType = inheritedMetricType
+        )
+        updateSession { it.addExercise(sectionId, newExercise) }
+        _uiState.update { it.copy(editingExerciseId = newExercise.id) }
+    }
+
+    fun onExerciseNameChange(sectionId: String, exerciseId: String, name: String) {
+        updateSession { it.updateExercise(sectionId, exerciseId) { ex -> ex.copy(name = name) } }
+    }
+
+    fun onExerciseMetricTypeChange(
+        sectionId: String,
+        exerciseId: String,
+        metricType: ExerciseMetricType
+    ) {
+        lastChosenMetricType = metricType
+        updateSession {
+            it.updateExercise(sectionId, exerciseId) { ex -> ex.copy(metricType = metricType) }
+        }
+    }
+
+    fun onExerciseNoteChange(sectionId: String, exerciseId: String, note: String) {
+        updateSession {
+            it.updateExercise(sectionId, exerciseId) { ex ->
+                val cleaned = note.ifEmpty { null }
+                ex.copy(
+                    note = cleaned,
+                    isNotePinned = if (cleaned.isNullOrBlank()) false else ex.isNotePinned
+                )
+            }
+        }
+    }
+
+    fun onClearExerciseNote(sectionId: String, exerciseId: String) {
+        updateSession {
+            it.updateExercise(sectionId, exerciseId) { ex -> ex.copy(note = null, isNotePinned = false) }
+        }
+    }
+
+    fun onRequestPinExerciseNote(sectionId: String, exerciseId: String) {
+        val exercise = _uiState.value.session?.findExercise(sectionId, exerciseId) ?: return
+        if (exercise.note.isNullOrBlank()) return
+
+        _uiState.update {
+            it.copy(
+                pinNoteTarget = PinNoteTarget.ExerciseNote(
+                    sectionId = sectionId,
+                    exerciseId = exerciseId,
+                    exerciseName = exercise.name.ifBlank { "this exercise" },
+                    isCurrentlyPinned = exercise.isNotePinned
+                )
             )
         }
     }
 
-    fun onAddSeries(sectionId: String, exerciseId: String) {
-        updateExercise(sectionId, exerciseId) { exercise ->
-            val template = exercise.series.lastOrNull()
-            val newSeries = if (template != null) {
-                ExerciseSeries(
-                    seriesCount = template.seriesCount,
-                    reps = template.reps,
-                    weightKg = template.weightKg
-                )
-            } else {
-                ExerciseSeries()
-            }
-            exercise.copy(series = exercise.series + newSeries)
+    fun onDeleteExercise(sectionId: String, exerciseId: String) {
+        updateSession { it.deleteExercise(sectionId, exerciseId) }
+        _uiState.update { state ->
+            if (state.editingExerciseId == exerciseId) state.copy(editingExerciseId = null) else state
         }
     }
 
+    fun onAddSeries(sectionId: String, exerciseId: String) {
+        updateSession { it.addExerciseSeries(sectionId, exerciseId) }
+    }
+
+    fun onDeleteSeries(sectionId: String, exerciseId: String, seriesId: String) {
+        updateSession { it.deleteExerciseSeries(sectionId, exerciseId, seriesId) }
+    }
+
     fun onSeriesChange(sectionId: String, exerciseId: String, updatedSeries: ExerciseSeries) {
-        updateExercise(sectionId, exerciseId) { exercise ->
-            exercise.copy(
-                series = exercise.series.map { series ->
-                    if (series.id == updatedSeries.id) updatedSeries else series
+        updateSession { it.updateExerciseSeries(sectionId, exerciseId, updatedSeries) }
+    }
+
+
+    // --- Akcje edycji sekcji oraz wspólne dialogi potwierdzenia ---
+    fun onToggleSectionEditing(sectionId: String) {
+        _uiState.update { state ->
+            state.copy(editingSectionId = if (state.editingSectionId == sectionId) null else sectionId)
+        }
+    }
+
+    fun onSectionTitleChange(sectionId: String, title: String) {
+        updateSession { it.updateSectionTitle(sectionId, title) }
+    }
+
+    fun onSectionNoteChange(sectionId: String, note: String) {
+        updateSession { it.updateSectionNote(sectionId, note) }
+    }
+
+    fun onClearSectionNote(sectionId: String) {
+        updateSession { it.clearSectionNote(sectionId) }
+    }
+
+    fun onRequestPinSectionNote(sectionId: String) {
+        val section = _uiState.value.session?.sections?.firstOrNull { it.id == sectionId } ?: return
+        if (section.note.isNullOrBlank()) return
+
+        _uiState.update {
+            it.copy(
+                pinNoteTarget = PinNoteTarget.SectionNote(
+                    sectionId = sectionId,
+                    sectionTitle = section.title.ifBlank { "this section" },
+                    isCurrentlyPinned = section.isNotePinned
+                )
+            )
+        }
+    }
+
+    fun onDismissPinNoteDialog() {
+        _uiState.update { it.copy(pinNoteTarget = null) }
+    }
+
+    fun onConfirmPinNote() {
+        val target = _uiState.value.pinNoteTarget ?: return
+        val newPinnedState = !target.isCurrentlyPinned
+
+        when (target) {
+            is PinNoteTarget.ExerciseNote -> {
+                updateSession {
+                    it.updateExercise(target.sectionId, target.exerciseId) { ex ->
+                        ex.copy(isNotePinned = newPinnedState)
+                    }
                 }
+            }
+
+            is PinNoteTarget.SectionNote -> {
+                updateSession { it.setSectionNotePinned(target.sectionId, newPinnedState) }
+            }
+        }
+        _uiState.update { it.copy(pinNoteTarget = null) }
+    }
+
+    fun onRequestDeleteSection(sectionId: String) {
+        val section = _uiState.value.session?.sections?.firstOrNull { it.id == sectionId } ?: return
+        _uiState.update {
+            it.copy(
+                deleteSectionTarget = DeleteSectionTarget(
+                    sectionId = sectionId,
+                    sectionTitle = section.title.ifBlank { "this section" }
+                )
+            )
+        }
+    }
+
+    fun onDismissDeleteSection() {
+        _uiState.update { it.copy(deleteSectionTarget = null) }
+    }
+
+    fun onConfirmDeleteSection() {
+        val target = _uiState.value.deleteSectionTarget ?: return
+        updateSession { it.deleteSection(target.sectionId) }
+        _uiState.update { state ->
+            state.copy(
+                deleteSectionTarget = null,
+                editingSectionId = if (state.editingSectionId == target.sectionId) null else state.editingSectionId
             )
         }
     }
@@ -395,9 +426,7 @@ class CurrentTrainingViewModel @Inject constructor(
                 exercises = listOf(Exercise(name = "Exercise nr. 1"))
             )
         }
-        updateSession { session ->
-            session.copy(sections = session.sections + newSection)
-        }
+        updateSession { it.addSection(newSection) }
     }
 
     fun onFinishTraining() {

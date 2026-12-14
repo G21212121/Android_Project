@@ -42,7 +42,10 @@ import com.boulderingapp.ui.screens.profile.rememberSettingsState
 import com.boulderingapp.ui.screens.training.CurrentTrainingActions
 import com.boulderingapp.ui.screens.training.CurrentTrainingScreen
 import com.boulderingapp.ui.screens.training.CurrentTrainingViewModel
+import com.boulderingapp.ui.screens.training.ExerciseActions
 import com.boulderingapp.ui.screens.training.HistoryTrainingsScreen
+import com.boulderingapp.ui.screens.training.RouteActions
+import com.boulderingapp.ui.screens.training.SectionActions
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -224,25 +227,48 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    onAddSeriesClick = viewModel::onAddSeries,
-                                    onSeriesChange = viewModel::onSeriesChange,
-                                    onAddExerciseClick = viewModel::onAddExercise,
-                                    onToggleRouteExpanded = viewModel::onToggleRouteExpanded,
-                                    onGradeClick = viewModel::onOpenGradePicker,
-                                    onGradeSelected = viewModel::onConfirmGrade,
-                                    onDismissGradePicker = viewModel::onDismissGradePicker,
-                                    onSendTypeChange = viewModel::onChangeSendType,
-                                    onAttemptsChange = viewModel::onChangeAttempts,
-                                    onRemoveTag = viewModel::onRemoveTag,
-                                    onRouteNoteChange = viewModel::onRouteNoteChange,
-                                    onClearRouteNote = viewModel::onClearRouteNote,
-                                    onRemoveMedia = viewModel::onRemoveMedia,
-                                    onDeleteRouteClick = viewModel::onDeleteRoute,
-                                    onAddRouteClick = viewModel::onAddRoute,
                                     onAddSectionClick = { viewModel.onAddSection(isBouldering = false) },
-                                    onFinishClick = viewModel::onFinishTraining
-                                    // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick,
-                                    //  onEditSectionClick, onEditExerciseClick
+                                    onFinishClick = viewModel::onFinishTraining,
+                                    onConfirmPinNote = viewModel::onConfirmPinNote,
+                                    onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
+                                    sections = SectionActions(
+                                        onToggleEditing = viewModel::onToggleSectionEditing,
+                                        onTitleChange = viewModel::onSectionTitleChange,
+                                        onNoteChange = viewModel::onSectionNoteChange,
+                                        onClearNote = viewModel::onClearSectionNote,
+                                        onRequestPinNote = viewModel::onRequestPinSectionNote,
+                                        onRequestDelete = viewModel::onRequestDeleteSection,
+                                        onConfirmDelete = viewModel::onConfirmDeleteSection,
+                                        onDismissDelete = viewModel::onDismissDeleteSection
+                                    ),
+                                    exercises = ExerciseActions(
+                                        onToggleEditing = viewModel::onToggleExerciseEditing,
+                                        onNameChange = viewModel::onExerciseNameChange,
+                                        onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
+                                        onNoteChange = viewModel::onExerciseNoteChange,
+                                        onClearNote = viewModel::onClearExerciseNote,
+                                        onRequestPinNote = viewModel::onRequestPinExerciseNote,
+                                        onAddSeries = viewModel::onAddSeries,
+                                        onSeriesChange = viewModel::onSeriesChange,
+                                        onDeleteSeries = viewModel::onDeleteSeries,
+                                        onDeleteExercise = viewModel::onDeleteExercise,
+                                        onAddExercise = viewModel::onAddExercise
+                                    ),
+                                    routes = RouteActions(
+                                        onToggleExpanded = viewModel::onToggleRouteExpanded,
+                                        onGradeClick = viewModel::onOpenGradePicker,
+                                        onGradeSelected = viewModel::onConfirmGrade,
+                                        onDismissGradePicker = viewModel::onDismissGradePicker,
+                                        onSendTypeChange = viewModel::onChangeSendType,
+                                        onAttemptsChange = viewModel::onChangeAttempts,
+                                        onRemoveTag = viewModel::onRemoveTag,
+                                        onNoteChange = viewModel::onRouteNoteChange,
+                                        onClearNote = viewModel::onClearRouteNote,
+                                        onRemoveMedia = viewModel::onRemoveMedia,
+                                        onDeleteRoute = viewModel::onDeleteRoute,
+                                        onAddRoute = viewModel::onAddRoute
+                                        // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick, onAddSectionClick
+                                    )
                                 )
                             )
                         }
