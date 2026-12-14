@@ -40,15 +40,17 @@ import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.HangboardExercise
 import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
+import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.formatFingersSummary
 import com.boulderingapp.ui.screens.training.shared.components.ExerciseSeriesTable
+import com.boulderingapp.ui.screens.training.shared.components.HandFingerPicker
 import com.boulderingapp.ui.screens.training.shared.components.buttons.NotePinButton
 import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-private val EDGE_WIDTH_PRESETS_MM = listOf(10, 15, 20, 25)
-private val SLOPE_ANGLE_PRESETS_DEG = listOf(0, 20, 35, 45)
+private val EDGE_WIDTH_PRESETS_MM = listOf(8, 10, 15, 20)
+private val SLOPE_ANGLE_PRESETS_DEG = listOf(0, 15, 30, 45)
 private val HANGBOARD_METRIC_ORDER = listOf(ExerciseMetricType.TIME, ExerciseMetricType.REPS)
 
 // Karta ćwiczenia w sekcji HANGBOARD w trybie edycji
@@ -57,6 +59,7 @@ private val HANGBOARD_METRIC_ORDER = listOf(ExerciseMetricType.TIME, ExerciseMet
 fun ExpandedHangboardCard(
     exercise: HangboardExercise,
     onNameChange: (String) -> Unit,
+    onHandChange: (HangboardHand) -> Unit,
     onGripTypeChange: (HangboardGripType) -> Unit,
     onToggleFinger: (HangboardFinger) -> Unit,
     onEdgeWidthChange: (Int?) -> Unit,
@@ -91,6 +94,7 @@ fun ExpandedHangboardCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(12.dp)
         ) {
+            // 1. Nazwa ćwiczenia + czerwony kosz (usuń ćwiczenie)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -147,236 +151,7 @@ fun ExpandedHangboardCard(
                 }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Mode:",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary
-                )
-
-                HANGBOARD_METRIC_ORDER.forEach { metric ->
-                    val isSelected = exercise.metricType == metric
-                    Surface(
-                        onClick = { onMetricTypeChange(metric) },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
-                        border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
-                        shadowElevation = if (isSelected) 2.dp else 0.dp,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = metric.columnLabel,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-                }
-            }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Grip type:",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted
-                )
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    HangboardGripType.entries.forEach { grip ->
-                        val isSelected = exercise.gripType == grip
-                        Surface(
-                            onClick = { onGripTypeChange(grip) },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
-                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder)
-                        ) {
-                            Text(
-                                text = grip.label,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Fingers:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.textMuted
-                    )
-                    Text(
-                        text = exercise.fingers.formatFingersSummary(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary
-                    )
-                }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    HangboardFinger.entries.forEach { finger ->
-                        val isSelected = finger in exercise.fingers
-                        Surface(
-                            onClick = { onToggleFinger(finger) },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
-                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp)
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Text(
-                                    text = finger.shortLabel,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) colors.primaryButtonContent else colors.textPrimary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Edge width (mm):",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    EDGE_WIDTH_PRESETS_MM.forEach { presetMm ->
-                        val isSelected = exercise.edgeWidthMm == presetMm
-                        Surface(
-                            onClick = {
-                                edgeWidthText = presetMm.toString()
-                                onEdgeWidthChange(presetMm)
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
-                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(34.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "$presetMm",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) colors.primaryButtonContent else colors.textPrimary
-                                )
-                            }
-                        }
-                    }
-
-                    CompactMetricInput(
-                        value = edgeWidthText,
-                        onValueChange = { input ->
-                            val filtered = input.filter { it.isDigit() }.take(3)
-                            edgeWidthText = filtered
-                            onEdgeWidthChange(filtered.toIntOrNull()?.takeIf { it > 0 })
-                        },
-                        suffix = " mm",
-                        placeholder = "-",
-                        modifier = Modifier.weight(1.4f)
-                    )
-                }
-            }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Angle / Slope (°):",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    SLOPE_ANGLE_PRESETS_DEG.forEach { presetDeg ->
-                        val isSelected = exercise.slopeAngleDeg == presetDeg
-                        Surface(
-                            onClick = {
-                                slopeAngleText = presetDeg.toString()
-                                onSlopeAngleChange(presetDeg)
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
-                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(34.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "${presetDeg}°",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) colors.primaryButtonContent else colors.textPrimary
-                                )
-                            }
-                        }
-                    }
-
-                    CompactMetricInput(
-                        value = slopeAngleText,
-                        onValueChange = { input ->
-                            val filtered = input.filter { it.isDigit() }.take(2)
-                            slopeAngleText = filtered
-                            onSlopeAngleChange(filtered.toIntOrNull()?.coerceIn(0, 90) ?: 0)
-                        },
-                        suffix = "°",
-                        placeholder = "0",
-                        modifier = Modifier.weight(1.4f)
-                    )
-                }
-            }
-
+            // 2. Edytowalna notatka (zaraz pod nazwą) + pinezka + wyczyszczenie
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = colors.innerSurface,
@@ -444,6 +219,252 @@ fun ExpandedHangboardCard(
                 }
             }
 
+            // 3. Tryb serii: Time (s) (bazowy) lub Reps (np. podciągnięcia)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Mode:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+
+                HANGBOARD_METRIC_ORDER.forEach { metric ->
+                    val isSelected = exercise.metricType == metric
+                    Surface(
+                        onClick = { onMetricTypeChange(metric) },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
+                        shadowElevation = if (isSelected) 2.dp else 0.dp,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = metric.columnLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+
+            // 4. Wybór ręki: Both / Left / Right
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Hand:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+
+                HangboardHand.entries.forEach { handOption ->
+                    val isSelected = exercise.hand == handOption
+                    Surface(
+                        onClick = { onHandChange(handOption) },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
+                        shadowElevation = if (isSelected) 2.dp else 0.dp,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = handOption.label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+
+            // 5. Typ chwytu
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Grip type:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    HangboardGripType.entries.forEach { grip ->
+                        val isSelected = exercise.gripType == grip
+                        Surface(
+                            onClick = { onGripTypeChange(grip) },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder)
+                        ) {
+                            Text(
+                                text = grip.label,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 6. Interaktywny zarys dłoni do wyboru palców
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Fingers:",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textMuted
+                    )
+                    Text(
+                        text = exercise.fingers.formatFingersSummary(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                }
+
+                HandFingerPicker(
+                    selectedFingers = exercise.fingers,
+                    hand = exercise.hand,
+                    onToggleFinger = onToggleFinger
+                )
+            }
+
+            // 7. Szerokość chwytu (mm): 8, 10, 15, 20 + własna wartość
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Edge width (mm):",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    EDGE_WIDTH_PRESETS_MM.forEach { presetMm ->
+                        val isSelected = exercise.edgeWidthMm == presetMm
+                        Surface(
+                            onClick = {
+                                edgeWidthText = presetMm.toString()
+                                onEdgeWidthChange(presetMm)
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "$presetMm",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) colors.primaryButtonContent else colors.textPrimary
+                                )
+                            }
+                        }
+                    }
+
+                    CompactMetricInput(
+                        value = edgeWidthText,
+                        onValueChange = { input ->
+                            val filtered = input.filter { it.isDigit() }.take(3)
+                            edgeWidthText = filtered
+                            onEdgeWidthChange(filtered.toIntOrNull()?.takeIf { it > 0 })
+                        },
+                        suffix = " mm",
+                        placeholder = "-",
+                        modifier = Modifier.weight(1.4f)
+                    )
+                }
+            }
+
+            // 8. Nachylenie chwytu (°): 0° (domyślne), 15°, 30°, 45° + własny kąt
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Angle / Slope (°):",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    SLOPE_ANGLE_PRESETS_DEG.forEach { presetDeg ->
+                        val isSelected = exercise.slopeAngleDeg == presetDeg
+                        Surface(
+                            onClick = {
+                                slopeAngleText = presetDeg.toString()
+                                onSlopeAngleChange(presetDeg)
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                            border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "${presetDeg}°",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isSelected) colors.primaryButtonContent else colors.textPrimary
+                                )
+                            }
+                        }
+                    }
+
+                    CompactMetricInput(
+                        value = slopeAngleText,
+                        onValueChange = { input ->
+                            val filtered = input.filter { it.isDigit() }.take(2)
+                            slopeAngleText = filtered
+                            onSlopeAngleChange(filtered.toIntOrNull()?.coerceIn(0, 90) ?: 0)
+                        },
+                        suffix = "°",
+                        placeholder = "0",
+                        modifier = Modifier.weight(1.4f)
+                    )
+                }
+            }
+
+            // 9. Tabelka serii z przyciskiem usuwania wiersza
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
@@ -452,6 +473,7 @@ fun ExpandedHangboardCard(
                 onDeleteSeriesClick = onDeleteSeriesClick
             )
 
+            // 10. Dolny wiersz: "+ Add series" po lewej + zielony przycisk zatwierdzenia "✓" po prawej
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -551,7 +573,8 @@ private fun ExpandedHangboardPreviewContent() {
     val sampleHang = HangboardExercise(
         id = "preview-expanded-hb-1",
         name = "Max Hangs",
-        gripType = HangboardGripType.HALF_CRIMP,
+        hand = HangboardHand.BOTH,
+        gripType = HangboardGripType.OPEN_HAND,
         fingers = HangboardFinger.DEFAULT_FOUR,
         edgeWidthMm = 20,
         slopeAngleDeg = 0,
@@ -573,6 +596,7 @@ private fun ExpandedHangboardPreviewContent() {
             ExpandedHangboardCard(
                 exercise = sampleHang,
                 onNameChange = {},
+                onHandChange = {},
                 onGripTypeChange = {},
                 onToggleFinger = {},
                 onEdgeWidthChange = {},

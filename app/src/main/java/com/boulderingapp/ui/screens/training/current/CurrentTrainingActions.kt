@@ -5,6 +5,7 @@ import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
+import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 
@@ -38,6 +39,7 @@ data class ExerciseActions(
 data class HangboardActions(
     val onToggleEditing: (exerciseId: String) -> Unit = {},
     val onNameChange: (sectionId: String, exerciseId: String, name: String) -> Unit = { _, _, _ -> },
+    val onHandChange: (sectionId: String, exerciseId: String, hand: HangboardHand) -> Unit = { _, _, _ -> },
     val onGripTypeChange: (sectionId: String, exerciseId: String, gripType: HangboardGripType) -> Unit = { _, _, _ -> },
     val onToggleFinger: (sectionId: String, exerciseId: String, finger: HangboardFinger) -> Unit = { _, _, _ -> },
     val onEdgeWidthChange: (sectionId: String, exerciseId: String, widthMm: Int?) -> Unit = { _, _, _ -> },
