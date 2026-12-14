@@ -31,6 +31,7 @@ import com.boulderingapp.ui.screens.auth.RegisterScreen
 import com.boulderingapp.ui.screens.auth.ResetPasswordScreen
 import com.boulderingapp.ui.screens.auth.StartingScreen
 import com.boulderingapp.ui.screens.home.HomeScreen
+import com.boulderingapp.ui.screens.home.HomeViewModel
 import com.boulderingapp.ui.screens.profile.ChangeEmailHost
 import com.boulderingapp.ui.screens.profile.ChangePasswordHost
 import com.boulderingapp.ui.screens.profile.EditProfileDialog
@@ -74,6 +75,17 @@ class MainActivity : ComponentActivity() {
             }.collectAsState(initial = null)
             val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
             val isFullScreenOverlayOpen = changePasswordState.isVisible || changeEmailState.isVisible
+            val navigateToTab: (String) -> Unit = { targetRoute ->
+                if (currentRoute != targetRoute) {
+                    navController.navigate(targetRoute) {
+                        popUpTo(navController.graph.id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            }
 
             BoulderingAppTheme(
                 darkTheme = settingsState.isDarkTheme,
@@ -90,17 +102,7 @@ class MainActivity : ComponentActivity() {
                             AppBottomNavBar(
                                 currentRoute = currentRoute,
                                 hasActiveTraining = hasActiveTraining,
-                                onNavigate = { targetRoute ->
-                                    if (currentRoute != targetRoute) {
-                                        navController.navigate(targetRoute) {
-                                            popUpTo(navController.graph.id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
+                                onNavigate = navigateToTab,
                                 onAddClick = {
                                     // TODO: Obsługa przycisku "+"
                                 }
@@ -180,7 +182,16 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Home.route) {
-                            HomeScreen(onSettingsClick = settingsState::open)
+                            val viewModel: HomeViewModel = hiltViewModel()
+                            val uiState by viewModel.uiState.collectAsState()
+
+                            HomeScreen(
+                                uiState = uiState,
+                                onGoToWorkoutClick = { navigateToTab(Screen.CurrentTraining.route) },
+                                onMonthChanged = viewModel::onMonthChanged,
+                                onDateSelected = viewModel::onDateSelected,
+                                onSettingsClick = settingsState::open
+                            )
                         }
 
                         composable(Screen.HistoryTrainings.route) {
@@ -228,15 +239,7 @@ class MainActivity : ComponentActivity() {
                             CurrentTrainingScreen(
                                 uiState = uiState,
                                 actions = CurrentTrainingActions(
-                                    onCloseClick = {
-                                        navController.navigate(Screen.HistoryTrainings.route) {
-                                            popUpTo(navController.graph.id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
                                     onAddSectionClick = viewModel::onOpenAddSectionDialog,
                                     onSelectSectionPreset = viewModel::onAddSectionPreset,
                                     onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
