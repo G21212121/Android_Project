@@ -9,12 +9,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.boulderingapp.ui.theme.BackgroundAnimationFps
 import com.boulderingapp.ui.theme.BoulderingTheme
 
 @Stable
 class SettingsState(
     initialDarkTheme: Boolean = true,
-    initialVolume: Float = 0.75f
+    initialAnimationFps: BackgroundAnimationFps = BackgroundAnimationFps.FPS_60
 ) {
     var isVisible by mutableStateOf(false)
         private set
@@ -22,7 +23,7 @@ class SettingsState(
     var isDarkTheme by mutableStateOf(initialDarkTheme)
         private set
 
-    var volume by mutableFloatStateOf(initialVolume)
+    var animationFps by mutableStateOf(initialAnimationFps)
         private set
 
     fun open() {
@@ -38,26 +39,24 @@ class SettingsState(
         // TODO: Zapisz wybór motywu lokalnie w DataStore
     }
 
-    fun updateVolume(newVolume: Float) {
-        volume = newVolume
-        // TODO: Zapisz głośność w DataStore / zaktualizuj AudioManager
+    fun updateAnimationFps(fps: BackgroundAnimationFps) {
+        animationFps = fps
+        // TODO: Zapisz ustawienie animacji tła lokalnie w DataStore
     }
 }
 
 @Composable
 fun rememberSettingsState(
     initialDarkTheme: Boolean = true,
-    initialVolume: Float = 0.75f
+    initialAnimationFps: BackgroundAnimationFps = BackgroundAnimationFps.FPS_60
 ): SettingsState = remember {
     SettingsState(
         initialDarkTheme = initialDarkTheme,
-        initialVolume = initialVolume
+        initialAnimationFps = initialAnimationFps
     )
 }
 
-
- // funkcja wyświetlająca popout Settings na całą aplikacją.
-
+// Funkcja wyświetlająca popout Settings na całą aplikację.
 @Composable
 fun SettingsHost(
     state: SettingsState,
@@ -67,10 +66,10 @@ fun SettingsHost(
     if (state.isVisible) {
         SettingsDialog(
             isDarkTheme = state.isDarkTheme,
-            volume = state.volume,
+            animationFps = state.animationFps,
             onDismiss = state::dismiss,
             onToggleTheme = state::toggleTheme,
-            onVolumeChange = state::updateVolume,
+            onAnimationFpsSelected = state::updateAnimationFps,
             onChangePasswordClick = onChangePasswordClick,
             onLogOutClick = {
                 state.dismiss()
@@ -81,9 +80,7 @@ fun SettingsHost(
     }
 }
 
-
- //  gotowy pasek z ikoną zębatki.
-
+// Gotowy pasek z ikoną zębatki.
 @Composable
 fun SettingsTopBar(
     onSettingsClick: () -> Unit,

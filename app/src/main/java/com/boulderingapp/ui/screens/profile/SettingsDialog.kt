@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.boulderingapp.ui.theme.BackgroundAnimationFps
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -29,14 +30,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsDialog(
     isDarkTheme: Boolean,
-    volume: Float,
+    animationFps: BackgroundAnimationFps,
     onDismiss: () -> Unit,
     onToggleTheme: () -> Unit,
-    onVolumeChange: (Float) -> Unit,
+    onAnimationFpsSelected: (BackgroundAnimationFps) -> Unit,
     onChangePasswordClick: () -> Unit,
     onLogOutClick: () -> Unit
 ) {
@@ -118,45 +118,53 @@ fun SettingsDialog(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // 2. Volume Section
+                // 2. Background Animation FPS Section
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Volume",
+                        text = "BG Animation",
                         color = colors.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = "${(volume * 100).toInt()}%",
+                        text = animationFps.label,
                         color = colors.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
 
-                Slider(
-                    value = volume,
-                    onValueChange = onVolumeChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(28.dp),
-                    colors = SliderDefaults.colors(
-                        thumbColor = colors.sliderActive,
-                        activeTrackColor = colors.sliderActive,
-                        inactiveTrackColor = colors.sliderInactive
-                    ),
-                    thumb = {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .background(colors.sliderActive, CircleShape)
-                        )
-                    }
-                )
+                Spacer(modifier = Modifier.height(8.dp))
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    BackgroundAnimationFps.entries.forEach { option ->
+                        val isSelected = option == animationFps
+                        Surface(
+                            onClick = { onAnimationFpsSelected(option) },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = option.label,
+                                    color = if (isSelected) colors.primaryButtonContent else colors.textSecondary,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
 
                 // 3. CHANGE PASSWORD Button
                 Button(
@@ -240,16 +248,32 @@ private fun ThemeIcon(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+@Preview(showBackground = true, showSystemUi = true, name = "Dark")
 @Composable
-fun SettingsDialogPreview() {
-    BoulderingAppTheme {
+private fun SettingsDialogDarkPreview() {
+    BoulderingAppTheme(darkTheme = true) {
         SettingsDialog(
             isDarkTheme = true,
-            volume = 0.75f,
+            animationFps = BackgroundAnimationFps.FPS_60,
             onDismiss = {},
             onToggleTheme = {},
-            onVolumeChange = {},
+            onAnimationFpsSelected = {},
+            onChangePasswordClick = {},
+            onLogOutClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true, name = "Light")
+@Composable
+private fun SettingsDialogLightPreview() {
+    BoulderingAppTheme(darkTheme = false) {
+        SettingsDialog(
+            isDarkTheme = false,
+            animationFps = BackgroundAnimationFps.FPS_30,
+            onDismiss = {},
+            onToggleTheme = {},
+            onAnimationFpsSelected = {},
             onChangePasswordClick = {},
             onLogOutClick = {}
         )

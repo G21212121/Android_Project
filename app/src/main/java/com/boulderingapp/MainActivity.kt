@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -71,9 +73,16 @@ class MainActivity : ComponentActivity() {
                 trainingRepository.getActiveSession()
             }.collectAsState(initial = null)
             val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
+            val isFullScreenOverlayOpen = changePasswordState.isVisible || changeEmailState.isVisible
 
-            BoulderingAppTheme(darkTheme = settingsState.isDarkTheme) {
-                Scaffold(
+            BoulderingAppTheme(
+                darkTheme = settingsState.isDarkTheme,
+                backgroundAnimationFps = settingsState.animationFps
+            ) {
+                CompositionLocalProvider(
+                    LocalScreenAnimationsEnabled provides !isFullScreenOverlayOpen
+                ) {
+                    Scaffold(
                     containerColor = Color.Transparent,
                     contentWindowInsets = WindowInsets(0),
                     bottomBar = {
@@ -292,6 +301,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             )
                         }
+                    }
                     }
                 }
 

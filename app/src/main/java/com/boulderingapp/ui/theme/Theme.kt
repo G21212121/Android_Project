@@ -249,6 +249,15 @@ private val LightColorScheme = lightColorScheme(
 
 private val LocalBoulderingColors = staticCompositionLocalOf { DarkBoulderingColors }
 private val LocalBoulderingTextStyles = staticCompositionLocalOf { BoulderingTextStyles() }
+private val LocalBackgroundAnimationFps = staticCompositionLocalOf { BackgroundAnimationFps.FPS_60 }
+val LocalScreenAnimationsEnabled = staticCompositionLocalOf { true }
+
+enum class BackgroundAnimationFps(val label: String, val fps: Int?) {
+    OFF("Off", null),
+    FPS_30("30 FPS", 30),
+    FPS_60("60 FPS", 60),
+    FPS_120("120 FPS", 120)
+}
 
 object BoulderingTheme {
     val colors: BoulderingColors
@@ -260,6 +269,11 @@ object BoulderingTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalBoulderingTextStyles.current
+
+    val animationFps: BackgroundAnimationFps
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalBackgroundAnimationFps.current
 }
 
 object BoulderingButtonDefaults {
@@ -305,6 +319,7 @@ object BoulderingButtonDefaults {
 @Composable
 fun BoulderingAppTheme(
     darkTheme: Boolean = true,
+    backgroundAnimationFps: BackgroundAnimationFps = BackgroundAnimationFps.FPS_60,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
@@ -312,7 +327,8 @@ fun BoulderingAppTheme(
 
     CompositionLocalProvider(
         LocalBoulderingColors provides appColors,
-        LocalBoulderingTextStyles provides BoulderingTextStyles()
+        LocalBoulderingTextStyles provides BoulderingTextStyles(),
+        LocalBackgroundAnimationFps provides backgroundAnimationFps
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
