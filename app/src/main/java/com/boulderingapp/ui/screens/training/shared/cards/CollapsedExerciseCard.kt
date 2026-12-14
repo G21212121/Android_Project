@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.cards
+package com.boulderingapp.ui.screens.training.shared.cards
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
-import com.boulderingapp.ui.screens.training.components.EditCircleBtn
-import com.boulderingapp.ui.screens.training.components.ExerciseSeriesTable
-import com.boulderingapp.ui.screens.training.components.NotePinButton
-import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
+import com.boulderingapp.ui.screens.training.shared.components.ExerciseSeriesTable
+import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
+import com.boulderingapp.ui.screens.training.shared.components.buttons.NotePinButton
+import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -49,7 +49,6 @@ fun CollapsedExerciseCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            // 1. Nagłówek karty: nazwa ćwiczenia + przycisk wejścia w edycję
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
@@ -68,7 +67,6 @@ fun CollapsedExerciseCard(
                 )
             }
 
-            // 2. Opcjonalna notatka z przyciskiem przypięcia do planu
             exercise.note?.takeIf { it.isNotBlank() }?.let { note ->
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -98,14 +96,12 @@ fun CollapsedExerciseCard(
                 }
             }
 
-            // 3. Tabelka serii (Series | Reps lub Time (s) | Weight)
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
                 onSeriesChange = onSeriesChange
             )
 
-            // 4. Dolny wyśrodkowany przycisk "+ Add series"
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxWidth()

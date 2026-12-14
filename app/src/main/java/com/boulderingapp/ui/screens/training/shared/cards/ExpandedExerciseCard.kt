@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.cards
+package com.boulderingapp.ui.screens.training.shared.cards
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
-import com.boulderingapp.ui.screens.training.components.ExerciseSeriesTable
-import com.boulderingapp.ui.screens.training.components.NotePinButton
-import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
+import com.boulderingapp.ui.screens.training.shared.components.ExerciseSeriesTable
+import com.boulderingapp.ui.screens.training.shared.components.buttons.NotePinButton
+import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -62,7 +62,6 @@ fun ExpandedExerciseCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            // 1. Górny wiersz: edytowalna nazwa ćwiczenia + czerwony kosz (usuń ćwiczenie)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,7 +118,6 @@ fun ExpandedExerciseCard(
                 }
             }
 
-            // 2. Przełącznik metryki: Reps / Time (s)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -154,7 +152,6 @@ fun ExpandedExerciseCard(
                 }
             }
 
-            // 3. Edytowalna notatka + pinezka (przypięcie do planu) + przycisk wyczyszczenia
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = colors.innerSurface,
@@ -222,7 +219,6 @@ fun ExpandedExerciseCard(
                 }
             }
 
-            // 4. Tabelka serii z przyciskiem usuwania pojedynczego wiersza
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
@@ -231,7 +227,6 @@ fun ExpandedExerciseCard(
                 onDeleteSeriesClick = onDeleteSeriesClick
             )
 
-            // 5. Dolny wiersz: "+ Add series" po lewej + zielony przycisk zatwierdzenia "✓" po prawej
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,

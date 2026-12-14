@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.current
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,14 +27,15 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.ui.components.AppBackground
-import com.boulderingapp.ui.screens.training.cards.CollapsedBoulderingCard
-import com.boulderingapp.ui.screens.training.cards.CollapsedExerciseCard
-import com.boulderingapp.ui.screens.training.cards.ExpandedBoulderingCard
-import com.boulderingapp.ui.screens.training.cards.ExpandedExerciseCard
-import com.boulderingapp.ui.screens.training.components.SectionHeader
-import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
-import com.boulderingapp.ui.screens.training.components.TrainingHeader
-import com.boulderingapp.ui.screens.training.dialogs.TrainingDialogsHost
+import com.boulderingapp.ui.screens.training.shared.cards.CollapsedBoulderingCard
+import com.boulderingapp.ui.screens.training.shared.cards.CollapsedExerciseCard
+import com.boulderingapp.ui.screens.training.shared.cards.CollapsedHangboardCard
+import com.boulderingapp.ui.screens.training.shared.cards.ExpandedBoulderingCard
+import com.boulderingapp.ui.screens.training.shared.cards.ExpandedExerciseCard
+import com.boulderingapp.ui.screens.training.shared.cards.ExpandedHangboardCard
+import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
+import com.boulderingapp.ui.screens.training.shared.components.headers.SectionHeader
+import com.boulderingapp.ui.screens.training.shared.components.headers.TrainingHeader
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -253,6 +254,86 @@ fun CurrentTrainingScreen(
                                                     SmallAddPillBtn(
                                                         text = "+ Add route",
                                                         onClick = { actions.routes.onAddRoute(section.id) }
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        is TrainingSection.HangboardSection -> {
+                                            items(
+                                                items = section.exercises,
+                                                key = { it.id }
+                                            ) { hang ->
+                                                if (uiState.editingHangboardId == hang.id) {
+                                                    ExpandedHangboardCard(
+                                                        exercise = hang,
+                                                        onNameChange = { name ->
+                                                            actions.hangboard.onNameChange(section.id, hang.id, name)
+                                                        },
+                                                        onGripTypeChange = { grip ->
+                                                            actions.hangboard.onGripTypeChange(section.id, hang.id, grip)
+                                                        },
+                                                        onToggleFinger = { finger ->
+                                                            actions.hangboard.onToggleFinger(section.id, hang.id, finger)
+                                                        },
+                                                        onEdgeWidthChange = { widthMm ->
+                                                            actions.hangboard.onEdgeWidthChange(section.id, hang.id, widthMm)
+                                                        },
+                                                        onSlopeAngleChange = { angleDeg ->
+                                                            actions.hangboard.onSlopeAngleChange(section.id, hang.id, angleDeg)
+                                                        },
+                                                        onMetricTypeChange = { metricType ->
+                                                            actions.hangboard.onMetricTypeChange(section.id, hang.id, metricType)
+                                                        },
+                                                        onNoteChange = { note ->
+                                                            actions.hangboard.onNoteChange(section.id, hang.id, note)
+                                                        },
+                                                        onClearNote = {
+                                                            actions.hangboard.onClearNote(section.id, hang.id)
+                                                        },
+                                                        onPinNoteClick = {
+                                                            actions.hangboard.onRequestPinNote(section.id, hang.id)
+                                                        },
+                                                        onAddSeriesClick = {
+                                                            actions.hangboard.onAddSeries(section.id, hang.id)
+                                                        },
+                                                        onSeriesChange = { updatedSeries ->
+                                                            actions.hangboard.onSeriesChange(section.id, hang.id, updatedSeries)
+                                                        },
+                                                        onDeleteSeriesClick = { seriesId ->
+                                                            actions.hangboard.onDeleteSeries(section.id, hang.id, seriesId)
+                                                        },
+                                                        onDeleteExerciseClick = {
+                                                            actions.hangboard.onDeleteExercise(section.id, hang.id)
+                                                        },
+                                                        onCollapseClick = {
+                                                            actions.hangboard.onToggleEditing(hang.id)
+                                                        }
+                                                    )
+                                                } else {
+                                                    CollapsedHangboardCard(
+                                                        exercise = hang,
+                                                        onEditClick = {
+                                                            actions.hangboard.onToggleEditing(hang.id)
+                                                        },
+                                                        onAddSeriesClick = {
+                                                            actions.hangboard.onAddSeries(section.id, hang.id)
+                                                        },
+                                                        onSeriesChange = { updatedSeries ->
+                                                            actions.hangboard.onSeriesChange(section.id, hang.id, updatedSeries)
+                                                        },
+                                                        onPinNoteClick = {
+                                                            actions.hangboard.onRequestPinNote(section.id, hang.id)
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                            item(key = "add_hang_${section.id}") {
+                                                Box(modifier = Modifier.fillMaxWidth()) {
+                                                    SmallAddPillBtn(
+                                                        text = "+ Add hang",
+                                                        onClick = { actions.hangboard.onAddExercise(section.id) }
                                                     )
                                                 }
                                             }

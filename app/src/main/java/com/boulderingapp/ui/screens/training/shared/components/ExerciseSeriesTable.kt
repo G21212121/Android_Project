@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.components
+package com.boulderingapp.ui.screens.training.shared.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +36,9 @@ import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Wspólna tabelka serii (Series | Reps / Time (s) | Weight) używana przez CollapsedExerciseCard i ExpandedExerciseCard
+// Wspólna tabelka serii (Series | Reps / Time (s) | Weight) używana przez karty Exercise i Hangboard
 @Composable
-internal fun ExerciseSeriesTable(
+fun ExerciseSeriesTable(
     seriesList: List<ExerciseSeries>,
     metricType: ExerciseMetricType,
     onSeriesChange: (ExerciseSeries) -> Unit,
@@ -123,7 +123,6 @@ private fun ExerciseSeriesInputRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Kolumna: Series
         SeriesInputCell(
             value = seriesText,
             onValueChange = { input ->
@@ -137,7 +136,6 @@ private fun ExerciseSeriesInputRow(
             modifier = Modifier.weight(1f)
         )
 
-        // Kolumna: Reps lub Time (s)
         SeriesInputCell(
             value = metricText,
             onValueChange = { input ->
@@ -157,17 +155,16 @@ private fun ExerciseSeriesInputRow(
             modifier = Modifier.weight(1f)
         )
 
-        // Kolumna: Weight (np. "15 kg" lub pusty -> "BW")
         SeriesInputCell(
             value = weightText,
             onValueChange = { input ->
                 val normalized = input.replace(',', '.')
-                val isValid = normalized.isEmpty() || normalized.matches(Regex("^\\d{0,3}(\\.\\d{0,2})?$"))
+                val isValid = normalized.isEmpty() || normalized.matches(Regex("^-?\\d{0,3}(\\.\\d{0,2})?$"))
                 if (isValid) {
                     weightText = normalized
                     if (normalized.isEmpty()) {
                         onSeriesChange(series.copy(weightKg = null))
-                    } else {
+                    } else if (normalized != "-") {
                         normalized.toFloatOrNull()?.let { parsed ->
                             onSeriesChange(series.copy(weightKg = parsed))
                         }
@@ -176,7 +173,7 @@ private fun ExerciseSeriesInputRow(
             },
             suffix = " kg",
             placeholder = "BW",
-            keyboardType = KeyboardType.Decimal,
+            keyboardType = KeyboardType.Number,
             modifier = Modifier.weight(1f)
         )
 

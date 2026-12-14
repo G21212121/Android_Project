@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.dialogs
+package com.boulderingapp.ui.screens.training.shared.dialogs
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -89,7 +89,6 @@ private fun TrainingConfirmDialogContent(
                 .fillMaxWidth()
                 .padding(20.dp)
         ) {
-            // Nagłówek z tytułem oraz przyciskiem X w prawym górnym rogu
             Box(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = title,

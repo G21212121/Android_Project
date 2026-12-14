@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.cards
+package com.boulderingapp.ui.screens.training.shared.cards
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -45,10 +45,10 @@ import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
-import com.boulderingapp.ui.screens.training.components.AttemptsCounter
-import com.boulderingapp.ui.screens.training.components.GradeCircle
-import com.boulderingapp.ui.screens.training.components.RemovableTagChip
-import com.boulderingapp.ui.screens.training.components.SmallAddPillBtn
+import com.boulderingapp.ui.screens.training.shared.components.AttemptsCounter
+import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.RemovableTagChip
+import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -91,7 +91,6 @@ fun ExpandedBoulderingCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            // 1. Górny wiersz: klikalne kółko stopnia + Flash/Top/Attempt + czerwony kosz
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -147,7 +146,6 @@ fun ExpandedBoulderingCard(
                 }
             }
 
-            // 2. Edytowalna notatka z przyciskiem kosza (zaraz pod nagłówkiem karty)
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = colors.innerSurface,
@@ -209,7 +207,6 @@ fun ExpandedBoulderingCard(
                 }
             }
 
-            // 3. Licznik prób – dla Flash oba przyciski "-" i "+" są zablokowane
             AttemptsCounter(
                 attempts = if (isFlash) 1 else route.attempts,
                 onDecrement = { onAttemptsChange(-1) },
@@ -217,7 +214,6 @@ fun ExpandedBoulderingCard(
                 enabled = !isFlash
             )
 
-            // 4. Tagi (zawijane automatycznie) + "+ Add Tag" w tym samym stylu co chipy tagów
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -258,7 +254,6 @@ fun ExpandedBoulderingCard(
                 }
             }
 
-            // 5. Osobne sekcje miniaturek w siatce po 4 w rzędzie: u góry zdjęcia (max 12), niżej wideo (max 4)
             if (images.isNotEmpty()) {
                 EditableMediaSection(
                     title = "Photos (${images.size}/${BoulderRoute.MAX_IMAGES})",
@@ -275,7 +270,6 @@ fun ExpandedBoulderingCard(
                 )
             }
 
-            // 6. Dolny wiersz: "Add picture / video" po lewej + przycisk zatwierdzenia "✓" po prawej
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -392,7 +386,6 @@ private fun EditableMediaThumbnail(
             )
         }
 
-        // Mały czerwony przycisk "×" w prawym górnym rogu miniaturki
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -434,7 +427,6 @@ private fun ExpandedBoulderingPreviewContent() {
             TrainingMedia(uri = "sample_video_2", type = MediaType.VIDEO)
         )
     )
-    // Dla Flash przyciski "-" i "+" w AttemptsCounter są oba zablokowane
     val flashRoute = BoulderRoute(
         id = "preview-expanded-flash",
         grade = ClimbGrade.G5C_PLUS,

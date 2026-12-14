@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.mutations
+package com.boulderingapp.ui.screens.training.shared.mutations
 
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.MediaType

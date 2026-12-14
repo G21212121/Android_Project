@@ -36,6 +36,23 @@ data class TrainingPlan(
                     isNotePinned = keptSectionNote != null,
                     routes = emptyList()            // Nowy trening zaczyna się od pustej listy dróg
                 )
+
+                is TrainingSection.HangboardSection -> section.copy(
+                    id = UUID.randomUUID().toString(),
+                    note = keptSectionNote,
+                    isNotePinned = keptSectionNote != null,
+                    exercises = section.exercises.map { hang ->
+                        val keptHangNote = hang.note.takeIf { hang.isNotePinned }
+                        hang.copy(
+                            id = UUID.randomUUID().toString(),
+                            note = keptHangNote,
+                            isNotePinned = keptHangNote != null,
+                            series = hang.series.map {
+                                it.copy(id = UUID.randomUUID().toString())
+                            }
+                        )
+                    }
+                )
             }
         }
 

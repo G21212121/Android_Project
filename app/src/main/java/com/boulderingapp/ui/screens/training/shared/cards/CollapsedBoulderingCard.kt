@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.cards
+package com.boulderingapp.ui.screens.training.shared.cards
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
@@ -45,8 +45,8 @@ import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
-import com.boulderingapp.ui.screens.training.components.EditCircleBtn
-import com.boulderingapp.ui.screens.training.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.theme.Black
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -87,7 +87,6 @@ fun CollapsedBoulderingCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(12.dp)
         ) {
-            // Górny wiersz: kółko stopnia + status z liczbą prób i godziną + tagi + przycisk edycji
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -148,7 +147,6 @@ fun CollapsedBoulderingCard(
                 )
             }
 
-            // Opcjonalna notatka – pod górnym wierszem, a nad zdjęciami/filmami
             route.note?.takeIf { it.isNotBlank() }?.let { note ->
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -169,7 +167,6 @@ fun CollapsedBoulderingCard(
                 }
             }
 
-            // Dolna sekcja mediów: osobny slot na zdjęcia oraz osobny slot na filmiki
             if (images.isNotEmpty() || videos.isNotEmpty()) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -193,8 +190,6 @@ fun CollapsedBoulderingCard(
                         )
                     }
 
-                    // Gdy jest tylko jeden typ mediów, wypełniamy drugą połowę szerokości,
-                    // żeby pojedynczy kafelek zachował normalny rozmiar
                     if (images.isEmpty() || videos.isEmpty()) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -204,7 +199,6 @@ fun CollapsedBoulderingCard(
     }
 }
 
-// Wyświetla wyłącznie pełne tagi w nawiasach; gdy kolejny tag nie mieści się w całości, dodaje "..."
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun WholeTagsSummaryText(
@@ -222,7 +216,6 @@ private fun WholeTagsSummaryText(
             if (tags.isEmpty() || maxWidthPx <= 0) {
                 ""
             } else {
-                // Zamiana spacji w tagu na twardą spację trzyma cały tag jako niepodzielną całość
                 val formatted = tags.map { "(${it.replace(' ', '\u00A0')})" }
                 val measureConstraints = Constraints(maxWidth = maxWidthPx)
 
@@ -281,7 +274,6 @@ private fun RouteMediaTile(
             .clip(RoundedCornerShape(10.dp))
             .background(colors.innerSurface)
     ) {
-        // Placeholder widoczny dla mocków / w Preview / podczas ładowania
         Icon(
             imageVector = if (isVideo) Icons.Outlined.Videocam else Icons.Outlined.Image,
             contentDescription = null,
@@ -289,7 +281,6 @@ private fun RouteMediaTile(
             modifier = Modifier.size(36.dp)
         )
 
-        // Ładowanie prawdziwego pliku po podpięciu galerii
         if (media.uri.contains("://") || media.uri.startsWith("/")) {
             AsyncImage(
                 model = media.uri,
@@ -299,7 +290,6 @@ private fun RouteMediaTile(
             )
         }
 
-        // Przyciemnienie gdy są 2 lub więcej zdjęcia/filmiki (1 pokazane + pozostałe ukryte)
         val hiddenCount = count - 1
         if (hiddenCount >= 1) {
             Box(
@@ -309,9 +299,7 @@ private fun RouteMediaTile(
             )
         }
 
-        // Nakładka z ikoną Play i/lub licznikiem +hiddenCount (dodatkowe media poza wyświetlaną miniaturą)
         if (isVideo) {
-            // Ikona Play zawsze dokładnie na środku kafelka
             Icon(
                 imageVector = Icons.Outlined.PlayCircle,
                 contentDescription = "Play video",
@@ -320,7 +308,6 @@ private fun RouteMediaTile(
                     .align(Alignment.Center)
                     .size(68.dp)
             )
-            // "+N" pod ikoną Play bez przesuwania jej ze środka
             if (hiddenCount >= 1) {
                 Text(
                     text = "+ $hiddenCount",
@@ -362,7 +349,6 @@ private fun CollapsedBoulderingPreviewContent() {
         tags = listOf("slab"),
         loggedAtSeconds = 28 * 60L
     )
-    // 3 zdjęcia (1 pokazane + "+ 2" ukryte) + 1 filmik (ikona Play) – dokładnie jak na makiecie
     val attemptWithMediaRoute = BoulderRoute(
         id = "preview-route-3",
         grade = ClimbGrade.G6B_PLUS,
@@ -378,7 +364,6 @@ private fun CollapsedBoulderingPreviewContent() {
         ),
         loggedAtSeconds = 51 * 60L
     )
-    // 1 zdjęcie (bez +) + 3 filmiki (przyciemnione + Play + "+ 2" pod spodem)
     val singlePhotoAndMultipleVideosRoute = BoulderRoute(
         id = "preview-route-4",
         grade = ClimbGrade.G6A_PLUS,

@@ -1,11 +1,14 @@
-package com.boulderingapp.ui.screens.training
+package com.boulderingapp.ui.screens.training.current
 
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
+import com.boulderingapp.domain.model.HangboardFinger
+import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 
-// Pogrupowane akcje UI dla CurrentTrainingScreen — czytelny podział na sekcje, ćwiczenia i trasy
+// Pogrupowane akcje UI dla CurrentTrainingScreen — czytelny podział na sekcje, ćwiczenia, hangboard i trasy
 
 data class SectionActions(
     val onToggleEditing: (sectionId: String) -> Unit = {},
@@ -21,6 +24,24 @@ data class SectionActions(
 data class ExerciseActions(
     val onToggleEditing: (exerciseId: String) -> Unit = {},
     val onNameChange: (sectionId: String, exerciseId: String, name: String) -> Unit = { _, _, _ -> },
+    val onMetricTypeChange: (sectionId: String, exerciseId: String, metricType: ExerciseMetricType) -> Unit = { _, _, _ -> },
+    val onNoteChange: (sectionId: String, exerciseId: String, note: String) -> Unit = { _, _, _ -> },
+    val onClearNote: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
+    val onRequestPinNote: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
+    val onAddSeries: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
+    val onSeriesChange: (sectionId: String, exerciseId: String, series: ExerciseSeries) -> Unit = { _, _, _ -> },
+    val onDeleteSeries: (sectionId: String, exerciseId: String, seriesId: String) -> Unit = { _, _, _ -> },
+    val onDeleteExercise: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
+    val onAddExercise: (sectionId: String) -> Unit = {}
+)
+
+data class HangboardActions(
+    val onToggleEditing: (exerciseId: String) -> Unit = {},
+    val onNameChange: (sectionId: String, exerciseId: String, name: String) -> Unit = { _, _, _ -> },
+    val onGripTypeChange: (sectionId: String, exerciseId: String, gripType: HangboardGripType) -> Unit = { _, _, _ -> },
+    val onToggleFinger: (sectionId: String, exerciseId: String, finger: HangboardFinger) -> Unit = { _, _, _ -> },
+    val onEdgeWidthChange: (sectionId: String, exerciseId: String, widthMm: Int?) -> Unit = { _, _, _ -> },
+    val onSlopeAngleChange: (sectionId: String, exerciseId: String, angleDeg: Int) -> Unit = { _, _, _ -> },
     val onMetricTypeChange: (sectionId: String, exerciseId: String, metricType: ExerciseMetricType) -> Unit = { _, _, _ -> },
     val onNoteChange: (sectionId: String, exerciseId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearNote: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
@@ -52,10 +73,13 @@ data class RouteActions(
 data class CurrentTrainingActions(
     val onCloseClick: () -> Unit = {},
     val onAddSectionClick: () -> Unit = {},
+    val onSelectSectionPreset: (SectionPreset) -> Unit = {},
+    val onDismissAddSectionDialog: () -> Unit = {},
     val onFinishClick: () -> Unit = {},
     val onConfirmPinNote: () -> Unit = {},
     val onDismissPinNoteDialog: () -> Unit = {},
     val sections: SectionActions = SectionActions(),
     val exercises: ExerciseActions = ExerciseActions(),
+    val hangboard: HangboardActions = HangboardActions(),
     val routes: RouteActions = RouteActions()
 )

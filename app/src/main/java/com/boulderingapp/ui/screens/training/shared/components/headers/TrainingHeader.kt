@@ -1,4 +1,4 @@
-package com.boulderingapp.ui.screens.training.components
+package com.boulderingapp.ui.screens.training.shared.components.headers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Nagłówek ekranu aktywnego treningu: nazwa planu, przycisk minimalizacji X, stoper i linia podziału
+// Nagłówek ekranu treningu (aktywnego i podglądu historycznego): nazwa planu, przycisk X, czas i linia podziału
 @Composable
 fun TrainingHeader(
     title: String,
