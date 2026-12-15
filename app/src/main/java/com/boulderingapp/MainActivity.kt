@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import com.boulderingapp.ui.screens.auth.RegisterScreen
 import com.boulderingapp.ui.screens.auth.ResetPasswordScreen
 import com.boulderingapp.ui.screens.auth.StartingScreen
 import com.boulderingapp.ui.screens.home.HomeScreen
+import com.boulderingapp.ui.screens.home.HomeViewModel
 import com.boulderingapp.ui.screens.profile.ChangeEmailHost
 import com.boulderingapp.ui.screens.profile.ChangePasswordHost
 import com.boulderingapp.ui.screens.profile.EditProfileDialog
@@ -48,6 +50,7 @@ import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.theme.BoulderingAppTheme
+import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -71,9 +74,27 @@ class MainActivity : ComponentActivity() {
                 trainingRepository.getActiveSession()
             }.collectAsState(initial = null)
             val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
+            val isFullScreenOverlayOpen = changePasswordState.isVisible || changeEmailState.isVisible
+            val navigateToTab: (String) -> Unit = { targetRoute ->
+                if (currentRoute != targetRoute) {
+                    navController.navigate(targetRoute) {
+                        popUpTo(navController.graph.id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            }
 
-            BoulderingAppTheme(darkTheme = settingsState.isDarkTheme) {
-                Scaffold(
+            BoulderingAppTheme(
+                darkTheme = settingsState.isDarkTheme,
+                backgroundAnimationFps = settingsState.animationFps
+            ) {
+                CompositionLocalProvider(
+                    LocalScreenAnimationsEnabled provides !isFullScreenOverlayOpen
+                ) {
+                    Scaffold(
                     containerColor = Color.Transparent,
                     contentWindowInsets = WindowInsets(0),
                     bottomBar = {
@@ -81,17 +102,7 @@ class MainActivity : ComponentActivity() {
                             AppBottomNavBar(
                                 currentRoute = currentRoute,
                                 hasActiveTraining = hasActiveTraining,
-                                onNavigate = { targetRoute ->
-                                    if (currentRoute != targetRoute) {
-                                        navController.navigate(targetRoute) {
-                                            popUpTo(navController.graph.id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
+                                onNavigate = navigateToTab,
                                 onAddClick = {
                                     // TODO: Obsługa przycisku "+"
                                 }
@@ -171,7 +182,16 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Home.route) {
-                            HomeScreen(onSettingsClick = settingsState::open)
+                            val viewModel: HomeViewModel = hiltViewModel()
+                            val uiState by viewModel.uiState.collectAsState()
+
+                            HomeScreen(
+                                uiState = uiState,
+                                onGoToWorkoutClick = { navigateToTab(Screen.CurrentTraining.route) },
+                                onMonthChanged = viewModel::onMonthChanged,
+                                onDateSelected = viewModel::onDateSelected,
+                                onSettingsClick = settingsState::open
+                            )
                         }
 
                         composable(Screen.HistoryTrainings.route) {
@@ -219,15 +239,7 @@ class MainActivity : ComponentActivity() {
                             CurrentTrainingScreen(
                                 uiState = uiState,
                                 actions = CurrentTrainingActions(
-                                    onCloseClick = {
-                                        navController.navigate(Screen.HistoryTrainings.route) {
-                                            popUpTo(navController.graph.id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
+                                    onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
                                     onAddSectionClick = viewModel::onOpenAddSectionDialog,
                                     onSelectSectionPreset = viewModel::onAddSectionPreset,
                                     onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
@@ -293,6 +305,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             )
                         }
+                    }
                     }
                 }
 

@@ -17,9 +17,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.boulderingapp.R
 import com.boulderingapp.ui.theme.BoulderingTheme
+import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import com.boulderingapp.ui.theme.WaveColors
+import kotlinx.coroutines.isActive
 
 @Composable
 fun AppBackground(
@@ -27,6 +32,12 @@ fun AppBackground(
     animated: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val animationFps = BoulderingTheme.animationFps
+    val screenAnimationsEnabled = LocalScreenAnimationsEnabled.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val targetFps = animationFps.fps
+    val shouldAnimate = animated && screenAnimationsEnabled && targetFps != null
+
     Box(modifier = Modifier.fillMaxSize()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val context = LocalContext.current
@@ -43,12 +54,28 @@ fun AppBackground(
                 val shader = remember(rawShader) { RuntimeShader(rawShader) }
                 var time by remember { mutableFloatStateOf(0f) }
 
-                if (animated) {
-                    LaunchedEffect(Unit) {
-                        val startTime = System.currentTimeMillis()
-                        while (true) {
-                            time = (System.currentTimeMillis() - startTime) / 1000f
-                            withFrameNanos { }
+                LaunchedEffect(shouldAnimate, targetFps, lifecycleOwner) {
+                    val fps = targetFps ?: return@LaunchedEffect
+                    if (!shouldAnimate) return@LaunchedEffect
+
+                    val frameIntervalNanos = 1_000_000_000L / fps
+                    val minStepNanos = (frameIntervalNanos * 9L) / 10L
+
+                    lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        val baseTime = time
+                        var startNanos = 0L
+                        var lastRenderNanos = 0L
+
+                        while (isActive) {
+                            withFrameNanos { frameNanos ->
+                                if (startNanos == 0L) {
+                                    startNanos = frameNanos
+                                    lastRenderNanos = frameNanos
+                                } else if (frameNanos - lastRenderNanos >= minStepNanos) {
+                                    lastRenderNanos = frameNanos
+                                    time = baseTime + (frameNanos - startNanos) / 1_000_000_000f
+                                }
+                            }
                         }
                     }
                 }

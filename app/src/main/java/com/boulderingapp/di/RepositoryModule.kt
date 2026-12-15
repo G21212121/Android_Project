@@ -1,7 +1,9 @@
 package com.boulderingapp.di
 
+import com.boulderingapp.data.repository.FakeHomeRepository
 import com.boulderingapp.data.repository.FakeProfileRepository
 import com.boulderingapp.data.repository.FakeTrainingRepository
+import com.boulderingapp.domain.repository.HomeRepository
 import com.boulderingapp.domain.repository.ProfileRepository
 import com.boulderingapp.domain.repository.TrainingRepository
 import dagger.Binds
@@ -30,4 +32,10 @@ abstract class RepositoryModule {
     abstract fun bindProfileRepository(
         impl: FakeProfileRepository
     ): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHomeRepository(
+        impl: FakeHomeRepository
+    ): HomeRepository
 }
