@@ -7,8 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -138,8 +142,9 @@ private fun ConfirmEmailChangeDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 36.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = 420.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             color = colors.dialogContainer,
             border = BorderStroke(1.dp, colors.dialogBorder)
@@ -147,6 +152,7 @@ private fun ConfirmEmailChangeDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
                 Text(
@@ -183,7 +189,7 @@ private fun ConfirmEmailChangeDialog(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
-                            .height(42.dp),
+                            .heightIn(min = 42.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = BoulderingButtonDefaults.secondaryActionColors()
                     ) {
@@ -198,7 +204,7 @@ private fun ConfirmEmailChangeDialog(
                         onClick = onConfirm,
                         modifier = Modifier
                             .weight(1f)
-                            .height(42.dp),
+                            .heightIn(min = 42.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = BoulderingButtonDefaults.primaryActionColors()
                     ) {

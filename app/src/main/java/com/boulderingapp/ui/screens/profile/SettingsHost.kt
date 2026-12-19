@@ -80,7 +80,7 @@ fun SettingsHost(
     }
 }
 
-// Gotowy pasek z ikoną zębatki.
+// Gotowy pasek z ikoną zębatki (zakłada, że rodzic / Scaffold obsługuje insety systemowe).
 @Composable
 fun SettingsTopBar(
     onSettingsClick: () -> Unit,
@@ -89,7 +89,6 @@ fun SettingsTopBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.CenterEnd
     ) {

@@ -44,27 +44,57 @@ class FakeProfileRepository @Inject constructor() : ProfileRepository {
     }
 
     companion object {
-        private val PYRAMID_GRADES = listOf(
-            ClimbGrade.G4C,
-            ClimbGrade.G5A,
-            ClimbGrade.G5A_PLUS,
-            ClimbGrade.G5B,
-            ClimbGrade.G5B_PLUS,
-            ClimbGrade.G5C,
-            ClimbGrade.G5C_PLUS,
-            ClimbGrade.G6A,
-            ClimbGrade.G6A_PLUS,
-            ClimbGrade.G6B,
-            ClimbGrade.G6B_PLUS
+        private val PYRAMID_GRADES = ClimbGrade.entries.filter { it != ClimbGrade.UNKNOWN }
+
+        private val DEFAULT_PYRAMID_COUNTS: Map<ClimbGrade, Int> = mapOf(
+            ClimbGrade.G4C to 3,
+            ClimbGrade.G5A to 16,
+            ClimbGrade.G5A_PLUS to 8,
+            ClimbGrade.G5B to 24,
+            ClimbGrade.G5B_PLUS to 12,
+            ClimbGrade.G5C to 29,
+            ClimbGrade.G5C_PLUS to 43,
+            ClimbGrade.G6A to 51,
+            ClimbGrade.G6A_PLUS to 29,
+            ClimbGrade.G6B to 9,
+            ClimbGrade.G6B_PLUS to 0
         )
 
-        private fun buildPyramid(vararg counts: Int): List<GradePyramidItem> =
-            PYRAMID_GRADES.mapIndexed { index, grade ->
-                GradePyramidItem(grade = grade, count = counts.getOrElse(index) { 0 })
+        private val LAST_WEEK_PYRAMID_COUNTS: Map<ClimbGrade, Int> = mapOf(
+            ClimbGrade.G4C to 0,
+            ClimbGrade.G5A to 2,
+            ClimbGrade.G5A_PLUS to 1,
+            ClimbGrade.G5B to 3,
+            ClimbGrade.G5B_PLUS to 1,
+            ClimbGrade.G5C to 4,
+            ClimbGrade.G5C_PLUS to 2,
+            ClimbGrade.G6A to 1,
+            ClimbGrade.G6A_PLUS to 0,
+            ClimbGrade.G6B to 0,
+            ClimbGrade.G6B_PLUS to 0
+        )
+
+        private val LAST_MONTH_PYRAMID_COUNTS: Map<ClimbGrade, Int> = mapOf(
+            ClimbGrade.G4C to 1,
+            ClimbGrade.G5A to 4,
+            ClimbGrade.G5A_PLUS to 2,
+            ClimbGrade.G5B to 6,
+            ClimbGrade.G5B_PLUS to 3,
+            ClimbGrade.G5C to 8,
+            ClimbGrade.G5C_PLUS to 10,
+            ClimbGrade.G6A to 7,
+            ClimbGrade.G6A_PLUS to 3,
+            ClimbGrade.G6B to 1,
+            ClimbGrade.G6B_PLUS to 0
+        )
+
+        private fun buildPyramid(countsByGrade: Map<ClimbGrade, Int>): List<GradePyramidItem> =
+            PYRAMID_GRADES.map { grade ->
+                GradePyramidItem(grade = grade, count = countsByGrade[grade] ?: 0)
             }
 
         private fun defaultGradePyramid(): List<GradePyramidItem> =
-            buildPyramid(3, 16, 8, 24, 12, 29, 43, 51, 29, 9, 0)
+            buildPyramid(DEFAULT_PYRAMID_COUNTS)
 
         fun createInitialUserProfile(): UserProfile = UserProfile(
             username = "Profile name",
@@ -74,8 +104,8 @@ class FakeProfileRepository @Inject constructor() : ProfileRepository {
         fun createSampleStats(period: TimePeriod): ProfileStats {
             val pyramid = when (period) {
                 TimePeriod.TOTAL -> defaultGradePyramid()
-                TimePeriod.LAST_WEEK -> buildPyramid(0, 2, 1, 3, 1, 4, 2, 1, 0, 0, 0)
-                TimePeriod.LAST_MONTH -> buildPyramid(1, 4, 2, 6, 3, 8, 10, 7, 3, 1, 0)
+                TimePeriod.LAST_WEEK -> buildPyramid(LAST_WEEK_PYRAMID_COUNTS)
+                TimePeriod.LAST_MONTH -> buildPyramid(LAST_MONTH_PYRAMID_COUNTS)
                 TimePeriod.LAST_YEAR -> defaultGradePyramid()
             }
             val (topCount, flashCount) = when (period) {

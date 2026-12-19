@@ -1,11 +1,13 @@
 package com.boulderingapp.ui.screens.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.components.AppBackground
@@ -27,6 +29,9 @@ fun StartingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -37,10 +42,11 @@ fun StartingScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            Text(
+            OutlinedAuthText(
                 text = "Bouldering\nTraining App",
                 style = MaterialTheme.typography.displaySmall,
-                color = colors.authAccent,
+                textColor = colors.authAccent,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 60.dp)
             )
 

@@ -7,8 +7,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +30,7 @@ import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.auth.components.CustomButton
 import com.boulderingapp.ui.screens.auth.components.CustomTextField
 import com.boulderingapp.ui.screens.auth.components.HeaderLogo
+import com.boulderingapp.ui.screens.auth.components.OutlinedAuthText
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -44,6 +51,10 @@ fun ForgotPasswordScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -53,10 +64,10 @@ fun ForgotPasswordScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            Text(
+            OutlinedAuthText(
                 text = "Password Reset",
                 style = MaterialTheme.typography.headlineMedium,
-                color = colors.authBodyText
+                textColor = colors.authBodyText
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -79,7 +90,7 @@ fun ForgotPasswordScreen(
                     placeholder = "Email address",
                     modifier = Modifier
                         .weight(0.6f)
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                 )
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -93,7 +104,7 @@ fun ForgotPasswordScreen(
                     contentPadding = PaddingValues(horizontal = 8.dp),
                     modifier = Modifier
                         .weight(0.4f)
-                        .height(52.dp)
+                        .heightIn(min = 52.dp)
                 )
             }
 
@@ -105,7 +116,7 @@ fun ForgotPasswordScreen(
                 placeholder = "Code",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .heightIn(min = 52.dp)
             )
 
             Spacer(modifier = Modifier.height(24.dp))

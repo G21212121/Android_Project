@@ -4,9 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +24,7 @@ import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.auth.components.CustomButton
 import com.boulderingapp.ui.screens.auth.components.CustomTextField
 import com.boulderingapp.ui.screens.auth.components.HeaderLogo
+import com.boulderingapp.ui.screens.auth.components.OutlinedAuthText
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 import com.boulderingapp.utils.PasswordValidator
@@ -39,6 +44,10 @@ fun ResetPasswordScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -48,10 +57,10 @@ fun ResetPasswordScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            Text(
+            OutlinedAuthText(
                 text = "Password Reset",
                 style = MaterialTheme.typography.headlineMedium,
-                color = colors.authAccent
+                textColor = colors.authAccent
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -74,9 +83,9 @@ fun ResetPasswordScreen(
 
             errorMessage?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                OutlinedAuthText(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
+                    textColor = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

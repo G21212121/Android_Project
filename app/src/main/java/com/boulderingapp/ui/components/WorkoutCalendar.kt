@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -140,7 +142,7 @@ fun WorkoutCalendar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = 12.dp, vertical = 14.dp)
         ) {
             // Nagłówek kalendarza: <  [Month v]  [Year v]  >
             Row(
@@ -160,13 +162,17 @@ fun WorkoutCalendar(
                 }
 
                 Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box {
+                    Box(modifier = Modifier.weight(1.05f)) {
                         CalendarDropdownPill(
                             label = displayedMonth.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
-                            onClick = { monthMenuExpanded = true }
+                            onClick = { monthMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth()
                         )
                         DropdownMenu(
                             expanded = monthMenuExpanded,
@@ -191,10 +197,11 @@ fun WorkoutCalendar(
                         }
                     }
 
-                    Box {
+                    Box(modifier = Modifier.weight(0.95f)) {
                         CalendarDropdownPill(
                             label = displayedMonth.year.toString(),
-                            onClick = { yearMenuExpanded = true }
+                            onClick = { yearMenuExpanded = true },
+                            modifier = Modifier.fillMaxWidth()
                         )
                         DropdownMenu(
                             expanded = yearMenuExpanded,
@@ -307,7 +314,8 @@ fun WorkoutCalendar(
 @Composable
 private fun CalendarDropdownPill(
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
 
@@ -315,23 +323,28 @@ private fun CalendarDropdownPill(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, colors.dialogBorder)
+        border = BorderStroke(1.dp, colors.dialogBorder),
+        modifier = modifier.heightIn(min = 38.dp)
     ) {
         Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
         ) {
             Text(
                 text = label,
                 color = colors.textPrimary,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                softWrap = false
             )
-            Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Default.KeyboardArrowDown,
                 contentDescription = null,
                 tint = colors.textSecondary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }
@@ -356,7 +369,7 @@ private fun CalendarDayCell(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(40.dp)
+            .heightIn(min = 40.dp)
             .padding(2.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(cellBg)
@@ -366,7 +379,8 @@ private fun CalendarDayCell(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(34.dp)
+                    .sizeIn(maxWidth = 34.dp, maxHeight = 34.dp)
+                    .aspectRatio(1f)
                     .clip(CircleShape)
                     .background(colors.pyramidBar)
             ) {
@@ -383,7 +397,9 @@ private fun CalendarDayCell(
                 text = dayNumber.toString(),
                 color = if (isSelected) colors.primaryButtonContent else colors.textSecondary,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isSelected || isToday) FontWeight.SemiBold else FontWeight.Normal
+                fontWeight = if (isSelected || isToday) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

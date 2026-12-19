@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -70,7 +71,8 @@ fun OutlinedAuthText(
     style: TextStyle = LocalTextStyle.current,
     textColor: Color = BoulderingTheme.colors.authAccent,
     outlineColor: Color = BoulderingTheme.colors.authTextOutline,
-    outlineWidth: Dp = 1.5.dp
+    outlineWidth: Dp = 0.75.dp,
+    textAlign: TextAlign = TextAlign.Unspecified
 ) {
     val strokeWidthPx = with(LocalDensity.current) { outlineWidth.toPx() }
 
@@ -81,6 +83,7 @@ fun OutlinedAuthText(
         Text(
             text = text,
             color = outlineColor,
+            textAlign = textAlign,
             style = style.copy(
                 drawStyle = Stroke(
                     width = strokeWidthPx,
@@ -91,6 +94,7 @@ fun OutlinedAuthText(
         Text(
             text = text,
             color = textColor,
+            textAlign = textAlign,
             style = style
         )
     }
@@ -103,7 +107,8 @@ fun CustomButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
         .fillMaxWidth(0.65f)
-        .height(48.dp),
+        .widthIn(max = 320.dp)
+        .heightIn(min = 48.dp),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding
 ) {
     Button(
@@ -131,7 +136,8 @@ fun CustomTextField(
     isPassword: Boolean = false,
     modifier: Modifier = Modifier
         .fillMaxWidth(0.75f)
-        .height(52.dp)
+        .widthIn(max = 360.dp)
+        .heightIn(min = 52.dp)
 ) {
     val colors = BoulderingTheme.colors
     TextField(
