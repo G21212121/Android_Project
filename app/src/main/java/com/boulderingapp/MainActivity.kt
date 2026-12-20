@@ -102,10 +102,7 @@ class MainActivity : ComponentActivity() {
                             AppBottomNavBar(
                                 currentRoute = currentRoute,
                                 hasActiveTraining = hasActiveTraining,
-                                onNavigate = navigateToTab,
-                                onAddClick = {
-                                    // TODO: Obsługa przycisku "+"
-                                }
+                                onNavigate = navigateToTab
                             )
                         }
                     }
@@ -206,6 +203,8 @@ class MainActivity : ComponentActivity() {
                             ProfileScreen(
                                 uiState = uiState,
                                 onPeriodSelected = viewModel::onPeriodSelected,
+                                onMonthChanged = viewModel::onMonthChanged,
+                                onDateSelected = viewModel::onDateSelected,
                                 onEditProfileClick = { showEditProfile = true },
                                 onSettingsClick = settingsState::open
                             )

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Home
@@ -75,7 +74,6 @@ private val BottomNavTabs = listOf(
 fun AppBottomNavBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
-    onAddClick: () -> Unit = {},
     hasActiveTraining: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -89,7 +87,7 @@ fun AppBottomNavBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -105,16 +103,6 @@ fun AppBottomNavBar(
                     onClick = { onNavigate(tab.route) }
                 )
             }
-
-            NavCircleButton(
-                icon = Icons.Default.Add,
-                contentDescription = "Add",
-                containerColor = colors.navAddContainer,
-                iconColor = colors.navAddIcon,
-                borderColor = Color.Transparent,
-                selected = false,
-                onClick = onAddClick
-            )
         }
     }
 }

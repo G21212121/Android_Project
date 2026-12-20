@@ -75,9 +75,7 @@ data class BoulderingColors(
     val navBarContainer: Color,
     val navItemContainer: Color,
     val navItemBorder: Color,
-    val navItemIcon: Color,
-    val navAddContainer: Color,
-    val navAddIcon: Color
+    val navItemIcon: Color
 )
 
 private val AuthWavePalette = WaveColors(
@@ -146,9 +144,7 @@ private val DarkBoulderingColors = BoulderingColors(
     navBarContainer = DarkNavBarBg,
     navItemContainer = DarkNavItemBg,
     navItemBorder = Color.Transparent,
-    navItemIcon = White,
-    navAddContainer = DarkNavAddBg,
-    navAddIcon = White
+    navItemIcon = White
 )
 
 private val LightBoulderingColors = BoulderingColors(
@@ -210,9 +206,7 @@ private val LightBoulderingColors = BoulderingColors(
     navBarContainer = LightNavBarBg,
     navItemContainer = LightNavItemBg,
     navItemBorder = LightNavItemBorder,
-    navItemIcon = LightNavItemIcon,
-    navAddContainer = LightNavAddBg,
-    navAddIcon = White
+    navItemIcon = LightNavItemIcon
 )
 
 private val DarkColorScheme = darkColorScheme(

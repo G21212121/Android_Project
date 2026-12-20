@@ -7,10 +7,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -66,8 +68,10 @@ fun EditProfileDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 36.dp),
+                .imePadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = 420.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             color = colors.dialogContainer,
             border = BorderStroke(1.dp, colors.dialogBorder)
@@ -75,6 +79,7 @@ fun EditProfileDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
                 // Czerwony przycisk "X" w prawym górnym rogu
@@ -127,7 +132,7 @@ fun EditProfileDialog(
                             enabled = avatarUrl != null,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(38.dp),
+                                .heightIn(min = 38.dp),
                             shape = RoundedCornerShape(8.dp),
                             colors = BoulderingButtonDefaults.secondaryActionColors(),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -135,7 +140,8 @@ fun EditProfileDialog(
                             Text(
                                 text = "RESET AVATAR",
                                 style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -148,7 +154,7 @@ fun EditProfileDialog(
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(38.dp),
+                                .heightIn(min = 38.dp),
                             shape = RoundedCornerShape(8.dp),
                             colors = BoulderingButtonDefaults.primaryActionColors(),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -156,7 +162,8 @@ fun EditProfileDialog(
                             Text(
                                 text = "CHANGE AVATAR",
                                 style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -307,7 +314,7 @@ private fun EditProfileActionButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp),
+            .heightIn(min = 44.dp),
         shape = RoundedCornerShape(8.dp),
         colors = BoulderingButtonDefaults.primaryActionColors()
     ) {

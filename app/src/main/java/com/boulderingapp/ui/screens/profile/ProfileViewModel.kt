@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boulderingapp.domain.model.TimePeriod
+import com.boulderingapp.domain.repository.HomeRepository
 import com.boulderingapp.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -11,11 +12,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val homeRepository: HomeRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -25,12 +29,21 @@ class ProfileViewModel @Inject constructor(
 
     init {
         observeUserProfile()
+        observeCalendarData()
         loadProfileData(TimePeriod.TOTAL)
     }
 
     fun onPeriodSelected(period: TimePeriod) {
         _uiState.update { it.copy(selectedPeriod = period) }
         loadProfileData(period)
+    }
+
+    fun onMonthChanged(month: YearMonth) {
+        _uiState.update { it.copy(displayedMonth = month) }
+    }
+
+    fun onDateSelected(date: LocalDate) {
+        _uiState.update { it.copy(selectedDate = date) }
     }
 
     fun onAvatarSelected(avatarUri: String) {
@@ -63,6 +76,14 @@ class ProfileViewModel @Inject constructor(
                         avatarUrl = profile.avatarUrl
                     )
                 }
+            }
+        }
+    }
+
+    private fun observeCalendarData() {
+        viewModelScope.launch {
+            homeRepository.getCalendarData().collect { data ->
+                _uiState.update { it.copy(workoutGradesByDate = data.workoutGradesByDate) }
             }
         }
     }

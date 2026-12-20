@@ -1,24 +1,30 @@
 package com.boulderingapp.ui.screens.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.boulderingapp.domain.model.ClimbGrade
-import com.boulderingapp.domain.model.GradePyramidItem
+import com.boulderingapp.data.repository.FakeHomeRepository
+import com.boulderingapp.data.repository.FakeProfileRepository
 import com.boulderingapp.domain.model.TimePeriod
 import com.boulderingapp.ui.components.AppBackground
+import com.boulderingapp.ui.components.WorkoutCalendar
 import com.boulderingapp.ui.screens.profile.components.GradePyramidCard
 import com.boulderingapp.ui.screens.profile.components.ProfileHeaderCard
 import com.boulderingapp.ui.screens.profile.components.StatsSectionCard
 import com.boulderingapp.ui.theme.BoulderingAppTheme
+import java.time.LocalDate
+import java.time.YearMonth
 
 @Composable
 fun ProfileScreen(
@@ -27,6 +33,8 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onMonthChanged: (YearMonth) -> Unit = {},
+    onDateSelected: (LocalDate) -> Unit = {},
     bottomBar: @Composable () -> Unit = {}
 ) {
     AppBackground {
@@ -39,7 +47,7 @@ fun ProfileScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(bottom = 240.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 item {
@@ -56,7 +64,7 @@ fun ProfileScreen(
                     )
                 }
 
-                // 2. Piramida stopni (pionowe słupki)
+                // 2. Piramida stopni (pionowe słupki, przewijane 1–9A)
                 item {
                     GradePyramidCard(
                         items = uiState.gradePyramid,
@@ -73,33 +81,47 @@ fun ProfileScreen(
                         onPeriodSelected = onPeriodSelected
                     )
                 }
+
+                // 4. Kalendarz treningów
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        WorkoutCalendar(
+                            displayedMonth = uiState.displayedMonth,
+                            workoutGradesByDate = uiState.workoutGradesByDate,
+                            selectedDate = uiState.selectedDate,
+                            onMonthChange = onMonthChanged,
+                            onDateSelected = onDateSelected
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-private fun sampleProfileUiState() = ProfileUiState(
-    username = "Profile name",
-    avatarUrl = null,
-    highestGrade = ClimbGrade.G6B,
-    selectedPeriod = TimePeriod.TOTAL,
-    topCount = 303,
-    flashCount = 147,
-    gradePyramid = listOf(
-        GradePyramidItem(ClimbGrade.G4C, 3),
-        GradePyramidItem(ClimbGrade.G5A, 16),
-        GradePyramidItem(ClimbGrade.G5A_PLUS, 8),
-        GradePyramidItem(ClimbGrade.G5B, 24),
-        GradePyramidItem(ClimbGrade.G5B_PLUS, 12),
-        GradePyramidItem(ClimbGrade.G5C, 29),
-        GradePyramidItem(ClimbGrade.G5C_PLUS, 43),
-        GradePyramidItem(ClimbGrade.G6A, 51),
-        GradePyramidItem(ClimbGrade.G6A_PLUS, 29),
-        GradePyramidItem(ClimbGrade.G6B, 9),
-        GradePyramidItem(ClimbGrade.G6B_PLUS, 0)
-    ),
-    isLoading = false
-)
+private fun sampleProfileUiState(): ProfileUiState {
+    val stats = FakeProfileRepository.createSampleStats(TimePeriod.TOTAL)
+    val month = YearMonth.of(2025, 9)
+    val calendarData = FakeHomeRepository.createSampleCalendarData(month)
+    return ProfileUiState(
+        username = "Profile name",
+        avatarUrl = null,
+        highestGrade = stats.highestGrade,
+        selectedPeriod = stats.period,
+        topCount = stats.topCount,
+        flashCount = stats.flashCount,
+        gradePyramid = stats.gradePyramid,
+        displayedMonth = month,
+        selectedDate = month.atDay(13),
+        workoutGradesByDate = calendarData.workoutGradesByDate,
+        isLoading = false
+    )
+}
 
 @Preview(showBackground = true, showSystemUi = true, name = "Dark")
 @Composable

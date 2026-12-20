@@ -2,8 +2,9 @@ package com.boulderingapp.ui.screens.auth
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,10 @@ fun RegisterScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -47,10 +52,10 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            Text(
+            OutlinedAuthText(
                 text = "Create Account",
                 style = MaterialTheme.typography.headlineMedium,
-                color = colors.authAccent,
+                textColor = colors.authAccent,
                 modifier = Modifier.padding(bottom = 30.dp)
             )
 
@@ -80,9 +85,9 @@ fun RegisterScreen(
 
             errorMessage?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                OutlinedAuthText(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
+                    textColor = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

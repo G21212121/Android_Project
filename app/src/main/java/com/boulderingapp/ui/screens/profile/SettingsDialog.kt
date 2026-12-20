@@ -5,8 +5,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -48,8 +50,9 @@ fun SettingsDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 36.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = 420.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             color = colors.dialogContainer,
             border = BorderStroke(1.dp, colors.dialogBorder)
@@ -57,6 +60,7 @@ fun SettingsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
                 // Header: "Settings" + red "X" button
@@ -96,7 +100,7 @@ fun SettingsDialog(
                     onClick = onToggleTheme,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .heightIn(min = 44.dp),
                     shape = RoundedCornerShape(8.dp),
                     colors = BoulderingButtonDefaults.themeToggleColors(),
                     contentPadding = PaddingValues(horizontal = 16.dp)
@@ -150,14 +154,18 @@ fun SettingsDialog(
                             color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(34.dp)
+                                .heightIn(min = 34.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                            ) {
                                 Text(
                                     text = option.label,
                                     color = if (isSelected) colors.primaryButtonContent else colors.textSecondary,
                                     style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -171,7 +179,7 @@ fun SettingsDialog(
                     onClick = onChangePasswordClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .heightIn(min = 44.dp),
                     shape = RoundedCornerShape(8.dp),
                     colors = BoulderingButtonDefaults.primaryActionColors()
                 ) {
@@ -188,7 +196,7 @@ fun SettingsDialog(
                     onClick = onLogOutClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .heightIn(min = 44.dp),
                     shape = RoundedCornerShape(8.dp),
                     colors = BoulderingButtonDefaults.dangerActionColors()
                 ) {
