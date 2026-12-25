@@ -50,6 +50,8 @@ import com.boulderingapp.ui.screens.training.current.HangboardActions
 import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
+import com.boulderingapp.ui.screens.training.plans.StartWorkoutScreen
+import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import dagger.hilt.android.AndroidEntryPoint
@@ -226,101 +228,116 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.CurrentTraining.route) {
-                            val viewModel: CurrentTrainingViewModel = hiltViewModel()
-                            val uiState by viewModel.uiState.collectAsState()
+                            if (hasActiveTraining) {
+                                val viewModel: CurrentTrainingViewModel = hiltViewModel()
+                                val uiState by viewModel.uiState.collectAsState()
 
-                            LaunchedEffect(uiState.isTrainingClosed) {
-                                if (uiState.isTrainingClosed) {
-                                    navController.navigate(Screen.HistoryTrainings.route) {
-                                        popUpTo(Screen.CurrentTraining.route) { inclusive = true }
+                                LaunchedEffect(uiState.isTrainingClosed) {
+                                    if (uiState.isTrainingClosed) {
+                                        navController.navigate(Screen.HistoryTrainings.route) {
+                                            popUpTo(Screen.CurrentTraining.route) { inclusive = true }
+                                        }
                                     }
                                 }
-                            }
 
-                            CurrentTrainingScreen(
-                                uiState = uiState,
-                                actions = CurrentTrainingActions(
-                                    onStartEmptyWorkout = viewModel::onStartEmptyWorkout,
-                                    onStartFromPlan = viewModel::onStartFromPlan,
-                                    onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
-                                    onAddSectionClick = viewModel::onOpenAddSectionDialog,
-                                    onSelectSectionPreset = viewModel::onAddSectionPreset,
-                                    onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
-                                    onFinishClick = viewModel::onOpenFinishDialog,
-                                    onConfirmPinNote = viewModel::onConfirmPinNote,
-                                    onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
-                                    sections = SectionActions(
-                                        onToggleEditing = viewModel::onToggleSectionEditing,
-                                        onTitleChange = viewModel::onSectionTitleChange,
-                                        onNoteChange = viewModel::onSectionNoteChange,
-                                        onClearNote = viewModel::onClearSectionNote,
-                                        onRequestPinNote = viewModel::onRequestPinSectionNote,
-                                        onRequestDelete = viewModel::onRequestDeleteSection,
-                                        onConfirmDelete = viewModel::onConfirmDeleteSection,
-                                        onDismissDelete = viewModel::onDismissDeleteSection
-                                    ),
-                                    exercises = ExerciseActions(
-                                        onToggleEditing = viewModel::onToggleExerciseEditing,
-                                        onNameChange = viewModel::onExerciseNameChange,
-                                        onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
-                                        onNoteChange = viewModel::onExerciseNoteChange,
-                                        onClearNote = viewModel::onClearExerciseNote,
-                                        onRequestPinNote = viewModel::onRequestPinExerciseNote,
-                                        onAddSeries = viewModel::onAddSeries,
-                                        onSeriesChange = viewModel::onSeriesChange,
-                                        onDeleteSeries = viewModel::onDeleteSeries,
-                                        onDeleteExercise = viewModel::onDeleteExercise,
-                                        onAddExercise = viewModel::onAddExercise
-                                    ),
-                                    hangboard = HangboardActions(
-                                        onToggleEditing = viewModel::onToggleHangboardEditing,
-                                        onNameChange = viewModel::onHangboardNameChange,
-                                        onHandChange = viewModel::onHangboardHandChange,
-                                        onGripTypeChange = viewModel::onHangboardGripTypeChange,
-                                        onToggleFinger = viewModel::onHangboardToggleFinger,
-                                        onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
-                                        onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
-                                        onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
-                                        onNoteChange = viewModel::onHangboardNoteChange,
-                                        onClearNote = viewModel::onClearHangboardNote,
-                                        onRequestPinNote = viewModel::onRequestPinHangboardNote,
-                                        onAddSeries = viewModel::onAddHangboardSeries,
-                                        onSeriesChange = viewModel::onHangboardSeriesChange,
-                                        onDeleteSeries = viewModel::onDeleteHangboardSeries,
-                                        onDeleteExercise = viewModel::onDeleteHangboardExercise,
-                                        onAddExercise = viewModel::onAddHangboardExercise
-                                    ),
-                                    routes = RouteActions(
-                                        onToggleExpanded = viewModel::onToggleRouteExpanded,
-                                        onGradeClick = viewModel::onOpenGradePicker,
-                                        onGradeSelected = viewModel::onConfirmGrade,
-                                        onDismissGradePicker = viewModel::onDismissGradePicker,
-                                        onSendTypeChange = viewModel::onChangeSendType,
-                                        onAttemptsChange = viewModel::onChangeAttempts,
-                                        onRemoveTag = viewModel::onRemoveTag,
-                                        onAddTagClick = viewModel::onOpenTagPicker,
-                                        onTagsSelected = viewModel::onConfirmTags,
-                                        onDismissTagPicker = viewModel::onDismissTagPicker,
-                                        onNoteChange = viewModel::onRouteNoteChange,
-                                        onClearNote = viewModel::onClearRouteNote,
-                                        onAddMediaClick = viewModel::onOpenAddMediaDialog,
-                                        onMediaAdded = viewModel::onConfirmAddMedia,
-                                        onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
-                                        onRemoveMedia = viewModel::onRemoveMedia,
-                                        onDeleteRoute = viewModel::onDeleteRoute,
-                                        onAddRoute = viewModel::onAddRoute
-                                    ),
-                                    finish = FinishActions(
-                                        onContinue = viewModel::onContinueTraining,
-                                        onRequestDiscard = viewModel::onRequestDiscardTraining,
-                                        onConfirmDiscard = viewModel::onConfirmDiscardTraining,
-                                        onDismissDiscard = viewModel::onDismissDiscardTraining,
-                                        onSaveAndUpdatePlan = viewModel::onSaveTrainingAndUpdatePlan,
-                                        onSaveAndCreateNewPlan = viewModel::onSaveTrainingAndCreateNewPlan,
-                                        onSaveWithoutChangingPlan = viewModel::onSaveTrainingWithoutChangingPlan
+                                CurrentTrainingScreen(
+                                    uiState = uiState,
+                                    actions = CurrentTrainingActions(
+                                        onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
+                                        onAddSectionClick = viewModel::onOpenAddSectionDialog,
+                                        onSelectSectionPreset = viewModel::onAddSectionPreset,
+                                        onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
+                                        onFinishClick = viewModel::onOpenFinishDialog,
+                                        onConfirmPinNote = viewModel::onConfirmPinNote,
+                                        onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
+                                        sections = SectionActions(
+                                            onToggleEditing = viewModel::onToggleSectionEditing,
+                                            onTitleChange = viewModel::onSectionTitleChange,
+                                            onNoteChange = viewModel::onSectionNoteChange,
+                                            onClearNote = viewModel::onClearSectionNote,
+                                            onRequestPinNote = viewModel::onRequestPinSectionNote,
+                                            onRequestDelete = viewModel::onRequestDeleteSection,
+                                            onConfirmDelete = viewModel::onConfirmDeleteSection,
+                                            onDismissDelete = viewModel::onDismissDeleteSection
+                                        ),
+                                        exercises = ExerciseActions(
+                                            onToggleEditing = viewModel::onToggleExerciseEditing,
+                                            onNameChange = viewModel::onExerciseNameChange,
+                                            onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
+                                            onNoteChange = viewModel::onExerciseNoteChange,
+                                            onClearNote = viewModel::onClearExerciseNote,
+                                            onRequestPinNote = viewModel::onRequestPinExerciseNote,
+                                            onAddSeries = viewModel::onAddSeries,
+                                            onSeriesChange = viewModel::onSeriesChange,
+                                            onDeleteSeries = viewModel::onDeleteSeries,
+                                            onDeleteExercise = viewModel::onDeleteExercise,
+                                            onAddExercise = viewModel::onAddExercise
+                                        ),
+                                        hangboard = HangboardActions(
+                                            onToggleEditing = viewModel::onToggleHangboardEditing,
+                                            onNameChange = viewModel::onHangboardNameChange,
+                                            onHandChange = viewModel::onHangboardHandChange,
+                                            onGripTypeChange = viewModel::onHangboardGripTypeChange,
+                                            onToggleFinger = viewModel::onHangboardToggleFinger,
+                                            onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
+                                            onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
+                                            onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
+                                            onNoteChange = viewModel::onHangboardNoteChange,
+                                            onClearNote = viewModel::onClearHangboardNote,
+                                            onRequestPinNote = viewModel::onRequestPinHangboardNote,
+                                            onAddSeries = viewModel::onAddHangboardSeries,
+                                            onSeriesChange = viewModel::onHangboardSeriesChange,
+                                            onDeleteSeries = viewModel::onDeleteHangboardSeries,
+                                            onDeleteExercise = viewModel::onDeleteHangboardExercise,
+                                            onAddExercise = viewModel::onAddHangboardExercise
+                                        ),
+                                        routes = RouteActions(
+                                            onToggleExpanded = viewModel::onToggleRouteExpanded,
+                                            onGradeClick = viewModel::onOpenGradePicker,
+                                            onGradeSelected = viewModel::onConfirmGrade,
+                                            onDismissGradePicker = viewModel::onDismissGradePicker,
+                                            onSendTypeChange = viewModel::onChangeSendType,
+                                            onAttemptsChange = viewModel::onChangeAttempts,
+                                            onRemoveTag = viewModel::onRemoveTag,
+                                            onAddTagClick = viewModel::onOpenTagPicker,
+                                            onTagsSelected = viewModel::onConfirmTags,
+                                            onDismissTagPicker = viewModel::onDismissTagPicker,
+                                            onNoteChange = viewModel::onRouteNoteChange,
+                                            onClearNote = viewModel::onClearRouteNote,
+                                            onAddMediaClick = viewModel::onOpenAddMediaDialog,
+                                            onMediaAdded = viewModel::onConfirmAddMedia,
+                                            onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
+                                            onRemoveMedia = viewModel::onRemoveMedia,
+                                            onDeleteRoute = viewModel::onDeleteRoute,
+                                            onAddRoute = viewModel::onAddRoute
+                                        ),
+                                        finish = FinishActions(
+                                            onContinue = viewModel::onContinueTraining,
+                                            onRequestDiscard = viewModel::onRequestDiscardTraining,
+                                            onConfirmDiscard = viewModel::onConfirmDiscardTraining,
+                                            onDismissDiscard = viewModel::onDismissDiscardTraining,
+                                            onSaveAndUpdatePlan = viewModel::onSaveTrainingAndUpdatePlan,
+                                            onSaveAndCreateNewPlan = viewModel::onSaveTrainingAndCreateNewPlan,
+                                            onSaveWithoutChangingPlan = viewModel::onSaveTrainingWithoutChangingPlan
+                                        )
                                     )
                                 )
-                            )
+                            } else {
+                                val plansViewModel: TrainingPlansViewModel = hiltViewModel()
+                                val plansUiState by plansViewModel.uiState.collectAsState()
+
+                                StartWorkoutScreen(
+                                    uiState = plansUiState,
+                                    onStartEmptyWorkout = plansViewModel::onStartEmptyWorkout,
+                                    onStartFromPlan = plansViewModel::onStartFromPlan,
+                                    onEditPlanClick = plansViewModel::onEditPlanClick,
+                                    onDismissEditPlan = plansViewModel::onDismissEditPlan,
+                                    onSaveEditedPlan = plansViewModel::onSaveEditedPlan,
+                                    onRequestDeletePlan = plansViewModel::onRequestDeletePlan,
+                                    onDismissDeletePlan = plansViewModel::onDismissDeletePlan,
+                                    onConfirmDeletePlan = plansViewModel::onConfirmDeletePlan
+                                )
+                            }
                         }
                     }
                     }

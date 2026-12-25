@@ -3,7 +3,6 @@ package com.boulderingapp.ui.screens.training.current
 import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
-import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.model.TrainingSummary
 
@@ -58,7 +57,6 @@ data class DeleteSectionTarget(
 
 data class CurrentTrainingUiState(
     val session: TrainingSession? = null,
-    val plans: List<TrainingPlan> = emptyList(),
     val elapsedSeconds: Long = 0L,
     val expandedRouteId: String? = null,
     val editingExerciseId: String? = null,
