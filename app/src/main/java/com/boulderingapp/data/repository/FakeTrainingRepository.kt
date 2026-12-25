@@ -28,7 +28,7 @@ import javax.inject.Singleton
 class FakeTrainingRepository @Inject constructor() : TrainingRepository {
     private val _activeSession = MutableStateFlow<TrainingSession?>(createInitialActiveSession())
     private val _finishedSessions = MutableStateFlow(createSampleFinishedSessions())
-    private val _plans = MutableStateFlow(createSamplePlans())
+    private val _plans = MutableStateFlow<List<TrainingPlan>>(emptyList())
 
     override fun getActiveSession(): Flow<TrainingSession?> = _activeSession.asStateFlow()
 

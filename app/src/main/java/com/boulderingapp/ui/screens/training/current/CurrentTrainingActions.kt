@@ -9,6 +9,7 @@ import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 
 // Pogrupowane akcje UI dla CurrentTrainingScreen — czytelny podział na sekcje, ćwiczenia, hangboard i trasy
@@ -89,6 +90,8 @@ data class FinishActions(
 )
 
 data class CurrentTrainingActions(
+    val onStartEmptyWorkout: () -> Unit = {},
+    val onStartFromPlan: (TrainingPlan) -> Unit = {},
     val onCloseClick: () -> Unit = {},
     val onAddSectionClick: () -> Unit = {},
     val onSelectSectionPreset: (SectionPreset) -> Unit = {},

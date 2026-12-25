@@ -57,69 +57,58 @@ fun CurrentTrainingScreen(
     val colors = BoulderingTheme.colors
     val session = uiState.session
 
-    AppBackground(animated = false) {
+    AppBackground(animated = session == null) {
         Scaffold(
             containerColor = Color.Transparent,
             modifier = modifier.fillMaxSize()
         ) { innerPadding ->
-            val topInset = innerPadding.calculateTopPadding() + 8.dp
-            val bottomTailHeight = innerPadding.calculateBottomPadding() + 8.dp
+            when {
+                uiState.isLoading -> {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
+                        CircularProgressIndicator(color = colors.textPrimary)
+                    }
+                }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = topInset)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                        .background(colors.cardContainer)
-                        .padding(horizontal = 16.dp)
-                ) {
-                    TrainingHeader(
-                        title = session?.title.orEmpty(),
-                        formattedTime = uiState.formattedTime,
-                        onCloseClick = actions.onCloseClick
+                session == null -> {
+                    StartWorkoutContent(
+                        plans = uiState.plans,
+                        onStartEmptyWorkout = actions.onStartEmptyWorkout,
+                        onStartFromPlan = actions.onStartFromPlan,
+                        modifier = Modifier.padding(innerPadding)
                     )
                 }
 
-                when {
-                    uiState.isLoading -> {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .padding(start = 8.dp, end = 8.dp, bottom = bottomTailHeight)
-                                .background(colors.cardContainer)
-                        ) {
-                            CircularProgressIndicator(color = colors.textPrimary)
-                        }
-                    }
+                else -> {
+                    val topInset = innerPadding.calculateTopPadding() + 8.dp
+                    val bottomTailHeight = innerPadding.calculateBottomPadding() + 8.dp
+                    val listState = rememberLazyListState()
+                    val density = LocalDensity.current
+                    val sideInsetPx = with(density) { 8.dp.toPx() }
+                    val bottomTailHeightPx = with(density) { bottomTailHeight.toPx() }
 
-                    session == null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = topInset)
+                    ) {
                         Box(
-                            contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .weight(1f)
                                 .fillMaxWidth()
-                                .padding(start = 8.dp, end = 8.dp, bottom = bottomTailHeight)
+                                .padding(horizontal = 8.dp)
                                 .background(colors.cardContainer)
+                                .padding(horizontal = 16.dp)
                         ) {
-                            Text(
-                                text = "No active training",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.textMuted
+                            TrainingHeader(
+                                title = session.title,
+                                formattedTime = uiState.formattedTime,
+                                onCloseClick = actions.onCloseClick
                             )
                         }
-                    }
-
-                    else -> {
-                        val listState = rememberLazyListState()
-                        val density = LocalDensity.current
-                        val sideInsetPx = with(density) { 8.dp.toPx() }
-                        val bottomTailHeightPx = with(density) { bottomTailHeight.toPx() }
 
                         LazyColumn(
                             state = listState,

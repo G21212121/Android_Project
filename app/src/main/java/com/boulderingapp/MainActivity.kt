@@ -70,11 +70,12 @@ class MainActivity : ComponentActivity() {
             val changeEmailState = rememberChangeEmailState()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
-            val showBottomBar = currentRoute in Screen.bottomNavRoutes
             val activeSession by remember {
                 trainingRepository.getActiveSession()
             }.collectAsState(initial = null)
             val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
+            val showBottomBar = currentRoute in Screen.bottomNavRoutes ||
+                (currentRoute == Screen.CurrentTraining.route && !hasActiveTraining)
             val isFullScreenOverlayOpen = changePasswordState.isVisible || changeEmailState.isVisible
             val navigateToTab: (String) -> Unit = { targetRoute ->
                 if (currentRoute != targetRoute) {
@@ -239,6 +240,8 @@ class MainActivity : ComponentActivity() {
                             CurrentTrainingScreen(
                                 uiState = uiState,
                                 actions = CurrentTrainingActions(
+                                    onStartEmptyWorkout = viewModel::onStartEmptyWorkout,
+                                    onStartFromPlan = viewModel::onStartFromPlan,
                                     onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
                                     onAddSectionClick = viewModel::onOpenAddSectionDialog,
                                     onSelectSectionPreset = viewModel::onAddSectionPreset,
