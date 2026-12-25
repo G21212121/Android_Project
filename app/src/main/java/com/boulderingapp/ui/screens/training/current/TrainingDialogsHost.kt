@@ -1,6 +1,7 @@
 package com.boulderingapp.ui.screens.training.current
 
 import androidx.compose.runtime.Composable
+import com.boulderingapp.ui.screens.training.shared.dialogs.AddMediaDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.AddSectionDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.GradePickerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TagPickerDialog
@@ -33,6 +34,15 @@ fun TrainingDialogsHost(
             initialTags = target.currentTags,
             onDismiss = actions.routes.onDismissTagPicker,
             onConfirm = actions.routes.onTagsSelected
+        )
+    }
+
+    uiState.addMediaTarget?.let { target ->
+        AddMediaDialog(
+            photoCount = target.photoCount,
+            videoCount = target.videoCount,
+            onDismiss = actions.routes.onDismissAddMediaDialog,
+            onMediaAdded = actions.routes.onMediaAdded
         )
     }
 

@@ -12,6 +12,7 @@ import com.boulderingapp.domain.model.HangboardExercise
 import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
+import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
@@ -24,6 +25,7 @@ import com.boulderingapp.ui.screens.training.shared.mutations.addHangboardExerci
 import com.boulderingapp.ui.screens.training.shared.mutations.addHangboardSeries
 import com.boulderingapp.ui.screens.training.shared.mutations.addRoute
 import com.boulderingapp.ui.screens.training.shared.mutations.addRouteMedia
+import com.boulderingapp.ui.screens.training.shared.mutations.addRouteMediaList
 import com.boulderingapp.ui.screens.training.shared.mutations.addSection
 import com.boulderingapp.ui.screens.training.shared.mutations.clearSectionNote
 import com.boulderingapp.ui.screens.training.shared.mutations.deleteExercise
@@ -231,6 +233,35 @@ class CurrentTrainingViewModel @Inject constructor(
 
     fun onClearRouteNote(sectionId: String, routeId: String) {
         updateRouteWithTimestamp(sectionId, routeId) { it.copy(note = null) }
+    }
+
+    fun onOpenAddMediaDialog(sectionId: String, routeId: String) {
+        val route = _uiState.value.session?.findRoute(sectionId, routeId) ?: return
+        _uiState.update {
+            it.copy(
+                addMediaTarget = AddMediaTarget(
+                    sectionId = sectionId,
+                    routeId = routeId,
+                    photoCount = route.media.count { media -> media.type == MediaType.IMAGE },
+                    videoCount = route.media.count { media -> media.type == MediaType.VIDEO }
+                )
+            )
+        }
+    }
+
+    fun onDismissAddMediaDialog() {
+        _uiState.update { it.copy(addMediaTarget = null) }
+    }
+
+    fun onConfirmAddMedia(mediaItems: List<TrainingMedia>) {
+        val target = _uiState.value.addMediaTarget ?: return
+        if (mediaItems.isNotEmpty()) {
+            val nowElapsed = _uiState.value.elapsedSeconds
+            updateSession {
+                it.addRouteMediaList(target.sectionId, target.routeId, mediaItems, nowElapsed)
+            }
+        }
+        _uiState.update { it.copy(addMediaTarget = null) }
     }
 
     fun onAddMedia(sectionId: String, routeId: String, media: TrainingMedia) {

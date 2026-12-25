@@ -8,6 +8,7 @@ import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 
 // Pogrupowane akcje UI dla CurrentTrainingScreen — czytelny podział na sekcje, ćwiczenia, hangboard i trasy
@@ -70,6 +71,8 @@ data class RouteActions(
     val onNoteChange: (sectionId: String, routeId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearNote: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onMediaAdded: (media: List<TrainingMedia>) -> Unit = {},
+    val onDismissAddMediaDialog: () -> Unit = {},
     val onRemoveMedia: (sectionId: String, routeId: String, mediaId: String) -> Unit = { _, _, _ -> },
     val onDeleteRoute: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddRoute: (sectionId: String) -> Unit = {}

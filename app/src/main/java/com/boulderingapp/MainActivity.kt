@@ -299,10 +299,12 @@ class MainActivity : ComponentActivity() {
                                         onDismissTagPicker = viewModel::onDismissTagPicker,
                                         onNoteChange = viewModel::onRouteNoteChange,
                                         onClearNote = viewModel::onClearRouteNote,
+                                        onAddMediaClick = viewModel::onOpenAddMediaDialog,
+                                        onMediaAdded = viewModel::onConfirmAddMedia,
+                                        onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
                                         onRemoveMedia = viewModel::onRemoveMedia,
                                         onDeleteRoute = viewModel::onDeleteRoute,
                                         onAddRoute = viewModel::onAddRoute
-                                        // TODO: Podpiąć systemowy picker pod onAddMediaClick
                                     )
                                 )
                             )

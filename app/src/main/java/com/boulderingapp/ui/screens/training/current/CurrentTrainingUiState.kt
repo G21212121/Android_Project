@@ -18,6 +18,13 @@ data class TagPickerTarget(
     val currentTags: List<BoulderTag>
 )
 
+data class AddMediaTarget(
+    val sectionId: String,
+    val routeId: String,
+    val photoCount: Int,
+    val videoCount: Int
+)
+
 sealed interface PinNoteTarget {
     val isCurrentlyPinned: Boolean
 
@@ -57,6 +64,7 @@ data class CurrentTrainingUiState(
     val isAddSectionDialogOpen: Boolean = false,
     val gradePickerTarget: GradePickerTarget? = null,
     val tagPickerTarget: TagPickerTarget? = null,
+    val addMediaTarget: AddMediaTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,
     val isLoading: Boolean = true,

@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -39,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
@@ -48,6 +46,7 @@ import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.RouteMediaThumbnailImage
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.theme.Black
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -283,14 +282,11 @@ private fun RouteMediaTile(
             modifier = Modifier.size(36.dp)
         )
 
-        if (media.uri.contains("://") || media.uri.startsWith("/")) {
-            AsyncImage(
-                model = media.uri,
-                contentDescription = if (isVideo) "Route video thumbnail" else "Route photo",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        RouteMediaThumbnailImage(
+            media = media,
+            contentDescription = if (isVideo) "Route video thumbnail" else "Route photo",
+            modifier = Modifier.fillMaxSize()
+        )
 
         val hiddenCount = count - 1
         if (hiddenCount >= 1) {

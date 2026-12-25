@@ -110,13 +110,31 @@ internal fun TrainingSession.addRouteMedia(
     routeId: String,
     media: TrainingMedia,
     nowElapsedSeconds: Long
-): TrainingSession = updateRoute(sectionId, routeId, nowElapsedSeconds) { route ->
-    val currentCount = route.media.count { it.type == media.type }
-    val limit = when (media.type) {
-        MediaType.IMAGE -> BoulderRoute.MAX_IMAGES
-        MediaType.VIDEO -> BoulderRoute.MAX_VIDEOS
+): TrainingSession = addRouteMediaList(sectionId, routeId, listOf(media), nowElapsedSeconds)
+
+internal fun TrainingSession.addRouteMediaList(
+    sectionId: String,
+    routeId: String,
+    mediaItems: List<TrainingMedia>,
+    nowElapsedSeconds: Long
+): TrainingSession {
+    if (mediaItems.isEmpty()) return this
+    return updateRoute(sectionId, routeId, nowElapsedSeconds) { route ->
+        val remainingImages = (BoulderRoute.MAX_IMAGES - route.media.count { it.type == MediaType.IMAGE })
+            .coerceAtLeast(0)
+        val remainingVideos = (BoulderRoute.MAX_VIDEOS - route.media.count { it.type == MediaType.VIDEO })
+            .coerceAtLeast(0)
+
+        val acceptedImages = mediaItems
+            .filter { it.type == MediaType.IMAGE }
+            .take(remainingImages)
+        val acceptedVideos = mediaItems
+            .filter { it.type == MediaType.VIDEO }
+            .take(remainingVideos)
+
+        val toAppend = acceptedImages + acceptedVideos
+        if (toAppend.isEmpty()) route else route.copy(media = route.media + toAppend)
     }
-    if (currentCount >= limit) route else route.copy(media = route.media + media)
 }
 
 internal fun TrainingSession.removeRouteMedia(
