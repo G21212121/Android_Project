@@ -75,60 +75,25 @@ class CurrentTrainingViewModel @Inject constructor(
 
     init {
         observeActiveSession()
-        observePlans()
         startTimer()
-    }
-
-    private fun observePlans() {
-        viewModelScope.launch {
-            trainingRepository.getPlans().collect { plans ->
-                _uiState.update { it.copy(plans = plans) }
-            }
-        }
-    }
-
-    fun onStartEmptyWorkout() {
-        val newSession = TrainingSession(
-            planId = null,
-            title = "Empty Workout",
-            startedAtMillis = System.currentTimeMillis(),
-            sections = emptyList()
-        )
-        startNewSession(newSession)
-    }
-
-    fun onStartFromPlan(plan: TrainingPlan) {
-        startNewSession(plan.toNewSession())
-    }
-
-    private fun startNewSession(newSession: TrainingSession) {
-        pausedAtMillis = null
-        accumulatedPausedMillis = 0L
-        _uiState.update {
-            it.copy(
-                elapsedSeconds = 0L,
-                expandedRouteId = null,
-                editingExerciseId = null,
-                editingHangboardId = null,
-                editingSectionId = null,
-                finishSummary = null,
-                isDiscardConfirmOpen = false,
-                isTrainingClosed = false
-            )
-        }
-        viewModelScope.launch {
-            trainingRepository.startSession(newSession)
-        }
     }
 
     private fun observeActiveSession() {
         viewModelScope.launch {
             trainingRepository.getActiveSession().collect { session ->
                 _uiState.update { state ->
-                    val isPaused = state.finishSummary != null || state.isDiscardConfirmOpen
+                    val isNewSession = session != null && !session.isFinished && session.id != state.session?.id
+                    if (isNewSession) {
+                        pausedAtMillis = null
+                        accumulatedPausedMillis = 0L
+                    }
+                    val isPaused = !isNewSession && (state.finishSummary != null || state.isDiscardConfirmOpen)
                     state.copy(
                         session = session,
                         isLoading = false,
+                        isTrainingClosed = if (isNewSession) false else state.isTrainingClosed,
+                        finishSummary = if (isNewSession) null else state.finishSummary,
+                        isDiscardConfirmOpen = if (isNewSession) false else state.isDiscardConfirmOpen,
                         elapsedSeconds = when {
                             session == null -> 0L
                             isPaused -> state.elapsedSeconds

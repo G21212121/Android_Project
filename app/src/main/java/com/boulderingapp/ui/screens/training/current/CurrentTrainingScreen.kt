@@ -57,7 +57,7 @@ fun CurrentTrainingScreen(
     val colors = BoulderingTheme.colors
     val session = uiState.session
 
-    AppBackground(animated = session == null) {
+    AppBackground(animated = false) {
         Scaffold(
             containerColor = Color.Transparent,
             modifier = modifier.fillMaxSize()
@@ -75,12 +75,18 @@ fun CurrentTrainingScreen(
                 }
 
                 session == null -> {
-                    StartWorkoutContent(
-                        plans = uiState.plans,
-                        onStartEmptyWorkout = actions.onStartEmptyWorkout,
-                        onStartFromPlan = actions.onStartFromPlan,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
+                        Text(
+                            text = "No active training",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textMuted
+                        )
+                    }
                 }
 
                 else -> {

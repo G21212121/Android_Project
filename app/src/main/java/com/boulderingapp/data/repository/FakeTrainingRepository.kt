@@ -51,13 +51,29 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
     }
 
     override suspend fun savePlan(plan: TrainingPlan) {
+        val now = System.currentTimeMillis()
         _plans.update { existing ->
             val index = existing.indexOfFirst { it.id == plan.id }
             if (index >= 0) {
-                existing.toMutableList().apply { set(index, plan) }
+                val original = existing[index]
+                val updated = plan.copy(
+                    createdAtMillis = original.createdAtMillis,
+                    updatedAtMillis = now
+                )
+                existing.toMutableList().apply { set(index, updated) }
             } else {
-                existing + plan
+                val created = plan.copy(
+                    createdAtMillis = plan.createdAtMillis,
+                    updatedAtMillis = plan.updatedAtMillis
+                )
+                existing + created
             }
+        }
+    }
+
+    override suspend fun deletePlan(planId: String) {
+        _plans.update { existing ->
+            existing.filterNot { it.id == planId }
         }
     }
 

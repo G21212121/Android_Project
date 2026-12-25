@@ -7,7 +7,9 @@ import java.util.UUID
 data class TrainingPlan(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
-    val sections: List<TrainingSection> = emptyList()
+    val sections: List<TrainingSection> = emptyList(),
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val updatedAtMillis: Long = createdAtMillis
 ) {
     fun toNewSession(): TrainingSession {
         val copiedSections = sections.map { section ->
@@ -69,7 +71,9 @@ data class TrainingPlan(
         fun fromSession(
             session: TrainingSession,
             id: String = UUID.randomUUID().toString(),
-            name: String = session.title
+            name: String = session.title,
+            createdAtMillis: Long = System.currentTimeMillis(),
+            updatedAtMillis: Long = createdAtMillis
         ): TrainingPlan {
             val templateSections = session.sections.map { section ->
                 val keptSectionNote = section.note.takeIf { section.isNotePinned }
@@ -109,7 +113,9 @@ data class TrainingPlan(
             return TrainingPlan(
                 id = id,
                 name = name.ifBlank { session.title },
-                sections = templateSections
+                sections = templateSections,
+                createdAtMillis = createdAtMillis,
+                updatedAtMillis = updatedAtMillis
             )
         }
     }
