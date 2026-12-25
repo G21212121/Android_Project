@@ -15,8 +15,10 @@ import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
+import com.boulderingapp.domain.model.toSummary
 import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 import com.boulderingapp.ui.screens.training.shared.mutations.addExercise
@@ -67,6 +69,10 @@ class CurrentTrainingViewModel @Inject constructor(
     // Zapamiętuje ostatnio wybrany tryb ćwiczenia (Reps / Time) przy dodawaniu kolejnych ćwiczeń
     private var lastChosenMetricType: ExerciseMetricType? = null
 
+    // Pauza timera na czas wyświetlania podsumowania FINISH
+    private var accumulatedPausedMillis: Long = 0L
+    private var pausedAtMillis: Long? = null
+
     init {
         observeActiveSession()
         startTimer()
@@ -76,10 +82,15 @@ class CurrentTrainingViewModel @Inject constructor(
         viewModelScope.launch {
             trainingRepository.getActiveSession().collect { session ->
                 _uiState.update { state ->
+                    val isPaused = state.finishSummary != null || state.isDiscardConfirmOpen
                     state.copy(
                         session = session,
                         isLoading = false,
-                        elapsedSeconds = session?.let(::calculateElapsedSeconds) ?: 0L
+                        elapsedSeconds = when {
+                            session == null -> 0L
+                            isPaused -> state.elapsedSeconds
+                            else -> calculateElapsedSeconds(session)
+                        }
                     )
                 }
             }
@@ -90,8 +101,10 @@ class CurrentTrainingViewModel @Inject constructor(
         viewModelScope.launch {
             while (true) {
                 delay(1000L)
-                val currentSession = _uiState.value.session
-                if (currentSession != null && !currentSession.isFinished) {
+                val state = _uiState.value
+                val currentSession = state.session
+                val isPaused = state.finishSummary != null || state.isDiscardConfirmOpen
+                if (currentSession != null && !currentSession.isFinished && !isPaused) {
                     _uiState.update {
                         it.copy(elapsedSeconds = calculateElapsedSeconds(currentSession))
                     }
@@ -100,8 +113,11 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    private fun calculateElapsedSeconds(session: TrainingSession): Long =
-        ((System.currentTimeMillis() - session.startedAtMillis) / 1000L).coerceAtLeast(0L)
+    private fun calculateElapsedSeconds(session: TrainingSession): Long {
+        val effectiveNow = pausedAtMillis ?: System.currentTimeMillis()
+        val activeMillis = effectiveNow - session.startedAtMillis - accumulatedPausedMillis
+        return (activeMillis / 1000L).coerceAtLeast(0L)
+    }
 
     private fun updateSession(transform: (TrainingSession) -> TrainingSession) {
         val current = _uiState.value.session ?: return
@@ -693,17 +709,124 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    fun onFinishTraining() {
-        viewModelScope.launch {
-            trainingRepository.finishActiveSession(_uiState.value.elapsedSeconds)
-            _uiState.update { it.copy(isTrainingClosed = true) }
+    // --- Zakończenie treningu (FINISH dialog, zapis planu i porzucenie sesji) ---
+    fun onOpenFinishDialog() {
+        val session = _uiState.value.session ?: return
+        if (pausedAtMillis == null) {
+            pausedAtMillis = System.currentTimeMillis()
+        }
+        val frozenSeconds = calculateElapsedSeconds(session)
+        _uiState.update {
+            it.copy(
+                elapsedSeconds = frozenSeconds,
+                finishSummary = session.toSummary(frozenSeconds),
+                isDiscardConfirmOpen = false
+            )
         }
     }
 
-    fun onDiscardTraining() {
+    fun onContinueTraining() {
+        pausedAtMillis?.let { startedPause ->
+            accumulatedPausedMillis += (System.currentTimeMillis() - startedPause).coerceAtLeast(0L)
+        }
+        pausedAtMillis = null
+        _uiState.update {
+            it.copy(
+                finishSummary = null,
+                isDiscardConfirmOpen = false
+            )
+        }
+    }
+
+    fun onRequestDiscardTraining() {
+        _uiState.update { it.copy(isDiscardConfirmOpen = true) }
+    }
+
+    fun onDismissDiscardTraining() {
+        _uiState.update { it.copy(isDiscardConfirmOpen = false) }
+    }
+
+    fun onConfirmDiscardTraining() {
         viewModelScope.launch {
             trainingRepository.discardActiveSession()
-            _uiState.update { it.copy(isTrainingClosed = true) }
+            pausedAtMillis = null
+            accumulatedPausedMillis = 0L
+            _uiState.update {
+                it.copy(
+                    finishSummary = null,
+                    isDiscardConfirmOpen = false,
+                    isTrainingClosed = true
+                )
+            }
+        }
+    }
+
+    fun onSaveTrainingWithoutChangingPlan() {
+        val duration = _uiState.value.finishSummary?.durationSeconds ?: _uiState.value.elapsedSeconds
+        viewModelScope.launch {
+            trainingRepository.finishActiveSession(duration)
+            pausedAtMillis = null
+            accumulatedPausedMillis = 0L
+            _uiState.update {
+                it.copy(
+                    finishSummary = null,
+                    isDiscardConfirmOpen = false,
+                    isTrainingClosed = true
+                )
+            }
+        }
+    }
+
+    fun onSaveTrainingAndUpdatePlan() {
+        val state = _uiState.value
+        val session = state.session ?: return
+        val sourcePlanId = session.planId
+        val duration = state.finishSummary?.durationSeconds ?: state.elapsedSeconds
+
+        viewModelScope.launch {
+            if (!sourcePlanId.isNullOrBlank()) {
+                val updatedPlan = TrainingPlan.fromSession(
+                    session = session,
+                    id = sourcePlanId,
+                    name = session.title
+                )
+                trainingRepository.savePlan(updatedPlan)
+            }
+            trainingRepository.finishActiveSession(duration)
+            pausedAtMillis = null
+            accumulatedPausedMillis = 0L
+            _uiState.update {
+                it.copy(
+                    finishSummary = null,
+                    isDiscardConfirmOpen = false,
+                    isTrainingClosed = true
+                )
+            }
+        }
+    }
+
+    fun onSaveTrainingAndCreateNewPlan(planName: String) {
+        val state = _uiState.value
+        val session = state.session ?: return
+        val cleanedName = planName.trim().ifBlank { session.title }
+        val duration = state.finishSummary?.durationSeconds ?: state.elapsedSeconds
+
+        viewModelScope.launch {
+            val newPlan = TrainingPlan.fromSession(
+                session = session,
+                name = cleanedName
+            )
+            trainingRepository.savePlan(newPlan)
+            trainingRepository.finishActiveSession(duration)
+            pausedAtMillis = null
+            accumulatedPausedMillis = 0L
+            _uiState.update {
+                it.copy(
+                    finishSummary = null,
+                    isDiscardConfirmOpen = false,
+                    isTrainingClosed = true
+                )
+            }
         }
     }
 }

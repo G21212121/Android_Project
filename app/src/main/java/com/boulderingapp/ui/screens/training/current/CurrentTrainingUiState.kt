@@ -4,6 +4,7 @@ import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingSession
+import com.boulderingapp.domain.model.TrainingSummary
 
 data class GradePickerTarget(
     val sectionId: String,
@@ -67,6 +68,8 @@ data class CurrentTrainingUiState(
     val addMediaTarget: AddMediaTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,
+    val finishSummary: TrainingSummary? = null,
+    val isDiscardConfirmOpen: Boolean = false,
     val isLoading: Boolean = true,
     val isTrainingClosed: Boolean = false // true po kliknięciu FINISH lub X
 ) {

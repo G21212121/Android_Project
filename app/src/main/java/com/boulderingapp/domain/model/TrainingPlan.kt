@@ -63,4 +63,54 @@ data class TrainingPlan(
             sections = copiedSections
         )
     }
+
+    companion object {
+        // Tworzy szablon planu z bieżącej sesji (zachowuje tylko przypięte notatki, zeruje listę tras)
+        fun fromSession(
+            session: TrainingSession,
+            id: String = UUID.randomUUID().toString(),
+            name: String = session.title
+        ): TrainingPlan {
+            val templateSections = session.sections.map { section ->
+                val keptSectionNote = section.note.takeIf { section.isNotePinned }
+                when (section) {
+                    is TrainingSection.ExerciseSection -> section.copy(
+                        note = keptSectionNote,
+                        isNotePinned = keptSectionNote != null,
+                        exercises = section.exercises.map { exercise ->
+                            val keptExerciseNote = exercise.note.takeIf { exercise.isNotePinned }
+                            exercise.copy(
+                                note = keptExerciseNote,
+                                isNotePinned = keptExerciseNote != null
+                            )
+                        }
+                    )
+
+                    is TrainingSection.BoulderingSection -> section.copy(
+                        note = keptSectionNote,
+                        isNotePinned = keptSectionNote != null,
+                        routes = emptyList()
+                    )
+
+                    is TrainingSection.HangboardSection -> section.copy(
+                        note = keptSectionNote,
+                        isNotePinned = keptSectionNote != null,
+                        exercises = section.exercises.map { hang ->
+                            val keptHangNote = hang.note.takeIf { hang.isNotePinned }
+                            hang.copy(
+                                note = keptHangNote,
+                                isNotePinned = keptHangNote != null
+                            )
+                        }
+                    )
+                }
+            }
+
+            return TrainingPlan(
+                id = id,
+                name = name.ifBlank { session.title },
+                sections = templateSections
+            )
+        }
+    }
 }

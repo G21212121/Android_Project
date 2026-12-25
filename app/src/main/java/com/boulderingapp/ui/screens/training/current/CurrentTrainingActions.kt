@@ -78,6 +78,16 @@ data class RouteActions(
     val onAddRoute: (sectionId: String) -> Unit = {}
 )
 
+data class FinishActions(
+    val onContinue: () -> Unit = {},
+    val onRequestDiscard: () -> Unit = {},
+    val onConfirmDiscard: () -> Unit = {},
+    val onDismissDiscard: () -> Unit = {},
+    val onSaveAndUpdatePlan: () -> Unit = {},
+    val onSaveAndCreateNewPlan: (planName: String) -> Unit = {},
+    val onSaveWithoutChangingPlan: () -> Unit = {}
+)
+
 data class CurrentTrainingActions(
     val onCloseClick: () -> Unit = {},
     val onAddSectionClick: () -> Unit = {},
@@ -89,5 +99,6 @@ data class CurrentTrainingActions(
     val sections: SectionActions = SectionActions(),
     val exercises: ExerciseActions = ExerciseActions(),
     val hangboard: HangboardActions = HangboardActions(),
-    val routes: RouteActions = RouteActions()
+    val routes: RouteActions = RouteActions(),
+    val finish: FinishActions = FinishActions()
 )

@@ -9,6 +9,7 @@ import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.repository.TrainingRepository
@@ -27,10 +28,13 @@ import javax.inject.Singleton
 class FakeTrainingRepository @Inject constructor() : TrainingRepository {
     private val _activeSession = MutableStateFlow<TrainingSession?>(createInitialActiveSession())
     private val _finishedSessions = MutableStateFlow(createSampleFinishedSessions())
+    private val _plans = MutableStateFlow(createSamplePlans())
 
     override fun getActiveSession(): Flow<TrainingSession?> = _activeSession.asStateFlow()
 
     override fun getFinishedSessions(): Flow<List<TrainingSession>> = _finishedSessions.asStateFlow()
+
+    override fun getPlans(): Flow<List<TrainingPlan>> = _plans.asStateFlow()
 
     override suspend fun getSessionById(sessionId: String): TrainingSession? {
         val active = _activeSession.value
@@ -44,6 +48,17 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
 
     override suspend fun updateActiveSession(session: TrainingSession) {
         _activeSession.value = session
+    }
+
+    override suspend fun savePlan(plan: TrainingPlan) {
+        _plans.update { existing ->
+            val index = existing.indexOfFirst { it.id == plan.id }
+            if (index >= 0) {
+                existing.toMutableList().apply { set(index, plan) }
+            } else {
+                existing + plan
+            }
+        }
     }
 
     override suspend fun finishActiveSession(durationSeconds: Long) {
@@ -193,6 +208,14 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                         )
                     )
                 )
+            )
+        )
+
+        fun createSamplePlans(): List<TrainingPlan> = listOf(
+            TrainingPlan.fromSession(
+                session = createInitialActiveSession(),
+                id = "plan-a",
+                name = "Plan A"
             )
         )
 

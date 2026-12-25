@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.training.current
 import androidx.compose.runtime.Composable
 import com.boulderingapp.ui.screens.training.shared.dialogs.AddMediaDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.AddSectionDialog
+import com.boulderingapp.ui.screens.training.shared.dialogs.FinishTrainingDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.GradePickerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TagPickerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
@@ -88,5 +89,28 @@ fun TrainingDialogsHost(
             onDismiss = actions.sections.onDismissDelete,
             onConfirm = actions.sections.onConfirmDelete
         )
+    }
+
+    if (uiState.isDiscardConfirmOpen) {
+        TrainingConfirmDialog(
+            title = "Discard training",
+            message = "Are you sure you want to discard this training? All logged data will be lost.",
+            confirmText = "Discard",
+            dismissText = "Cancel",
+            isDestructive = true,
+            onDismiss = actions.finish.onDismissDiscard,
+            onConfirm = actions.finish.onConfirmDiscard
+        )
+    } else {
+        uiState.finishSummary?.let { summary ->
+            FinishTrainingDialog(
+                summary = summary,
+                onContinue = actions.finish.onContinue,
+                onRequestDiscard = actions.finish.onRequestDiscard,
+                onSaveAndUpdatePlan = actions.finish.onSaveAndUpdatePlan,
+                onSaveAndCreateNewPlan = actions.finish.onSaveAndCreateNewPlan,
+                onSaveWithoutChangingPlan = actions.finish.onSaveWithoutChangingPlan
+            )
+        }
     }
 }

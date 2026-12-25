@@ -45,6 +45,7 @@ import com.boulderingapp.ui.screens.training.current.CurrentTrainingActions
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingScreen
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingViewModel
 import com.boulderingapp.ui.screens.training.current.ExerciseActions
+import com.boulderingapp.ui.screens.training.current.FinishActions
 import com.boulderingapp.ui.screens.training.current.HangboardActions
 import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
@@ -242,7 +243,7 @@ class MainActivity : ComponentActivity() {
                                     onAddSectionClick = viewModel::onOpenAddSectionDialog,
                                     onSelectSectionPreset = viewModel::onAddSectionPreset,
                                     onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
-                                    onFinishClick = viewModel::onFinishTraining,
+                                    onFinishClick = viewModel::onOpenFinishDialog,
                                     onConfirmPinNote = viewModel::onConfirmPinNote,
                                     onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
                                     sections = SectionActions(
@@ -305,6 +306,15 @@ class MainActivity : ComponentActivity() {
                                         onRemoveMedia = viewModel::onRemoveMedia,
                                         onDeleteRoute = viewModel::onDeleteRoute,
                                         onAddRoute = viewModel::onAddRoute
+                                    ),
+                                    finish = FinishActions(
+                                        onContinue = viewModel::onContinueTraining,
+                                        onRequestDiscard = viewModel::onRequestDiscardTraining,
+                                        onConfirmDiscard = viewModel::onConfirmDiscardTraining,
+                                        onDismissDiscard = viewModel::onDismissDiscardTraining,
+                                        onSaveAndUpdatePlan = viewModel::onSaveTrainingAndUpdatePlan,
+                                        onSaveAndCreateNewPlan = viewModel::onSaveTrainingAndCreateNewPlan,
+                                        onSaveWithoutChangingPlan = viewModel::onSaveTrainingWithoutChangingPlan
                                     )
                                 )
                             )
