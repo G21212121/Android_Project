@@ -1,10 +1,12 @@
 package com.boulderingapp.data.repository
 
 import com.boulderingapp.domain.model.BoulderRoute
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.MediaType
+import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
@@ -128,7 +130,10 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G5C_PLUS,
                             sendType = SendType.FLASH,
                             attempts = 1,
-                            tags = listOf("overhang", "dyno"),
+                            tags = listOf(
+                                PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                PredefinedBoulderTag.DYNO.toBoulderTag()
+                            ),
                             loggedAtSeconds = 12 * 60L // 12 min
                         ),
                         BoulderRoute(
@@ -136,7 +141,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6A,
                             sendType = SendType.TOP,
                             attempts = 2,
-                            tags = listOf("slab"),
+                            tags = listOf(PredefinedBoulderTag.SLAB.toBoulderTag()),
                             loggedAtSeconds = 28 * 60L // 28 min
                         ),
                         BoulderRoute(
@@ -144,7 +149,12 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6B_PLUS,
                             sendType = SendType.ATTEMPT,
                             attempts = 5,
-                            tags = listOf("crimps", "power", "technical", "heel hook"),
+                            tags = listOf(
+                                PredefinedBoulderTag.CRIMPS.toBoulderTag(),
+                                PredefinedBoulderTag.POWERFUL.toBoulderTag(),
+                                PredefinedBoulderTag.TECHNICAL.toBoulderTag(),
+                                BoulderTag.Custom("heel hook")
+                            ),
                             media = listOf(
                                 TrainingMedia(
                                     id = "media-1",
@@ -174,7 +184,10 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6B,
                             sendType = SendType.TOP,
                             attempts = 3,
-                            tags = listOf("Slab", "Technical"),
+                            tags = listOf(
+                                PredefinedBoulderTag.SLAB.toBoulderTag(),
+                                PredefinedBoulderTag.TECHNICAL.toBoulderTag()
+                            ),
                             note = "Text example",
                             loggedAtSeconds = 68 * 60L // 1:08 h
                         )
@@ -218,19 +231,22 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     grade = ClimbGrade.G5B,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("slab")
+                                    tags = listOf(PredefinedBoulderTag.SLAB.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6A,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("crimps")
+                                    tags = listOf(PredefinedBoulderTag.CRIMPS.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6A_PLUS,
                                     sendType = SendType.TOP,
                                     attempts = 4,
-                                    tags = listOf("overhang", "power")
+                                    tags = listOf(
+                                        PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                        PredefinedBoulderTag.POWERFUL.toBoulderTag()
+                                    )
                                 )
                             )
                         )
@@ -252,13 +268,16 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     grade = ClimbGrade.G5C,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("technical")
+                                    tags = listOf(PredefinedBoulderTag.TECHNICAL.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6B,
                                     sendType = SendType.ATTEMPT,
                                     attempts = 6,
-                                    tags = listOf("overhang", "dyno"),
+                                    tags = listOf(
+                                        PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                        PredefinedBoulderTag.DYNO.toBoulderTag()
+                                    ),
                                     note = "Almost stuck the top hold"
                                 )
                             )

@@ -1,5 +1,6 @@
 package com.boulderingapp.ui.screens.training.current
 
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingSession
@@ -9,6 +10,12 @@ data class GradePickerTarget(
     val routeId: String,
     val currentGrade: ClimbGrade,
     val sendType: SendType
+)
+
+data class TagPickerTarget(
+    val sectionId: String,
+    val routeId: String,
+    val currentTags: List<BoulderTag>
 )
 
 sealed interface PinNoteTarget {
@@ -49,6 +56,7 @@ data class CurrentTrainingUiState(
     val editingSectionId: String? = null,
     val isAddSectionDialogOpen: Boolean = false,
     val gradePickerTarget: GradePickerTarget? = null,
+    val tagPickerTarget: TagPickerTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,
     val isLoading: Boolean = true,

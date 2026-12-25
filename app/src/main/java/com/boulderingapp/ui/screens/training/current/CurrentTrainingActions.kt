@@ -1,5 +1,6 @@
 package com.boulderingapp.ui.screens.training.current
 
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
@@ -62,8 +63,10 @@ data class RouteActions(
     val onDismissGradePicker: () -> Unit = {},
     val onSendTypeChange: (sectionId: String, routeId: String, sendType: SendType) -> Unit = { _, _, _ -> },
     val onAttemptsChange: (sectionId: String, routeId: String, delta: Int) -> Unit = { _, _, _ -> },
-    val onRemoveTag: (sectionId: String, routeId: String, tag: String) -> Unit = { _, _, _ -> },
+    val onRemoveTag: (sectionId: String, routeId: String, tag: BoulderTag) -> Unit = { _, _, _ -> },
     val onAddTagClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onTagsSelected: (tags: List<BoulderTag>) -> Unit = {},
+    val onDismissTagPicker: () -> Unit = {},
     val onNoteChange: (sectionId: String, routeId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearNote: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },

@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.training.current
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boulderingapp.domain.model.BoulderRoute
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseMetricType
@@ -188,16 +189,39 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    fun onRemoveTag(sectionId: String, routeId: String, tag: String) {
-        updateRouteWithTimestamp(sectionId, routeId) { it.copy(tags = it.tags - tag) }
+    fun onOpenTagPicker(sectionId: String, routeId: String) {
+        val route = _uiState.value.session?.findRoute(sectionId, routeId) ?: return
+        _uiState.update {
+            it.copy(
+                tagPickerTarget = TagPickerTarget(
+                    sectionId = sectionId,
+                    routeId = routeId,
+                    currentTags = route.tags
+                )
+            )
+        }
     }
 
-    fun onAddTag(sectionId: String, routeId: String, tag: String) {
-        val cleaned = tag.trim()
-        if (cleaned.isEmpty()) return
+    fun onDismissTagPicker() {
+        _uiState.update { it.copy(tagPickerTarget = null) }
+    }
+
+    fun onConfirmTags(tags: List<BoulderTag>) {
+        val target = _uiState.value.tagPickerTarget ?: return
+        updateRouteWithTimestamp(target.sectionId, target.routeId) { it.copy(tags = tags) }
+        _uiState.update { it.copy(tagPickerTarget = null) }
+    }
+
+    fun onRemoveTag(sectionId: String, routeId: String, tag: BoulderTag) {
         updateRouteWithTimestamp(sectionId, routeId) { route ->
-            if (route.tags.any { it.equals(cleaned, ignoreCase = true) }) route
-            else route.copy(tags = route.tags + cleaned)
+            route.copy(tags = route.tags.filterNot { it.matches(tag) })
+        }
+    }
+
+    fun onAddTag(sectionId: String, routeId: String, tag: BoulderTag) {
+        updateRouteWithTimestamp(sectionId, routeId) { route ->
+            if (route.tags.any { it.matches(tag) }) route
+            else route.copy(tags = route.tags + tag)
         }
     }
 

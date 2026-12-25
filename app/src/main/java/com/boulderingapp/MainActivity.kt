@@ -294,12 +294,15 @@ class MainActivity : ComponentActivity() {
                                         onSendTypeChange = viewModel::onChangeSendType,
                                         onAttemptsChange = viewModel::onChangeAttempts,
                                         onRemoveTag = viewModel::onRemoveTag,
+                                        onAddTagClick = viewModel::onOpenTagPicker,
+                                        onTagsSelected = viewModel::onConfirmTags,
+                                        onDismissTagPicker = viewModel::onDismissTagPicker,
                                         onNoteChange = viewModel::onRouteNoteChange,
                                         onClearNote = viewModel::onClearRouteNote,
                                         onRemoveMedia = viewModel::onRemoveMedia,
                                         onDeleteRoute = viewModel::onDeleteRoute,
                                         onAddRoute = viewModel::onAddRoute
-                                        // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick
+                                        // TODO: Podpiąć systemowy picker pod onAddMediaClick
                                     )
                                 )
                             )

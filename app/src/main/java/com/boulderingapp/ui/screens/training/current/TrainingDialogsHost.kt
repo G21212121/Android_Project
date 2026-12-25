@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.training.current
 import androidx.compose.runtime.Composable
 import com.boulderingapp.ui.screens.training.shared.dialogs.AddSectionDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.GradePickerDialog
+import com.boulderingapp.ui.screens.training.shared.dialogs.TagPickerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
 
 // Centralny host wszystkich dialogów ekranu CurrentTrainingScreen
@@ -24,6 +25,14 @@ fun TrainingDialogsHost(
             sendType = target.sendType,
             onDismiss = actions.routes.onDismissGradePicker,
             onConfirm = actions.routes.onGradeSelected
+        )
+    }
+
+    uiState.tagPickerTarget?.let { target ->
+        TagPickerDialog(
+            initialTags = target.currentTags,
+            onDismiss = actions.routes.onDismissTagPicker,
+            onConfirm = actions.routes.onTagsSelected
         )
     }
 
