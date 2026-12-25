@@ -1,27 +1,33 @@
 package com.boulderingapp.ui.screens.training.current
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
@@ -40,6 +46,8 @@ import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
 
+private const val BOTTOM_TAIL_KEY = "bottom_background_tail"
+
 @Composable
 fun CurrentTrainingScreen(
     uiState: CurrentTrainingUiState,
@@ -54,16 +62,19 @@ fun CurrentTrainingScreen(
             containerColor = Color.Transparent,
             modifier = modifier.fillMaxSize()
         ) { innerPadding ->
-            Surface(
-                color = colors.cardContainer,
+            val topInset = innerPadding.calculateTopPadding() + 8.dp
+            val bottomTailHeight = innerPadding.calculateBottomPadding() + 8.dp
+
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .padding(top = topInset)
             ) {
-                Column(
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .background(colors.cardContainer)
                         .padding(horizontal = 16.dp)
                 ) {
                     TrainingHeader(
@@ -71,42 +82,76 @@ fun CurrentTrainingScreen(
                         formattedTime = uiState.formattedTime,
                         onCloseClick = actions.onCloseClick
                     )
+                }
 
-                    when {
-                        uiState.isLoading -> {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                            ) {
-                                CircularProgressIndicator(color = colors.textPrimary)
-                            }
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(start = 8.dp, end = 8.dp, bottom = bottomTailHeight)
+                                .background(colors.cardContainer)
+                        ) {
+                            CircularProgressIndicator(color = colors.textPrimary)
                         }
+                    }
 
-                        session == null -> {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "No active training",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = colors.textMuted
-                                )
-                            }
+                    session == null -> {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(start = 8.dp, end = 8.dp, bottom = bottomTailHeight)
+                                .background(colors.cardContainer)
+                        ) {
+                            Text(
+                                text = "No active training",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.textMuted
+                            )
                         }
+                    }
 
-                        else -> {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                            ) {
+                    else -> {
+                        val listState = rememberLazyListState()
+                        val density = LocalDensity.current
+                        val sideInsetPx = with(density) { 8.dp.toPx() }
+                        val bottomTailHeightPx = with(density) { bottomTailHeight.toPx() }
+
+                        LazyColumn(
+                            state = listState,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .drawBehind {
+                                    // Kafelek sięga do samego dołu ekranu podczas przewijania,
+                                    // a po dojechaniu na sam koniec odsłania końcówkę tła
+                                    val layoutInfo = listState.layoutInfo
+                                    val tailItem = layoutInfo.visibleItemsInfo
+                                        .lastOrNull { it.key == BOTTOM_TAIL_KEY }
+                                    val cardBottomPx = if (tailItem == null) {
+                                        size.height
+                                    } else {
+                                        val tailTopPx = (tailItem.offset - layoutInfo.viewportStartOffset).toFloat()
+                                        tailTopPx
+                                            .coerceAtLeast(size.height - bottomTailHeightPx)
+                                            .coerceAtMost(size.height)
+                                    }
+                                    drawRect(
+                                        color = colors.cardContainer,
+                                        topLeft = Offset(sideInsetPx, 0f),
+                                        size = Size(
+                                            width = (size.width - sideInsetPx * 2f).coerceAtLeast(0f),
+                                            height = cardBottomPx.coerceAtLeast(0f)
+                                        )
+                                    )
+                                }
+                        ) {
                                 session.sections.forEach { section ->
                                     item(key = "header_${section.id}") {
                                         SectionHeader(
@@ -355,8 +400,13 @@ fun CurrentTrainingScreen(
                                 item(key = "footer_actions") {
                                     TrainingFooterActions(
                                         onAddSectionClick = actions.onAddSectionClick,
-                                        onFinishClick = actions.onFinishClick
+                                        onFinishClick = actions.onFinishClick,
+                                        modifier = Modifier.padding(bottom = 12.dp)
                                     )
+                                }
+
+                                item(key = BOTTOM_TAIL_KEY) {
+                                    Spacer(modifier = Modifier.height(bottomTailHeight))
                                 }
                             }
                         }
@@ -364,7 +414,6 @@ fun CurrentTrainingScreen(
                 }
             }
         }
-    }
 
     TrainingDialogsHost(
         uiState = uiState,
@@ -375,12 +424,13 @@ fun CurrentTrainingScreen(
 @Composable
 private fun TrainingFooterActions(
     onAddSectionClick: () -> Unit,
-    onFinishClick: () -> Unit
+    onFinishClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
     ) {
