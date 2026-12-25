@@ -45,6 +45,7 @@ import com.boulderingapp.ui.screens.training.current.CurrentTrainingActions
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingScreen
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingViewModel
 import com.boulderingapp.ui.screens.training.current.ExerciseActions
+import com.boulderingapp.ui.screens.training.current.FinishActions
 import com.boulderingapp.ui.screens.training.current.HangboardActions
 import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
@@ -69,11 +70,12 @@ class MainActivity : ComponentActivity() {
             val changeEmailState = rememberChangeEmailState()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
-            val showBottomBar = currentRoute in Screen.bottomNavRoutes
             val activeSession by remember {
                 trainingRepository.getActiveSession()
             }.collectAsState(initial = null)
             val hasActiveTraining = activeSession != null && activeSession?.isFinished == false
+            val showBottomBar = currentRoute in Screen.bottomNavRoutes ||
+                (currentRoute == Screen.CurrentTraining.route && !hasActiveTraining)
             val isFullScreenOverlayOpen = changePasswordState.isVisible || changeEmailState.isVisible
             val navigateToTab: (String) -> Unit = { targetRoute ->
                 if (currentRoute != targetRoute) {
@@ -238,11 +240,13 @@ class MainActivity : ComponentActivity() {
                             CurrentTrainingScreen(
                                 uiState = uiState,
                                 actions = CurrentTrainingActions(
+                                    onStartEmptyWorkout = viewModel::onStartEmptyWorkout,
+                                    onStartFromPlan = viewModel::onStartFromPlan,
                                     onCloseClick = { navigateToTab(Screen.HistoryTrainings.route) },
                                     onAddSectionClick = viewModel::onOpenAddSectionDialog,
                                     onSelectSectionPreset = viewModel::onAddSectionPreset,
                                     onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
-                                    onFinishClick = viewModel::onFinishTraining,
+                                    onFinishClick = viewModel::onOpenFinishDialog,
                                     onConfirmPinNote = viewModel::onConfirmPinNote,
                                     onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
                                     sections = SectionActions(
@@ -294,12 +298,26 @@ class MainActivity : ComponentActivity() {
                                         onSendTypeChange = viewModel::onChangeSendType,
                                         onAttemptsChange = viewModel::onChangeAttempts,
                                         onRemoveTag = viewModel::onRemoveTag,
+                                        onAddTagClick = viewModel::onOpenTagPicker,
+                                        onTagsSelected = viewModel::onConfirmTags,
+                                        onDismissTagPicker = viewModel::onDismissTagPicker,
                                         onNoteChange = viewModel::onRouteNoteChange,
                                         onClearNote = viewModel::onClearRouteNote,
+                                        onAddMediaClick = viewModel::onOpenAddMediaDialog,
+                                        onMediaAdded = viewModel::onConfirmAddMedia,
+                                        onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
                                         onRemoveMedia = viewModel::onRemoveMedia,
                                         onDeleteRoute = viewModel::onDeleteRoute,
                                         onAddRoute = viewModel::onAddRoute
-                                        // TODO: Podpiąć pop-upy pod onAddTagClick, onAddMediaClick
+                                    ),
+                                    finish = FinishActions(
+                                        onContinue = viewModel::onContinueTraining,
+                                        onRequestDiscard = viewModel::onRequestDiscardTraining,
+                                        onConfirmDiscard = viewModel::onConfirmDiscardTraining,
+                                        onDismissDiscard = viewModel::onDismissDiscardTraining,
+                                        onSaveAndUpdatePlan = viewModel::onSaveTrainingAndUpdatePlan,
+                                        onSaveAndCreateNewPlan = viewModel::onSaveTrainingAndCreateNewPlan,
+                                        onSaveWithoutChangingPlan = viewModel::onSaveTrainingWithoutChangingPlan
                                     )
                                 )
                             )

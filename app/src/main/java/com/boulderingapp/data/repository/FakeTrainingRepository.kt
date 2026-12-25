@@ -1,12 +1,15 @@
 package com.boulderingapp.data.repository
 
 import com.boulderingapp.domain.model.BoulderRoute
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.domain.model.MediaType
+import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.repository.TrainingRepository
@@ -25,10 +28,13 @@ import javax.inject.Singleton
 class FakeTrainingRepository @Inject constructor() : TrainingRepository {
     private val _activeSession = MutableStateFlow<TrainingSession?>(createInitialActiveSession())
     private val _finishedSessions = MutableStateFlow(createSampleFinishedSessions())
+    private val _plans = MutableStateFlow<List<TrainingPlan>>(emptyList())
 
     override fun getActiveSession(): Flow<TrainingSession?> = _activeSession.asStateFlow()
 
     override fun getFinishedSessions(): Flow<List<TrainingSession>> = _finishedSessions.asStateFlow()
+
+    override fun getPlans(): Flow<List<TrainingPlan>> = _plans.asStateFlow()
 
     override suspend fun getSessionById(sessionId: String): TrainingSession? {
         val active = _activeSession.value
@@ -42,6 +48,17 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
 
     override suspend fun updateActiveSession(session: TrainingSession) {
         _activeSession.value = session
+    }
+
+    override suspend fun savePlan(plan: TrainingPlan) {
+        _plans.update { existing ->
+            val index = existing.indexOfFirst { it.id == plan.id }
+            if (index >= 0) {
+                existing.toMutableList().apply { set(index, plan) }
+            } else {
+                existing + plan
+            }
+        }
     }
 
     override suspend fun finishActiveSession(durationSeconds: Long) {
@@ -128,7 +145,10 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G5C_PLUS,
                             sendType = SendType.FLASH,
                             attempts = 1,
-                            tags = listOf("overhang", "dyno"),
+                            tags = listOf(
+                                PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                PredefinedBoulderTag.DYNO.toBoulderTag()
+                            ),
                             loggedAtSeconds = 12 * 60L // 12 min
                         ),
                         BoulderRoute(
@@ -136,7 +156,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6A,
                             sendType = SendType.TOP,
                             attempts = 2,
-                            tags = listOf("slab"),
+                            tags = listOf(PredefinedBoulderTag.SLAB.toBoulderTag()),
                             loggedAtSeconds = 28 * 60L // 28 min
                         ),
                         BoulderRoute(
@@ -144,7 +164,12 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6B_PLUS,
                             sendType = SendType.ATTEMPT,
                             attempts = 5,
-                            tags = listOf("crimps", "power", "technical", "heel hook"),
+                            tags = listOf(
+                                PredefinedBoulderTag.CRIMPS.toBoulderTag(),
+                                PredefinedBoulderTag.POWERFUL.toBoulderTag(),
+                                PredefinedBoulderTag.TECHNICAL.toBoulderTag(),
+                                BoulderTag.Custom("heel hook")
+                            ),
                             media = listOf(
                                 TrainingMedia(
                                     id = "media-1",
@@ -174,12 +199,23 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                             grade = ClimbGrade.G6B,
                             sendType = SendType.TOP,
                             attempts = 3,
-                            tags = listOf("Slab", "Technical"),
+                            tags = listOf(
+                                PredefinedBoulderTag.SLAB.toBoulderTag(),
+                                PredefinedBoulderTag.TECHNICAL.toBoulderTag()
+                            ),
                             note = "Text example",
                             loggedAtSeconds = 68 * 60L // 1:08 h
                         )
                     )
                 )
+            )
+        )
+
+        fun createSamplePlans(): List<TrainingPlan> = listOf(
+            TrainingPlan.fromSession(
+                session = createInitialActiveSession(),
+                id = "plan-a",
+                name = "Plan A"
             )
         )
 
@@ -218,19 +254,22 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     grade = ClimbGrade.G5B,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("slab")
+                                    tags = listOf(PredefinedBoulderTag.SLAB.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6A,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("crimps")
+                                    tags = listOf(PredefinedBoulderTag.CRIMPS.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6A_PLUS,
                                     sendType = SendType.TOP,
                                     attempts = 4,
-                                    tags = listOf("overhang", "power")
+                                    tags = listOf(
+                                        PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                        PredefinedBoulderTag.POWERFUL.toBoulderTag()
+                                    )
                                 )
                             )
                         )
@@ -252,13 +291,16 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     grade = ClimbGrade.G5C,
                                     sendType = SendType.FLASH,
                                     attempts = 1,
-                                    tags = listOf("technical")
+                                    tags = listOf(PredefinedBoulderTag.TECHNICAL.toBoulderTag())
                                 ),
                                 BoulderRoute(
                                     grade = ClimbGrade.G6B,
                                     sendType = SendType.ATTEMPT,
                                     attempts = 6,
-                                    tags = listOf("overhang", "dyno"),
+                                    tags = listOf(
+                                        PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+                                        PredefinedBoulderTag.DYNO.toBoulderTag()
+                                    ),
                                     note = "Almost stuck the top hold"
                                 )
                             )

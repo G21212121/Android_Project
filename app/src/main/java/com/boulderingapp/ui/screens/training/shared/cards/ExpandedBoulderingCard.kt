@@ -35,19 +35,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.boulderingapp.domain.model.BoulderRoute
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.MediaType
+import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.shared.components.AttemptsCounter
 import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
 import com.boulderingapp.ui.screens.training.shared.components.RemovableTagChip
+import com.boulderingapp.ui.screens.training.shared.components.RouteMediaThumbnailImage
 import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -60,7 +61,7 @@ fun ExpandedBoulderingCard(
     onGradeClick: () -> Unit,
     onSendTypeChange: (SendType) -> Unit,
     onAttemptsChange: (Int) -> Unit,
-    onRemoveTag: (String) -> Unit,
+    onRemoveTag: (BoulderTag) -> Unit,
     onAddTagClick: () -> Unit,
     onNoteChange: (String) -> Unit,
     onClearNote: () -> Unit,
@@ -221,7 +222,7 @@ fun ExpandedBoulderingCard(
             ) {
                 route.tags.forEach { tag ->
                     RemovableTagChip(
-                        tag = tag,
+                        tag = tag.label,
                         onRemove = { onRemoveTag(tag) },
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
@@ -366,14 +367,11 @@ private fun EditableMediaThumbnail(
                 .size(26.dp)
         )
 
-        if (media.uri.contains("://") || media.uri.startsWith("/")) {
-            AsyncImage(
-                model = media.uri,
-                contentDescription = if (isVideo) "Route video" else "Route photo",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        RouteMediaThumbnailImage(
+            media = media,
+            contentDescription = if (isVideo) "Route video" else "Route photo",
+            modifier = Modifier.fillMaxSize()
+        )
 
         if (isVideo) {
             Icon(
@@ -415,7 +413,10 @@ private fun ExpandedBoulderingPreviewContent() {
         grade = ClimbGrade.G6B,
         sendType = SendType.TOP,
         attempts = 3,
-        tags = listOf("Slab", "Technical"),
+        tags = listOf(
+            PredefinedBoulderTag.SLAB.toBoulderTag(),
+            PredefinedBoulderTag.TECHNICAL.toBoulderTag()
+        ),
         note = "Text example",
         media = listOf(
             TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
@@ -432,7 +433,10 @@ private fun ExpandedBoulderingPreviewContent() {
         grade = ClimbGrade.G5C_PLUS,
         sendType = SendType.FLASH,
         attempts = 1,
-        tags = listOf("Overhang", "Dyno"),
+        tags = listOf(
+            PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+            PredefinedBoulderTag.DYNO.toBoulderTag()
+        ),
         note = null
     )
 

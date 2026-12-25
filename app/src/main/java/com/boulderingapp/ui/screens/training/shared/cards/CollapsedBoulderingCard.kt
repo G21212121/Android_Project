@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -39,13 +38,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.boulderingapp.domain.model.BoulderRoute
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.MediaType
+import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.shared.components.GradeCircle
+import com.boulderingapp.ui.screens.training.shared.components.RouteMediaThumbnailImage
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.theme.Black
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -202,7 +203,7 @@ fun CollapsedBoulderingCard(
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun WholeTagsSummaryText(
-    tags: List<String>,
+    tags: List<BoulderTag>,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
@@ -216,7 +217,7 @@ private fun WholeTagsSummaryText(
             if (tags.isEmpty() || maxWidthPx <= 0) {
                 ""
             } else {
-                val formatted = tags.map { "(${it.replace(' ', '\u00A0')})" }
+                val formatted = tags.map { "(${it.label.replace(' ', '\u00A0')})" }
                 val measureConstraints = Constraints(maxWidth = maxWidthPx)
 
                 fun fits(candidate: String): Boolean {
@@ -281,14 +282,11 @@ private fun RouteMediaTile(
             modifier = Modifier.size(36.dp)
         )
 
-        if (media.uri.contains("://") || media.uri.startsWith("/")) {
-            AsyncImage(
-                model = media.uri,
-                contentDescription = if (isVideo) "Route video thumbnail" else "Route photo",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        RouteMediaThumbnailImage(
+            media = media,
+            contentDescription = if (isVideo) "Route video thumbnail" else "Route photo",
+            modifier = Modifier.fillMaxSize()
+        )
 
         val hiddenCount = count - 1
         if (hiddenCount >= 1) {
@@ -338,7 +336,10 @@ private fun CollapsedBoulderingPreviewContent() {
         grade = ClimbGrade.G5C_PLUS,
         sendType = SendType.FLASH,
         attempts = 1,
-        tags = listOf("overhang", "dyno"),
+        tags = listOf(
+            PredefinedBoulderTag.OVERHANG.toBoulderTag(),
+            PredefinedBoulderTag.DYNO.toBoulderTag()
+        ),
         loggedAtSeconds = 12 * 60L
     )
     val topRoute = BoulderRoute(
@@ -346,7 +347,7 @@ private fun CollapsedBoulderingPreviewContent() {
         grade = ClimbGrade.G6A,
         sendType = SendType.TOP,
         attempts = 2,
-        tags = listOf("slab"),
+        tags = listOf(PredefinedBoulderTag.SLAB.toBoulderTag()),
         loggedAtSeconds = 28 * 60L
     )
     val attemptWithMediaRoute = BoulderRoute(
@@ -354,7 +355,12 @@ private fun CollapsedBoulderingPreviewContent() {
         grade = ClimbGrade.G6B_PLUS,
         sendType = SendType.ATTEMPT,
         attempts = 5,
-        tags = listOf("crimps", "power", "technical", "heel hook"),
+        tags = listOf(
+            PredefinedBoulderTag.CRIMPS.toBoulderTag(),
+            PredefinedBoulderTag.POWERFUL.toBoulderTag(),
+            PredefinedBoulderTag.TECHNICAL.toBoulderTag(),
+            BoulderTag.Custom("heel hook")
+        ),
         note = "Heel hook on the left volume",
         media = listOf(
             TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
@@ -369,7 +375,7 @@ private fun CollapsedBoulderingPreviewContent() {
         grade = ClimbGrade.G6A_PLUS,
         sendType = SendType.TOP,
         attempts = 3,
-        tags = listOf("balance"),
+        tags = listOf(BoulderTag.Custom("balance")),
         media = listOf(
             TrainingMedia(uri = "sample_image_1", type = MediaType.IMAGE),
             TrainingMedia(uri = "sample_video_1", type = MediaType.VIDEO),

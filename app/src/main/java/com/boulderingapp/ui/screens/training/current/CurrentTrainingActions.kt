@@ -1,5 +1,6 @@
 package com.boulderingapp.ui.screens.training.current
 
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
@@ -7,6 +8,8 @@ import com.boulderingapp.domain.model.HangboardFinger
 import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingMedia
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 
 // Pogrupowane akcje UI dla CurrentTrainingScreen — czytelny podział na sekcje, ćwiczenia, hangboard i trasy
@@ -62,17 +65,33 @@ data class RouteActions(
     val onDismissGradePicker: () -> Unit = {},
     val onSendTypeChange: (sectionId: String, routeId: String, sendType: SendType) -> Unit = { _, _, _ -> },
     val onAttemptsChange: (sectionId: String, routeId: String, delta: Int) -> Unit = { _, _, _ -> },
-    val onRemoveTag: (sectionId: String, routeId: String, tag: String) -> Unit = { _, _, _ -> },
+    val onRemoveTag: (sectionId: String, routeId: String, tag: BoulderTag) -> Unit = { _, _, _ -> },
     val onAddTagClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onTagsSelected: (tags: List<BoulderTag>) -> Unit = {},
+    val onDismissTagPicker: () -> Unit = {},
     val onNoteChange: (sectionId: String, routeId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearNote: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
+    val onMediaAdded: (media: List<TrainingMedia>) -> Unit = {},
+    val onDismissAddMediaDialog: () -> Unit = {},
     val onRemoveMedia: (sectionId: String, routeId: String, mediaId: String) -> Unit = { _, _, _ -> },
     val onDeleteRoute: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddRoute: (sectionId: String) -> Unit = {}
 )
 
+data class FinishActions(
+    val onContinue: () -> Unit = {},
+    val onRequestDiscard: () -> Unit = {},
+    val onConfirmDiscard: () -> Unit = {},
+    val onDismissDiscard: () -> Unit = {},
+    val onSaveAndUpdatePlan: () -> Unit = {},
+    val onSaveAndCreateNewPlan: (planName: String) -> Unit = {},
+    val onSaveWithoutChangingPlan: () -> Unit = {}
+)
+
 data class CurrentTrainingActions(
+    val onStartEmptyWorkout: () -> Unit = {},
+    val onStartFromPlan: (TrainingPlan) -> Unit = {},
     val onCloseClick: () -> Unit = {},
     val onAddSectionClick: () -> Unit = {},
     val onSelectSectionPreset: (SectionPreset) -> Unit = {},
@@ -83,5 +102,6 @@ data class CurrentTrainingActions(
     val sections: SectionActions = SectionActions(),
     val exercises: ExerciseActions = ExerciseActions(),
     val hangboard: HangboardActions = HangboardActions(),
-    val routes: RouteActions = RouteActions()
+    val routes: RouteActions = RouteActions(),
+    val finish: FinishActions = FinishActions()
 )

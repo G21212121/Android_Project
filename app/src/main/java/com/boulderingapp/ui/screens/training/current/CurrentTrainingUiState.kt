@@ -1,14 +1,30 @@
 package com.boulderingapp.ui.screens.training.current
 
+import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSession
+import com.boulderingapp.domain.model.TrainingSummary
 
 data class GradePickerTarget(
     val sectionId: String,
     val routeId: String,
     val currentGrade: ClimbGrade,
     val sendType: SendType
+)
+
+data class TagPickerTarget(
+    val sectionId: String,
+    val routeId: String,
+    val currentTags: List<BoulderTag>
+)
+
+data class AddMediaTarget(
+    val sectionId: String,
+    val routeId: String,
+    val photoCount: Int,
+    val videoCount: Int
 )
 
 sealed interface PinNoteTarget {
@@ -42,6 +58,7 @@ data class DeleteSectionTarget(
 
 data class CurrentTrainingUiState(
     val session: TrainingSession? = null,
+    val plans: List<TrainingPlan> = emptyList(),
     val elapsedSeconds: Long = 0L,
     val expandedRouteId: String? = null,
     val editingExerciseId: String? = null,
@@ -49,8 +66,12 @@ data class CurrentTrainingUiState(
     val editingSectionId: String? = null,
     val isAddSectionDialogOpen: Boolean = false,
     val gradePickerTarget: GradePickerTarget? = null,
+    val tagPickerTarget: TagPickerTarget? = null,
+    val addMediaTarget: AddMediaTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,
+    val finishSummary: TrainingSummary? = null,
+    val isDiscardConfirmOpen: Boolean = false,
     val isLoading: Boolean = true,
     val isTrainingClosed: Boolean = false // true po kliknięciu FINISH lub X
 ) {
