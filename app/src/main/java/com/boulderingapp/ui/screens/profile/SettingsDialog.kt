@@ -129,7 +129,7 @@ fun SettingsDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "BG Animation",
+                        text = "Background animation",
                         color = colors.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )

@@ -4,7 +4,11 @@ import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.Exercise
+import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
+import com.boulderingapp.domain.model.HangboardExercise
+import com.boulderingapp.domain.model.HangboardFinger
+import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.PredefinedBoulderTag
 import com.boulderingapp.domain.model.SendType
@@ -318,6 +322,57 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                         PredefinedBoulderTag.DYNO.toBoulderTag()
                                     ),
                                     note = "Almost stuck the top hold"
+                                )
+                            )
+                        )
+                    )
+                ),
+                TrainingSession(
+                    id = "session-past-3",
+                    planId = null,
+                    title = "Strength & Hangboard",
+                    startedAtMillis = now - 35 * ONE_DAY_MILLIS,
+                    durationSeconds = 3300L, // 55m
+                    isFinished = true,
+                    sections = listOf(
+                        TrainingSection.ExerciseSection(
+                            id = "past-3-weights",
+                            title = "WEIGHTLIFTING",
+                            exercises = listOf(
+                                Exercise(
+                                    id = "past-3-ex-1",
+                                    name = "Weighted Pull-ups",
+                                    metricType = ExerciseMetricType.REPS,
+                                    series = listOf(
+                                        ExerciseSeries(seriesCount = 4, reps = 5, weightKg = 15f)
+                                    )
+                                ),
+                                Exercise(
+                                    id = "past-3-ex-2",
+                                    name = "Dumbbell Rows",
+                                    metricType = ExerciseMetricType.REPS,
+                                    series = listOf(
+                                        ExerciseSeries(seriesCount = 3, reps = 10, weightKg = 20f)
+                                    )
+                                )
+                            )
+                        ),
+                        TrainingSection.HangboardSection(
+                            id = "past-3-hangboard",
+                            title = "HANGBOARD",
+                            exercises = listOf(
+                                HangboardExercise(
+                                    id = "past-3-hb-1",
+                                    name = "Max Hangs 20mm",
+                                    gripType = HangboardGripType.HALF_CRIMP,
+                                    fingers = HangboardFinger.DEFAULT_FOUR,
+                                    edgeWidthMm = 20,
+                                    slopeAngleDeg = 0,
+                                    metricType = ExerciseMetricType.TIME,
+                                    note = "3 min rest between sets",
+                                    series = listOf(
+                                        ExerciseSeries(seriesCount = 5, durationSeconds = 10, weightKg = 10f)
+                                    )
                                 )
                             )
                         )

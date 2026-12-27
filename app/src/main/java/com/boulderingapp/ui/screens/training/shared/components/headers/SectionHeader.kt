@@ -30,15 +30,16 @@ import com.boulderingapp.ui.screens.training.shared.components.buttons.NotePinBu
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Nagłówek sekcji: tryb podglądu (nazwa + opcjonalna notatka + EditBtn) oraz tryb edycji sekcji
+// Nagłówek sekcji: tryb podglądu (nazwa + opcjonalna notatka + EditBtn), tryb edycji oraz readOnly (historia)
 @Composable
 fun SectionHeader(
     title: String,
-    onEditClick: () -> Unit,
+    onEditClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     note: String? = null,
     isNotePinned: Boolean = false,
     isEditing: Boolean = false,
+    readOnly: Boolean = false,
     onTitleChange: (String) -> Unit = {},
     onNoteChange: (String) -> Unit = {},
     onClearNote: () -> Unit = {},
@@ -48,7 +49,7 @@ fun SectionHeader(
 ) {
     val colors = BoulderingTheme.colors
 
-    if (!isEditing) {
+    if (!isEditing || readOnly) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = modifier
@@ -63,14 +64,16 @@ fun SectionHeader(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .padding(horizontal = 52.dp)
+                        .padding(horizontal = if (readOnly) 12.dp else 52.dp)
                 )
 
-                EditCircleBtn(
-                    onClick = onEditClick,
-                    contentDescription = "Edit $title",
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
+                if (!readOnly) {
+                    EditCircleBtn(
+                        onClick = onEditClick,
+                        contentDescription = "Edit $title",
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
             }
 
             note?.takeIf { it.isNotBlank() }?.let { sectionNote ->
@@ -85,7 +88,12 @@ fun SectionHeader(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                            .padding(
+                                start = 10.dp,
+                                end = if (readOnly) 10.dp else 4.dp,
+                                top = if (readOnly) 6.dp else 4.dp,
+                                bottom = if (readOnly) 6.dp else 4.dp
+                            )
                     ) {
                         Text(
                             text = "Note: $sectionNote",
@@ -94,10 +102,12 @@ fun SectionHeader(
                             modifier = Modifier.weight(1f)
                         )
 
-                        NotePinButton(
-                            isPinned = isNotePinned,
-                            onClick = onPinNoteClick
-                        )
+                        if (!readOnly) {
+                            NotePinButton(
+                                isPinned = isNotePinned,
+                                onClick = onPinNoteClick
+                            )
+                        }
                     }
                 }
             }
@@ -295,6 +305,12 @@ private fun SectionHeaderPreviewContent() {
                 isNotePinned = false,
                 isEditing = true,
                 onEditClick = {}
+            )
+
+            SectionHeader(
+                title = "HANGBOARD (READ ONLY)",
+                note = "Completed all sets cleanly",
+                readOnly = true
             )
         }
     }
