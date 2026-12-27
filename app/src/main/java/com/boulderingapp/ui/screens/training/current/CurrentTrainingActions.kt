@@ -105,3 +105,94 @@ data class CurrentTrainingActions(
     val routes: RouteActions = RouteActions(),
     val finish: FinishActions = FinishActions()
 )
+
+fun CurrentTrainingViewModel.toActions(
+    onCloseClick: () -> Unit,
+    onFinishClick: () -> Unit,
+    onTrainingSaved: () -> Unit = {}
+): CurrentTrainingActions = CurrentTrainingActions(
+    onCloseClick = onCloseClick,
+    onAddSectionClick = ::onOpenAddSectionDialog,
+    onSelectSectionPreset = ::onAddSectionPreset,
+    onDismissAddSectionDialog = ::onDismissAddSectionDialog,
+    onFinishClick = onFinishClick,
+    onConfirmPinNote = ::onConfirmPinNote,
+    onDismissPinNoteDialog = ::onDismissPinNoteDialog,
+    sections = SectionActions(
+        onToggleEditing = ::onToggleSectionEditing,
+        onTitleChange = ::onSectionTitleChange,
+        onNoteChange = ::onSectionNoteChange,
+        onClearNote = ::onClearSectionNote,
+        onRequestPinNote = ::onRequestPinSectionNote,
+        onRequestDelete = ::onRequestDeleteSection,
+        onConfirmDelete = ::onConfirmDeleteSection,
+        onDismissDelete = ::onDismissDeleteSection
+    ),
+    exercises = ExerciseActions(
+        onToggleEditing = ::onToggleExerciseEditing,
+        onNameChange = ::onExerciseNameChange,
+        onMetricTypeChange = ::onExerciseMetricTypeChange,
+        onUsesBodyWeightChange = ::onExerciseUsesBodyWeightChange,
+        onNoteChange = ::onExerciseNoteChange,
+        onClearNote = ::onClearExerciseNote,
+        onRequestPinNote = ::onRequestPinExerciseNote,
+        onAddSeries = ::onAddSeries,
+        onSeriesChange = ::onSeriesChange,
+        onDeleteSeries = ::onDeleteSeries,
+        onDeleteExercise = ::onDeleteExercise,
+        onAddExercise = ::onAddExercise
+    ),
+    hangboard = HangboardActions(
+        onToggleEditing = ::onToggleHangboardEditing,
+        onNameChange = ::onHangboardNameChange,
+        onHandChange = ::onHangboardHandChange,
+        onGripTypeChange = ::onHangboardGripTypeChange,
+        onToggleFinger = ::onHangboardToggleFinger,
+        onEdgeWidthChange = ::onHangboardEdgeWidthChange,
+        onSlopeAngleChange = ::onHangboardSlopeAngleChange,
+        onMetricTypeChange = ::onHangboardMetricTypeChange,
+        onNoteChange = ::onHangboardNoteChange,
+        onClearNote = ::onClearHangboardNote,
+        onRequestPinNote = ::onRequestPinHangboardNote,
+        onAddSeries = ::onAddHangboardSeries,
+        onSeriesChange = ::onHangboardSeriesChange,
+        onDeleteSeries = ::onDeleteHangboardSeries,
+        onDeleteExercise = ::onDeleteHangboardExercise,
+        onAddExercise = ::onAddHangboardExercise
+    ),
+    routes = RouteActions(
+        onToggleExpanded = ::onToggleRouteExpanded,
+        onGradeClick = ::onOpenGradePicker,
+        onGradeSelected = ::onConfirmGrade,
+        onDismissGradePicker = ::onDismissGradePicker,
+        onSendTypeChange = ::onChangeSendType,
+        onAttemptsChange = ::onChangeAttempts,
+        onRemoveTag = ::onRemoveTag,
+        onAddTagClick = ::onOpenTagPicker,
+        onTagsSelected = ::onConfirmTags,
+        onDismissTagPicker = ::onDismissTagPicker,
+        onNoteChange = ::onRouteNoteChange,
+        onClearNote = ::onClearRouteNote,
+        onAddMediaClick = ::onOpenAddMediaDialog,
+        onMediaAdded = ::onConfirmAddMedia,
+        onDismissAddMediaDialog = ::onDismissAddMediaDialog,
+        onOpenMediaViewer = ::onOpenMediaViewer,
+        onDismissMediaViewer = ::onDismissMediaViewer,
+        onRemoveMedia = ::onRemoveMedia,
+        onDeleteRoute = ::onDeleteRoute,
+        onAddRoute = ::onAddRoute
+    ),
+    finish = FinishActions(
+        onContinue = ::onContinueTraining,
+        onRequestDiscard = ::onRequestDiscardTraining,
+        onConfirmDiscard = ::onConfirmDiscardTraining,
+        onDismissDiscard = ::onDismissDiscardTraining,
+        onSaveAndUpdatePlan = { onSaveTrainingAndUpdatePlan(onTrainingSaved) },
+        onSaveAndCreateNewPlan = { planName ->
+            onSaveTrainingAndCreateNewPlan(planName, onTrainingSaved)
+        },
+        onSaveWithoutChangingPlan = {
+            onSaveTrainingWithoutChangingPlan(onTrainingSaved)
+        }
+    )
+)

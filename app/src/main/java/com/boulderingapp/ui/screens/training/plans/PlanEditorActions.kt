@@ -21,3 +21,57 @@ data class PlanEditorActions(
     val exercises: ExerciseActions = ExerciseActions(),
     val hangboard: HangboardActions = HangboardActions()
 )
+
+fun PlanEditorViewModel.toActions(
+    onBackClick: () -> Unit
+): PlanEditorActions = PlanEditorActions(
+    onBackClick = onBackClick,
+    onNameChange = ::onNameChange,
+    onToggleDay = ::onToggleDay,
+    onAddSectionClick = ::onOpenAddSectionDialog,
+    onSelectSectionPreset = ::onAddSectionPreset,
+    onDismissAddSectionDialog = ::onDismissAddSectionDialog,
+    onSavePlanClick = ::onSavePlan,
+    onRequestDeletePlan = ::onRequestDeletePlan,
+    onDismissDeletePlan = ::onDismissDeletePlan,
+    onConfirmDeletePlan = ::onConfirmDeletePlan,
+    sections = SectionActions(
+        onToggleEditing = ::onToggleSectionEditing,
+        onTitleChange = ::onSectionTitleChange,
+        onNoteChange = ::onSectionNoteChange,
+        onClearNote = ::onClearSectionNote,
+        onRequestDelete = ::onRequestDeleteSection,
+        onConfirmDelete = ::onConfirmDeleteSection,
+        onDismissDelete = ::onDismissDeleteSection
+    ),
+    exercises = ExerciseActions(
+        onToggleEditing = ::onToggleExerciseEditing,
+        onNameChange = ::onExerciseNameChange,
+        onMetricTypeChange = ::onExerciseMetricTypeChange,
+        onUsesBodyWeightChange = ::onExerciseUsesBodyWeightChange,
+        onNoteChange = ::onExerciseNoteChange,
+        onClearNote = ::onClearExerciseNote,
+        onAddSeries = ::onAddSeries,
+        onSeriesChange = ::onSeriesChange,
+        onDeleteSeries = ::onDeleteSeries,
+        onDeleteExercise = ::onDeleteExercise,
+        onAddExercise = ::onAddExercise
+    ),
+    hangboard = HangboardActions(
+        onToggleEditing = ::onToggleHangboardEditing,
+        onNameChange = ::onHangboardNameChange,
+        onHandChange = ::onHangboardHandChange,
+        onGripTypeChange = ::onHangboardGripTypeChange,
+        onToggleFinger = ::onHangboardToggleFinger,
+        onEdgeWidthChange = ::onHangboardEdgeWidthChange,
+        onSlopeAngleChange = ::onHangboardSlopeAngleChange,
+        onMetricTypeChange = ::onHangboardMetricTypeChange,
+        onNoteChange = ::onHangboardNoteChange,
+        onClearNote = ::onClearHangboardNote,
+        onAddSeries = ::onAddHangboardSeries,
+        onSeriesChange = ::onHangboardSeriesChange,
+        onDeleteSeries = ::onDeleteHangboardSeries,
+        onDeleteExercise = ::onDeleteHangboardExercise,
+        onAddExercise = ::onAddHangboardExercise
+    )
+)

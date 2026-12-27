@@ -14,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.boulderingapp.domain.repository.ProfileRepository
 import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.navigation.AppNavGraph
 import com.boulderingapp.navigation.Screen
@@ -29,6 +31,7 @@ import com.boulderingapp.ui.screens.profile.rememberSettingsState
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -36,6 +39,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var trainingRepository: TrainingRepository
+
+    @Inject
+    lateinit var profileRepository: ProfileRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,8 +129,10 @@ class MainActivity : ComponentActivity() {
 
                     ChangeEmailHost(
                         state = changeEmailState,
-                        onEmailChanged = { _, _ ->
-                            // TODO: Zweryfikować currentPassword i zaktualizować email
+                        onEmailChanged = { newEmail, _ ->
+                            lifecycleScope.launch {
+                                profileRepository.updateEmail(newEmail)
+                            }
                         }
                     )
                 }

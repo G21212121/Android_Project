@@ -17,9 +17,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeHomeRepository
 import com.boulderingapp.data.repository.FakeProfileRepository
+import com.boulderingapp.domain.model.BodyWeightChartRange
 import com.boulderingapp.domain.model.TimePeriod
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.components.WorkoutCalendar
+import com.boulderingapp.ui.screens.profile.components.BodyWeightChartCard
 import com.boulderingapp.ui.screens.profile.components.GradePyramidCard
 import com.boulderingapp.ui.screens.profile.components.ProfileHeaderCard
 import com.boulderingapp.ui.screens.profile.components.StatsSectionCard
@@ -34,6 +36,8 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onBwRangeSelected: (BodyWeightChartRange) -> Unit = {},
+    onBodyWeightLogged: (Float) -> Unit = {},
     onMonthChanged: (YearMonth) -> Unit = {},
     onDateSelected: (LocalDate) -> Unit = {},
     bottomBar: @Composable () -> Unit = {}
@@ -89,7 +93,18 @@ fun ProfileScreen(
                         )
                     }
 
-                    // 4. Kalendarz treningów
+                    // 4. Wykres zmian masy ciała (BW) w czasie
+                    item {
+                        BodyWeightChartCard(
+                            entries = uiState.bodyWeightHistory,
+                            currentBodyWeightKg = uiState.bodyWeightKg,
+                            selectedRange = uiState.selectedBwRange,
+                            onRangeSelected = onBwRangeSelected,
+                            onLogBodyWeight = onBodyWeightLogged
+                        )
+                    }
+
+                    // 5. Kalendarz treningów
                     item {
                         Box(
                             modifier = Modifier
@@ -118,7 +133,10 @@ private fun sampleProfileUiState(): ProfileUiState {
     val calendarData = FakeHomeRepository.createSampleCalendarData(month)
     return ProfileUiState(
         username = "Profile name",
+        email = "climber@example.com",
         avatarUrl = null,
+        bodyWeightKg = 70f,
+        bodyWeightHistory = FakeProfileRepository.createSampleBodyWeightHistory(),
         highestGrade = stats.highestGrade,
         selectedPeriod = stats.period,
         topCount = stats.topCount,

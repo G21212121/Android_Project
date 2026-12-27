@@ -27,23 +27,18 @@ import com.boulderingapp.ui.screens.profile.EditProfileDialog
 import com.boulderingapp.ui.screens.profile.ProfileScreen
 import com.boulderingapp.ui.screens.profile.ProfileViewModel
 import com.boulderingapp.ui.screens.profile.SettingsState
-import com.boulderingapp.ui.screens.training.current.CurrentTrainingActions
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingScreen
 import com.boulderingapp.ui.screens.training.current.CurrentTrainingViewModel
-import com.boulderingapp.ui.screens.training.current.ExerciseActions
-import com.boulderingapp.ui.screens.training.current.FinishActions
-import com.boulderingapp.ui.screens.training.current.HangboardActions
-import com.boulderingapp.ui.screens.training.current.RouteActions
-import com.boulderingapp.ui.screens.training.current.SectionActions
+import com.boulderingapp.ui.screens.training.current.toActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsViewModel
 import com.boulderingapp.ui.screens.training.history.TrainingDetailsScreen
 import com.boulderingapp.ui.screens.training.history.TrainingDetailsViewModel
-import com.boulderingapp.ui.screens.training.plans.PlanEditorActions
 import com.boulderingapp.ui.screens.training.plans.PlanEditorScreen
 import com.boulderingapp.ui.screens.training.plans.PlanEditorViewModel
 import com.boulderingapp.ui.screens.training.plans.StartWorkoutScreen
 import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
+import com.boulderingapp.ui.screens.training.plans.toActions
 
 @Composable
 fun AppNavGraph(
@@ -73,7 +68,7 @@ fun AppNavGraph(
                 onNavigateToRegister = { navController.navigate(Screen.Register.route) },
                 onNavigateToForgotPassword = { navController.navigate(Screen.ForgotPassword.route) },
                 onNavigateToStart = { navController.navigate(Screen.Starting.route) },
-                onLoginClick = { email, password ->
+                onLoginClick = { _, _ ->
                     // TODO: Tutaj w przyszłości podepniesz logowanie użytkownika
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Starting.route) { inclusive = true }
@@ -207,8 +202,7 @@ fun AppNavGraph(
 
             CurrentTrainingScreen(
                 uiState = uiState,
-                actions = buildCurrentTrainingActions(
-                    viewModel = viewModel,
+                actions = viewModel.toActions(
                     onCloseClick = { navController.popBackStack() },
                     onFinishClick = viewModel::onSaveHistoryChanges
                 )
@@ -223,6 +217,8 @@ fun AppNavGraph(
             ProfileScreen(
                 uiState = uiState,
                 onPeriodSelected = viewModel::onPeriodSelected,
+                onBwRangeSelected = viewModel::onBwRangeSelected,
+                onBodyWeightLogged = viewModel::onBodyWeightSaved,
                 onMonthChanged = viewModel::onMonthChanged,
                 onDateSelected = viewModel::onDateSelected,
                 onEditProfileClick = { showEditProfile = true },
@@ -232,6 +228,7 @@ fun AppNavGraph(
             if (showEditProfile) {
                 EditProfileDialog(
                     currentName = uiState.username,
+                    email = uiState.email,
                     avatarUrl = uiState.avatarUrl,
                     bodyWeightKg = uiState.bodyWeightKg,
                     onDismiss = { showEditProfile = false },
@@ -252,8 +249,7 @@ fun AppNavGraph(
 
                 CurrentTrainingScreen(
                     uiState = uiState,
-                    actions = buildCurrentTrainingActions(
-                        viewModel = viewModel,
+                    actions = viewModel.toActions(
                         onCloseClick = { onNavigateToTab(Screen.Home.route) },
                         onFinishClick = viewModel::onOpenFinishDialog,
                         onTrainingSaved = { onNavigateToTab(Screen.HistoryTrainings.route) }
@@ -299,158 +295,10 @@ fun AppNavGraph(
 
             PlanEditorScreen(
                 uiState = uiState,
-                actions = buildPlanEditorActions(
-                    viewModel = viewModel,
+                actions = viewModel.toActions(
                     onBackClick = { navController.popBackStack() }
                 )
             )
         }
     }
 }
-
-private fun buildCurrentTrainingActions(
-    viewModel: CurrentTrainingViewModel,
-    onCloseClick: () -> Unit,
-    onFinishClick: () -> Unit,
-    onTrainingSaved: () -> Unit = {}
-): CurrentTrainingActions = CurrentTrainingActions(
-    onCloseClick = onCloseClick,
-    onAddSectionClick = viewModel::onOpenAddSectionDialog,
-    onSelectSectionPreset = viewModel::onAddSectionPreset,
-    onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
-    onFinishClick = onFinishClick,
-    onConfirmPinNote = viewModel::onConfirmPinNote,
-    onDismissPinNoteDialog = viewModel::onDismissPinNoteDialog,
-    sections = SectionActions(
-        onToggleEditing = viewModel::onToggleSectionEditing,
-        onTitleChange = viewModel::onSectionTitleChange,
-        onNoteChange = viewModel::onSectionNoteChange,
-        onClearNote = viewModel::onClearSectionNote,
-        onRequestPinNote = viewModel::onRequestPinSectionNote,
-        onRequestDelete = viewModel::onRequestDeleteSection,
-        onConfirmDelete = viewModel::onConfirmDeleteSection,
-        onDismissDelete = viewModel::onDismissDeleteSection
-    ),
-    exercises = ExerciseActions(
-        onToggleEditing = viewModel::onToggleExerciseEditing,
-        onNameChange = viewModel::onExerciseNameChange,
-        onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
-        onUsesBodyWeightChange = viewModel::onExerciseUsesBodyWeightChange,
-        onNoteChange = viewModel::onExerciseNoteChange,
-        onClearNote = viewModel::onClearExerciseNote,
-        onRequestPinNote = viewModel::onRequestPinExerciseNote,
-        onAddSeries = viewModel::onAddSeries,
-        onSeriesChange = viewModel::onSeriesChange,
-        onDeleteSeries = viewModel::onDeleteSeries,
-        onDeleteExercise = viewModel::onDeleteExercise,
-        onAddExercise = viewModel::onAddExercise
-    ),
-    hangboard = HangboardActions(
-        onToggleEditing = viewModel::onToggleHangboardEditing,
-        onNameChange = viewModel::onHangboardNameChange,
-        onHandChange = viewModel::onHangboardHandChange,
-        onGripTypeChange = viewModel::onHangboardGripTypeChange,
-        onToggleFinger = viewModel::onHangboardToggleFinger,
-        onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
-        onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
-        onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
-        onNoteChange = viewModel::onHangboardNoteChange,
-        onClearNote = viewModel::onClearHangboardNote,
-        onRequestPinNote = viewModel::onRequestPinHangboardNote,
-        onAddSeries = viewModel::onAddHangboardSeries,
-        onSeriesChange = viewModel::onHangboardSeriesChange,
-        onDeleteSeries = viewModel::onDeleteHangboardSeries,
-        onDeleteExercise = viewModel::onDeleteHangboardExercise,
-        onAddExercise = viewModel::onAddHangboardExercise
-    ),
-    routes = RouteActions(
-        onToggleExpanded = viewModel::onToggleRouteExpanded,
-        onGradeClick = viewModel::onOpenGradePicker,
-        onGradeSelected = viewModel::onConfirmGrade,
-        onDismissGradePicker = viewModel::onDismissGradePicker,
-        onSendTypeChange = viewModel::onChangeSendType,
-        onAttemptsChange = viewModel::onChangeAttempts,
-        onRemoveTag = viewModel::onRemoveTag,
-        onAddTagClick = viewModel::onOpenTagPicker,
-        onTagsSelected = viewModel::onConfirmTags,
-        onDismissTagPicker = viewModel::onDismissTagPicker,
-        onNoteChange = viewModel::onRouteNoteChange,
-        onClearNote = viewModel::onClearRouteNote,
-        onAddMediaClick = viewModel::onOpenAddMediaDialog,
-        onMediaAdded = viewModel::onConfirmAddMedia,
-        onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
-        onOpenMediaViewer = viewModel::onOpenMediaViewer,
-        onDismissMediaViewer = viewModel::onDismissMediaViewer,
-        onRemoveMedia = viewModel::onRemoveMedia,
-        onDeleteRoute = viewModel::onDeleteRoute,
-        onAddRoute = viewModel::onAddRoute
-    ),
-    finish = FinishActions(
-        onContinue = viewModel::onContinueTraining,
-        onRequestDiscard = viewModel::onRequestDiscardTraining,
-        onConfirmDiscard = viewModel::onConfirmDiscardTraining,
-        onDismissDiscard = viewModel::onDismissDiscardTraining,
-        onSaveAndUpdatePlan = { viewModel.onSaveTrainingAndUpdatePlan(onTrainingSaved) },
-        onSaveAndCreateNewPlan = { planName ->
-            viewModel.onSaveTrainingAndCreateNewPlan(planName, onTrainingSaved)
-        },
-        onSaveWithoutChangingPlan = {
-            viewModel.onSaveTrainingWithoutChangingPlan(onTrainingSaved)
-        }
-    )
-)
-
-private fun buildPlanEditorActions(
-    viewModel: PlanEditorViewModel,
-    onBackClick: () -> Unit
-): PlanEditorActions = PlanEditorActions(
-    onBackClick = onBackClick,
-    onNameChange = viewModel::onNameChange,
-    onToggleDay = viewModel::onToggleDay,
-    onAddSectionClick = viewModel::onOpenAddSectionDialog,
-    onSelectSectionPreset = viewModel::onAddSectionPreset,
-    onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
-    onSavePlanClick = viewModel::onSavePlan,
-    onRequestDeletePlan = viewModel::onRequestDeletePlan,
-    onDismissDeletePlan = viewModel::onDismissDeletePlan,
-    onConfirmDeletePlan = viewModel::onConfirmDeletePlan,
-    sections = SectionActions(
-        onToggleEditing = viewModel::onToggleSectionEditing,
-        onTitleChange = viewModel::onSectionTitleChange,
-        onNoteChange = viewModel::onSectionNoteChange,
-        onClearNote = viewModel::onClearSectionNote,
-        onRequestDelete = viewModel::onRequestDeleteSection,
-        onConfirmDelete = viewModel::onConfirmDeleteSection,
-        onDismissDelete = viewModel::onDismissDeleteSection
-    ),
-    exercises = ExerciseActions(
-        onToggleEditing = viewModel::onToggleExerciseEditing,
-        onNameChange = viewModel::onExerciseNameChange,
-        onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
-        onUsesBodyWeightChange = viewModel::onExerciseUsesBodyWeightChange,
-        onNoteChange = viewModel::onExerciseNoteChange,
-        onClearNote = viewModel::onClearExerciseNote,
-        onAddSeries = viewModel::onAddSeries,
-        onSeriesChange = viewModel::onSeriesChange,
-        onDeleteSeries = viewModel::onDeleteSeries,
-        onDeleteExercise = viewModel::onDeleteExercise,
-        onAddExercise = viewModel::onAddExercise
-    ),
-    hangboard = HangboardActions(
-        onToggleEditing = viewModel::onToggleHangboardEditing,
-        onNameChange = viewModel::onHangboardNameChange,
-        onHandChange = viewModel::onHangboardHandChange,
-        onGripTypeChange = viewModel::onHangboardGripTypeChange,
-        onToggleFinger = viewModel::onHangboardToggleFinger,
-        onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
-        onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
-        onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
-        onNoteChange = viewModel::onHangboardNoteChange,
-        onClearNote = viewModel::onClearHangboardNote,
-        onAddSeries = viewModel::onAddHangboardSeries,
-        onSeriesChange = viewModel::onHangboardSeriesChange,
-        onDeleteSeries = viewModel::onDeleteHangboardSeries,
-        onDeleteExercise = viewModel::onDeleteHangboardExercise,
-        onAddExercise = viewModel::onAddHangboardExercise
-    )
-)

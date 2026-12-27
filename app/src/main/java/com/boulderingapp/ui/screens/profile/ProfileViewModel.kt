@@ -2,6 +2,7 @@ package com.boulderingapp.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boulderingapp.domain.model.BodyWeightChartRange
 import com.boulderingapp.domain.model.TimePeriod
 import com.boulderingapp.domain.repository.HomeRepository
 import com.boulderingapp.domain.repository.ProfileRepository
@@ -29,6 +30,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         observeUserProfile()
+        observeBodyWeightHistory()
         observeCalendarData()
         loadProfileData(TimePeriod.TOTAL)
     }
@@ -36,6 +38,10 @@ class ProfileViewModel @Inject constructor(
     fun onPeriodSelected(period: TimePeriod) {
         _uiState.update { it.copy(selectedPeriod = period) }
         loadProfileData(period)
+    }
+
+    fun onBwRangeSelected(range: BodyWeightChartRange) {
+        _uiState.update { it.copy(selectedBwRange = range) }
     }
 
     fun onMonthChanged(month: YearMonth) {
@@ -79,10 +85,19 @@ class ProfileViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         username = profile.username,
+                        email = profile.email,
                         avatarUrl = profile.avatarUrl,
                         bodyWeightKg = profile.bodyWeightKg
                     )
                 }
+            }
+        }
+    }
+
+    private fun observeBodyWeightHistory() {
+        viewModelScope.launch {
+            profileRepository.getBodyWeightHistory().collect { history ->
+                _uiState.update { it.copy(bodyWeightHistory = history) }
             }
         }
     }
