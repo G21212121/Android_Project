@@ -36,6 +36,7 @@ fun CollapsedExerciseCard(
     onSeriesChange: (ExerciseSeries) -> Unit = {},
     onPinNoteClick: () -> Unit = {},
     readOnly: Boolean = false,
+    showCompletionToggle: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -127,6 +128,7 @@ fun CollapsedExerciseCard(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
                 usesBodyWeight = exercise.usesBodyWeight,
+                showCompletionToggle = showCompletionToggle,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange
             )

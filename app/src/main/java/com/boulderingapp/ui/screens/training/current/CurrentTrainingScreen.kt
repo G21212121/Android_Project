@@ -215,6 +215,7 @@ fun CurrentTrainingScreen(
                                                 } else {
                                                     CollapsedExerciseCard(
                                                         exercise = exercise,
+                                                        showCompletionToggle = !uiState.isHistoryEditMode,
                                                         onEditClick = {
                                                             actions.exercises.onToggleEditing(exercise.id)
                                                         },
@@ -370,6 +371,7 @@ fun CurrentTrainingScreen(
                                                 } else {
                                                     CollapsedHangboardCard(
                                                         exercise = hang,
+                                                        showCompletionToggle = !uiState.isHistoryEditMode,
                                                         onEditClick = {
                                                             actions.hangboard.onToggleEditing(hang.id)
                                                         },

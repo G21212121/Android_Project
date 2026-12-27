@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
 import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.ui.components.AppBackground
+import com.boulderingapp.ui.screens.profile.SettingsTopBar
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -74,6 +75,7 @@ fun StartWorkoutScreen(
     onStartFromPlan: (TrainingPlan) -> Unit,
     onCreatePlanClick: () -> Unit,
     onEditPlanClick: (TrainingPlan) -> Unit,
+    onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -83,13 +85,23 @@ fun StartWorkoutScreen(
             containerColor = Color.Transparent,
             modifier = modifier.fillMaxSize()
         ) { innerPadding ->
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                SettingsTopBar(
+                    title = "Workout",
+                    onSettingsClick = onSettingsClick
+                )
+
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
                 // 1. Główna karta: nagłówek + przycisk START EMPTY WORKOUT
                 item(key = "start_header_card") {
                     Surface(
@@ -237,6 +249,7 @@ fun StartWorkoutScreen(
                             onEditClick = { onEditPlanClick(plan) }
                         )
                     }
+                }
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.boulderingapp.ui.screens.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,60 +44,67 @@ fun ProfileScreen(
             bottomBar = bottomBar,
             modifier = modifier.fillMaxSize()
         ) { innerPadding ->
-            LazyColumn(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                    .padding(innerPadding)
             ) {
-                item {
-                    SettingsTopBar(onSettingsClick = onSettingsClick)
-                }
+                SettingsTopBar(
+                    title = "Profile",
+                    onSettingsClick = onSettingsClick
+                )
 
-                // 1. Karta profilu (Avatar + odznaka stopnia + nazwa + EDIT PROFILE)
-                item {
-                    ProfileHeaderCard(
-                        username = uiState.username,
-                        avatarUrl = uiState.avatarUrl,
-                        highestGrade = uiState.highestGrade?.label ?: "-",
-                        onEditProfileClick = onEditProfileClick
-                    )
-                }
-
-                // 2. Piramida stopni (pionowe słupki, przewijane 1–9A)
-                item {
-                    GradePyramidCard(
-                        items = uiState.gradePyramid,
-                        isLoading = uiState.isLoading
-                    )
-                }
-
-                // 3. Sekcja Total (rozwijana lista + Top i Flash)
-                item {
-                    StatsSectionCard(
-                        selectedPeriod = uiState.selectedPeriod,
-                        topCount = uiState.topCount,
-                        flashCount = uiState.flashCount,
-                        onPeriodSelected = onPeriodSelected
-                    )
-                }
-
-                // 4. Kalendarz treningów
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        WorkoutCalendar(
-                            displayedMonth = uiState.displayedMonth,
-                            workoutGradesByDate = uiState.workoutGradesByDate,
-                            selectedDate = uiState.selectedDate,
-                            onMonthChange = onMonthChanged,
-                            onDateSelected = onDateSelected
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    // 1. Karta profilu (Avatar + odznaka stopnia + nazwa + EDIT PROFILE)
+                    item {
+                        ProfileHeaderCard(
+                            username = uiState.username,
+                            avatarUrl = uiState.avatarUrl,
+                            highestGrade = uiState.highestGrade?.label ?: "-",
+                            onEditProfileClick = onEditProfileClick
                         )
+                    }
+
+                    // 2. Piramida stopni (pionowe słupki, przewijane 1–9A)
+                    item {
+                        GradePyramidCard(
+                            items = uiState.gradePyramid,
+                            isLoading = uiState.isLoading
+                        )
+                    }
+
+                    // 3. Sekcja Total (rozwijana lista + Top i Flash)
+                    item {
+                        StatsSectionCard(
+                            selectedPeriod = uiState.selectedPeriod,
+                            topCount = uiState.topCount,
+                            flashCount = uiState.flashCount,
+                            onPeriodSelected = onPeriodSelected
+                        )
+                    }
+
+                    // 4. Kalendarz treningów
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            WorkoutCalendar(
+                                displayedMonth = uiState.displayedMonth,
+                                workoutGradesByDate = uiState.workoutGradesByDate,
+                                selectedDate = uiState.selectedDate,
+                                onMonthChange = onMonthChanged,
+                                onDateSelected = onDateSelected
+                            )
+                        }
                     }
                 }
             }

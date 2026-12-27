@@ -43,6 +43,7 @@ fun CollapsedHangboardCard(
     onSeriesChange: (ExerciseSeries) -> Unit = {},
     onPinNoteClick: () -> Unit = {},
     readOnly: Boolean = false,
+    showCompletionToggle: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -133,6 +134,7 @@ fun CollapsedHangboardCard(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
                 usesBodyWeight = true,
+                showCompletionToggle = showCompletionToggle,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange
             )

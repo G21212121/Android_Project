@@ -28,7 +28,10 @@ data class TrainingPlan(
                             note = keptExerciseNote,
                             isNotePinned = keptExerciseNote != null,
                             series = exercise.series.map {
-                                it.copy(id = UUID.randomUUID().toString())
+                                it.copy(
+                                    id = UUID.randomUUID().toString(),
+                                    isCompleted = false
+                                )
                             }
                         )
                     }
@@ -52,7 +55,10 @@ data class TrainingPlan(
                             note = keptHangNote,
                             isNotePinned = keptHangNote != null,
                             series = hang.series.map {
-                                it.copy(id = UUID.randomUUID().toString())
+                                it.copy(
+                                    id = UUID.randomUUID().toString(),
+                                    isCompleted = false
+                                )
                             }
                         )
                     }
@@ -88,7 +94,8 @@ data class TrainingPlan(
                             val keptExerciseNote = exercise.note.takeIf { exercise.isNotePinned }
                             exercise.copy(
                                 note = keptExerciseNote,
-                                isNotePinned = keptExerciseNote != null
+                                isNotePinned = keptExerciseNote != null,
+                                series = exercise.series.map { it.copy(isCompleted = false) }
                             )
                         }
                     )
@@ -106,7 +113,8 @@ data class TrainingPlan(
                             val keptHangNote = hang.note.takeIf { hang.isNotePinned }
                             hang.copy(
                                 note = keptHangNote,
-                                isNotePinned = keptHangNote != null
+                                isNotePinned = keptHangNote != null,
+                                series = hang.series.map { it.copy(isCompleted = false) }
                             )
                         }
                     )

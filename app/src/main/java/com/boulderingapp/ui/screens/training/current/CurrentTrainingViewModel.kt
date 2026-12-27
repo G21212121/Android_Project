@@ -855,7 +855,7 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    fun onSaveTrainingWithoutChangingPlan() {
+    fun onSaveTrainingWithoutChangingPlan(onFinished: () -> Unit = {}) {
         val duration = _uiState.value.finishSummary?.durationSeconds ?: _uiState.value.elapsedSeconds
         val bodyWeightSnapshot = currentProfileBodyWeightKg
         viewModelScope.launch {
@@ -869,10 +869,11 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 
-    fun onSaveTrainingAndUpdatePlan() {
+    fun onSaveTrainingAndUpdatePlan(onFinished: () -> Unit = {}) {
         val state = _uiState.value
         val session = state.session ?: return
         val sourcePlanId = session.planId
@@ -900,10 +901,14 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 
-    fun onSaveTrainingAndCreateNewPlan(planName: String) {
+    fun onSaveTrainingAndCreateNewPlan(
+        planName: String,
+        onFinished: () -> Unit = {}
+    ) {
         val state = _uiState.value
         val session = state.session ?: return
         val cleanedName = planName.trim().ifBlank { session.title }
@@ -926,6 +931,7 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 }

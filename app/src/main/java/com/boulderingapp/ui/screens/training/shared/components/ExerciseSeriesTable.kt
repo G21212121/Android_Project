@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,12 +45,14 @@ fun ExerciseSeriesTable(
     onSeriesChange: (ExerciseSeries) -> Unit = {},
     usesBodyWeight: Boolean = false,
     showDeleteRowButton: Boolean = false,
+    showCompletionToggle: Boolean = false,
     readOnly: Boolean = false,
     onDeleteSeriesClick: (seriesId: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
     val canDeleteRow = showDeleteRowButton && !readOnly
+    val canToggleCompletion = showCompletionToggle && !readOnly && !canDeleteRow
 
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -57,6 +60,7 @@ fun ExerciseSeriesTable(
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -82,6 +86,14 @@ fun ExerciseSeriesTable(
             )
             if (canDeleteRow) {
                 Spacer(modifier = Modifier.width(30.dp))
+            } else if (canToggleCompletion) {
+                Text(
+                    text = "Done",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(34.dp)
+                )
             }
         }
 
@@ -91,6 +103,7 @@ fun ExerciseSeriesTable(
                 metricType = metricType,
                 usesBodyWeight = usesBodyWeight,
                 showDeleteRowButton = canDeleteRow,
+                showCompletionToggle = canToggleCompletion,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange,
                 onDeleteClick = { onDeleteSeriesClick(row.id) }
@@ -105,6 +118,7 @@ private fun ExerciseSeriesInputRow(
     metricType: ExerciseMetricType,
     usesBodyWeight: Boolean,
     showDeleteRowButton: Boolean,
+    showCompletionToggle: Boolean,
     readOnly: Boolean,
     onSeriesChange: (ExerciseSeries) -> Unit,
     onDeleteClick: () -> Unit
@@ -205,6 +219,23 @@ private fun ExerciseSeriesInputRow(
                         contentDescription = "Remove series row",
                         tint = colors.dangerContent,
                         modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        } else if (showCompletionToggle) {
+            Surface(
+                onClick = { onSeriesChange(series.copy(isCompleted = !series.isCompleted)) },
+                shape = RoundedCornerShape(6.dp),
+                color = if (series.isCompleted) colors.sendTopBadge else colors.tagChipContainer,
+                border = if (series.isCompleted) null else BorderStroke(1.dp, colors.dialogBorder),
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = if (series.isCompleted) "Mark set incomplete" else "Mark set completed",
+                        tint = if (series.isCompleted) colors.sendBadgeContent else colors.textHint,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }

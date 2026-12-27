@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -69,7 +70,7 @@ fun WeeksStreakBanner(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp)
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 10.dp)
         ) {
             Text(
                 text = "Weeks Streak:",
@@ -81,9 +82,10 @@ fun WeeksStreakBanner(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(36.dp)
+                    .defaultMinSize(minWidth = 46.dp, minHeight = 46.dp)
                     .clip(CircleShape)
                     .background(colors.pyramidBar)
+                    .padding(horizontal = 8.dp)
             ) {
                 Text(
                     text = weeksStreak.toString(),
@@ -424,7 +426,7 @@ private fun WorkoutCalendarDarkPreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(16.dp)
         ) {
-            WeeksStreakBanner(weeksStreak = 21)
+            WeeksStreakBanner(weeksStreak = 257)
             WorkoutCalendar(
                 displayedMonth = YearMonth.of(2025, 9),
                 workoutGradesByDate = sampleCalendarPreviewGrades(),
@@ -445,7 +447,7 @@ private fun WorkoutCalendarLightPreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(16.dp)
         ) {
-            WeeksStreakBanner(weeksStreak = 21)
+            WeeksStreakBanner(weeksStreak = 257)
             WorkoutCalendar(
                 displayedMonth = YearMonth.of(2025, 9),
                 workoutGradesByDate = sampleCalendarPreviewGrades(),
