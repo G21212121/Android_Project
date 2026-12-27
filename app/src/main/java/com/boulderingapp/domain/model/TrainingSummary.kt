@@ -37,7 +37,9 @@ data class TrainingSummary(
 }
 
 fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
-    val allRoutes = sections
+    val trainingSections = sections.filterNot { it.isWarmUp }
+
+    val allRoutes = trainingSections
         .filterIsInstance<TrainingSection.BoulderingSection>()
         .flatMap { it.routes }
 
@@ -64,7 +66,7 @@ fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
         null
     }
 
-    val allExercises = sections
+    val allExercises = trainingSections
         .filterIsInstance<TrainingSection.ExerciseSection>()
         .flatMap { it.exercises }
 
@@ -94,7 +96,7 @@ fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
         }
     }
 
-    val allHangboards = sections
+    val allHangboards = trainingSections
         .filterIsInstance<TrainingSection.HangboardSection>()
         .flatMap { it.exercises }
 

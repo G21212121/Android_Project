@@ -34,6 +34,15 @@ sealed interface TrainingSection {
     ) : TrainingSection
 }
 
+// Rozgrzewka (WARM UP) nie jest liczona jako kategoria głównego treningu ani jego volume
+val TrainingSection.isWarmUp: Boolean
+    get() {
+        val normalized = title.trim()
+        return normalized.equals("WARM UP", ignoreCase = true) ||
+            normalized.equals("WARM-UP", ignoreCase = true) ||
+            normalized.equals("WARMUP", ignoreCase = true)
+    }
+
 // Aktywna lub zakończona sesja treningowa
 data class TrainingSession(
     val id: String = UUID.randomUUID().toString(),
