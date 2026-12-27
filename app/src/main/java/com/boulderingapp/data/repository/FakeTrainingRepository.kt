@@ -66,6 +66,9 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
         }
     }
 
+    override suspend fun getPlanById(planId: String): TrainingPlan? =
+        _plans.value.firstOrNull { it.id == planId }
+
     override suspend fun savePlan(plan: TrainingPlan) {
         val now = System.currentTimeMillis()
         _plans.update { existing ->

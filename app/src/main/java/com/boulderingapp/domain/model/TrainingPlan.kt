@@ -1,6 +1,7 @@
 package com.boulderingapp.domain.model
 
 import java.util.UUID
+import java.time.DayOfWeek
 
 // Szablon planu treningowego (np. Plan A) używany w Previous Trainings
 // do uruchomienia nowej sesji z wcześniej zaplanowaną strukturą sekcji
@@ -8,6 +9,7 @@ data class TrainingPlan(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val sections: List<TrainingSection> = emptyList(),
+    val scheduledDays: Set<DayOfWeek> = emptySet(),
     val createdAtMillis: Long = System.currentTimeMillis(),
     val updatedAtMillis: Long = createdAtMillis
 ) {
@@ -72,6 +74,7 @@ data class TrainingPlan(
             session: TrainingSession,
             id: String = UUID.randomUUID().toString(),
             name: String = session.title,
+            scheduledDays: Set<DayOfWeek> = emptySet(),
             createdAtMillis: Long = System.currentTimeMillis(),
             updatedAtMillis: Long = createdAtMillis
         ): TrainingPlan {
@@ -114,6 +117,7 @@ data class TrainingPlan(
                 id = id,
                 name = name.ifBlank { session.title },
                 sections = templateSections,
+                scheduledDays = scheduledDays,
                 createdAtMillis = createdAtMillis,
                 updatedAtMillis = updatedAtMillis
             )
