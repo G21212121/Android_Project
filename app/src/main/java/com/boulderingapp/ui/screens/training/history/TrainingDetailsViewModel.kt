@@ -26,10 +26,10 @@ class TrainingDetailsViewModel @Inject constructor(
     val uiState: StateFlow<TrainingDetailsUiState> = _uiState.asStateFlow()
 
     init {
-        loadSession()
+        observeSession()
     }
 
-    private fun loadSession() {
+    private fun observeSession() {
         val id = sessionId
         if (id.isNullOrBlank()) {
             _uiState.update { it.copy(isLoading = false) }
@@ -37,15 +37,26 @@ class TrainingDetailsViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            val session = trainingRepository.getSessionById(id)
-            _uiState.update {
-                it.copy(
-                    session = session,
-                    summary = session?.toSummary(session.durationSeconds),
-                    isLoading = false
-                )
+            trainingRepository.getFinishedSessions().collect { finishedSessions ->
+                val session = finishedSessions.firstOrNull { it.id == id }
+                    ?: trainingRepository.getSessionById(id)
+                _uiState.update {
+                    it.copy(
+                        session = session,
+                        summary = session?.toSummary(session.durationSeconds),
+                        isLoading = false
+                    )
+                }
             }
         }
+    }
+
+    fun onRequestEdit() {
+        _uiState.update { it.copy(isEditConfirmOpen = true) }
+    }
+
+    fun onDismissEdit() {
+        _uiState.update { it.copy(isEditConfirmOpen = false) }
     }
 
     fun onRequestDelete() {

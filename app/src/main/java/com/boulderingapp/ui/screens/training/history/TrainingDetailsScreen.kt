@@ -51,6 +51,7 @@ import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.training.shared.cards.CollapsedBoulderingCard
 import com.boulderingapp.ui.screens.training.shared.cards.CollapsedExerciseCard
 import com.boulderingapp.ui.screens.training.shared.cards.CollapsedHangboardCard
+import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.screens.training.shared.components.headers.SectionHeader
 import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -74,6 +75,9 @@ private fun formatDetailsDate(epochMillis: Long): String =
 fun TrainingDetailsScreen(
     uiState: TrainingDetailsUiState,
     onBackClick: () -> Unit,
+    onRequestEdit: () -> Unit = {},
+    onDismissEdit: () -> Unit = {},
+    onConfirmEdit: (sessionId: String) -> Unit = {},
     onRequestDelete: () -> Unit = {},
     onDismissDelete: () -> Unit = {},
     onConfirmDelete: () -> Unit = {},
@@ -120,8 +124,9 @@ fun TrainingDetailsScreen(
                                 title = "Training Details",
                                 dateLabel = "",
                                 formattedDuration = "",
-                                showDeleteButton = false,
+                                showActions = false,
                                 onBackClick = onBackClick,
+                                onEditClick = {},
                                 onDeleteClick = {}
                             )
                         }
@@ -169,8 +174,9 @@ fun TrainingDetailsScreen(
                                 title = session.title.ifBlank { "Training" },
                                 dateLabel = dateLabel,
                                 formattedDuration = summary.formattedDuration,
-                                showDeleteButton = true,
+                                showActions = true,
                                 onBackClick = onBackClick,
+                                onEditClick = onRequestEdit,
                                 onDeleteClick = onRequestDelete,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 10.dp)
                             )
@@ -283,6 +289,20 @@ fun TrainingDetailsScreen(
         }
     }
 
+    if (uiState.isEditConfirmOpen && session != null) {
+        TrainingConfirmDialog(
+            title = "Edit past training",
+            message = "Are you sure you want to edit \"${session.title.ifBlank { "this training" }}\"? Saved changes will overwrite this historical training record.",
+            confirmText = "Edit",
+            dismissText = "Cancel",
+            onDismiss = onDismissEdit,
+            onConfirm = {
+                onDismissEdit()
+                onConfirmEdit(session.id)
+            }
+        )
+    }
+
     if (uiState.isDeleteConfirmOpen && session != null) {
         TrainingConfirmDialog(
             title = "Delete training",
@@ -301,8 +321,9 @@ private fun TrainingDetailsHeader(
     title: String,
     dateLabel: String,
     formattedDuration: String,
-    showDeleteButton: Boolean,
+    showActions: Boolean,
     onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -310,7 +331,7 @@ private fun TrainingDetailsHeader(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Surface(
@@ -378,20 +399,30 @@ private fun TrainingDetailsHeader(
             }
         }
 
-        if (showDeleteButton) {
-            Surface(
-                onClick = onDeleteClick,
-                shape = CircleShape,
-                color = colors.dangerContainer,
-                modifier = Modifier.size(38.dp)
+        if (showActions) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete training",
-                        tint = colors.dangerContent,
-                        modifier = Modifier.size(20.dp)
-                    )
+                EditCircleBtn(
+                    onClick = onEditClick,
+                    contentDescription = "Edit past training"
+                )
+
+                Surface(
+                    onClick = onDeleteClick,
+                    shape = CircleShape,
+                    color = colors.dangerContainer,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = "Delete training",
+                            tint = colors.dangerContent,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         } else {
@@ -470,16 +501,16 @@ private fun DetailsSummaryBlock(summary: TrainingSummary) {
             }
 
             if (summary.hasHangboard) {
-                val primary = if (summary.hangboardTotalTimeSeconds > 0) {
-                    formatDetailsShortSeconds(summary.hangboardTotalTimeSeconds)
-                } else {
-                    "${summary.hangboardTotalReps} reps"
+                val primary = when {
+                    summary.hangboardTotalTimeSeconds > 0 -> formatDetailsShortSeconds(summary.hangboardTotalTimeSeconds)
+                    summary.hangboardTotalVolumeKg > 0f -> "${formatDetailsVolumeKg(summary.hangboardTotalVolumeKg)} kg"
+                    else -> "${summary.hangboardTotalReps} reps"
                 }
-                val hangWord = if (summary.hangboardCount == 1) "hang" else "hangs"
+                val loadPart = summary.hangboardAvgLoadKg?.let { "${formatDetailsVolumeKg(it)} kg avg · " }.orEmpty()
                 DetailsStatTile(
                     label = "Hangboard volume",
                     value = primary,
-                    subtitle = "${summary.hangboardCount} $hangWord · ${summary.hangboardTotalSets} sets",
+                    subtitle = "$loadPart${summary.hangboardTotalSets} sets",
                     modifier = Modifier.weight(1f)
                 )
             }

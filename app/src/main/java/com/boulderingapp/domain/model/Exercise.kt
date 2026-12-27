@@ -21,11 +21,14 @@ data class ExerciseSeries(
     val weightKg: Float? = null
 )
 
-// Pojedyncze ćwiczenie w sekcji (np.: DB Bench Press, Plank):
+// Pojedyncze ćwiczenie w sekcji (np.: DB Bench Press, Weighted Pull-ups, Plank):
+// usesBodyWeight == false -> czysty ciężar zewnętrzny (kg)
+// usesBodyWeight == true -> BW, BW + weightKg lub BW - weightKg
 data class Exercise(
     val id: String = UUID.randomUUID().toString(),
     val name: String = "New Exercise",
     val metricType: ExerciseMetricType = ExerciseMetricType.REPS,
+    val usesBodyWeight: Boolean = false,
     val note: String? = null,
     val isNotePinned: Boolean = false,
     val series: List<ExerciseSeries> = listOf(ExerciseSeries())

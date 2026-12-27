@@ -204,16 +204,16 @@ private fun HistoryCardSummaryStrip(summary: TrainingSummary) {
                 }
 
                 if (summary.hasHangboard) {
-                    val primary = if (summary.hangboardTotalTimeSeconds > 0) {
-                        formatShortSeconds(summary.hangboardTotalTimeSeconds)
-                    } else {
-                        "${summary.hangboardTotalReps} reps"
+                    val primary = when {
+                        summary.hangboardTotalTimeSeconds > 0 -> formatShortSeconds(summary.hangboardTotalTimeSeconds)
+                        summary.hangboardTotalVolumeKg > 0f -> "${formatKg(summary.hangboardTotalVolumeKg)} kg"
+                        else -> "${summary.hangboardTotalReps} reps"
                     }
-                    val hangLabel = if (summary.hangboardCount == 1) "hang" else "hangs"
+                    val loadPart = summary.hangboardAvgLoadKg?.let { "${formatKg(it)} kg avg · " }.orEmpty()
                     HistoryMetricColumn(
                         label = "Hangboard volume",
                         value = primary,
-                        subValue = "${summary.hangboardCount} $hangLabel · ${summary.hangboardTotalSets} sets",
+                        subValue = "$loadPart${summary.hangboardTotalSets} sets",
                         modifier = Modifier.weight(1f)
                     )
                 }

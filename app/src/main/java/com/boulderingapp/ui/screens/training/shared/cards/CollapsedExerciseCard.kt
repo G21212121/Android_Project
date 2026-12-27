@@ -52,6 +52,7 @@ fun CollapsedExerciseCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -61,6 +62,22 @@ fun CollapsedExerciseCard(
                     color = colors.textPrimary,
                     modifier = Modifier.weight(1f)
                 )
+
+                if (exercise.usesBodyWeight) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = colors.tagChipContainer,
+                        border = BorderStroke(1.dp, colors.dialogBorder)
+                    ) {
+                        Text(
+                            text = "BW",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                        )
+                    }
+                }
 
                 if (!readOnly) {
                     EditCircleBtn(
@@ -109,6 +126,7 @@ fun CollapsedExerciseCard(
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
+                usesBodyWeight = exercise.usesBodyWeight,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange
             )

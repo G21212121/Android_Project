@@ -1,5 +1,6 @@
 package com.boulderingapp.ui.screens.training.current
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boulderingapp.domain.model.BoulderRoute
@@ -19,7 +20,9 @@ import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.model.toSummary
+import com.boulderingapp.domain.repository.ProfileRepository
 import com.boulderingapp.domain.repository.TrainingRepository
+import com.boulderingapp.navigation.Screen
 import com.boulderingapp.ui.screens.training.shared.dialogs.SectionPreset
 import com.boulderingapp.ui.screens.training.shared.mutations.addExercise
 import com.boulderingapp.ui.screens.training.shared.mutations.addExerciseSeries
@@ -60,22 +63,60 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CurrentTrainingViewModel @Inject constructor(
-    private val trainingRepository: TrainingRepository
+    savedStateHandle: SavedStateHandle,
+    private val trainingRepository: TrainingRepository,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CurrentTrainingUiState())
+    private val editingHistorySessionId: String? =
+        savedStateHandle[Screen.EditHistoryTraining.ARG_SESSION_ID]
+    private val isHistoryEditMode: Boolean = !editingHistorySessionId.isNullOrBlank()
+
+    private val _uiState = MutableStateFlow(
+        CurrentTrainingUiState(isHistoryEditMode = isHistoryEditMode)
+    )
     val uiState: StateFlow<CurrentTrainingUiState> = _uiState.asStateFlow()
 
     // Zapamiętuje ostatnio wybrany tryb ćwiczenia (Reps / Time) przy dodawaniu kolejnych ćwiczeń
     private var lastChosenMetricType: ExerciseMetricType? = null
+
+    // Aktualne BW z profilu (używane tylko dla aktywnego treningu — nie zmienia zakończonych treningów)
+    private var currentProfileBodyWeightKg: Float? = null
 
     // Pauza timera na czas wyświetlania podsumowania FINISH
     private var accumulatedPausedMillis: Long = 0L
     private var pausedAtMillis: Long? = null
 
     init {
-        observeActiveSession()
-        startTimer()
+        observeProfileBodyWeight()
+        if (isHistoryEditMode) {
+            loadHistorySessionForEditing(editingHistorySessionId!!)
+        } else {
+            observeActiveSession()
+            startTimer()
+        }
+    }
+
+    private fun observeProfileBodyWeight() {
+        viewModelScope.launch {
+            profileRepository.getUserProfile().collect { profile ->
+                currentProfileBodyWeightKg = profile.bodyWeightKg
+            }
+        }
+    }
+
+    private fun loadHistorySessionForEditing(sessionId: String) {
+        viewModelScope.launch {
+            val session = trainingRepository.getSessionById(sessionId)
+            _uiState.update { state ->
+                state.copy(
+                    session = session,
+                    elapsedSeconds = session?.durationSeconds ?: 0L,
+                    isHistoryEditMode = true,
+                    isLoading = false
+                )
+            }
+        }
     }
 
     private fun observeActiveSession() {
@@ -130,8 +171,12 @@ class CurrentTrainingViewModel @Inject constructor(
     private fun updateSession(transform: (TrainingSession) -> TrainingSession) {
         val current = _uiState.value.session ?: return
         val updated = transform(current)
-        viewModelScope.launch {
-            trainingRepository.updateActiveSession(updated)
+        if (isHistoryEditMode) {
+            _uiState.update { it.copy(session = updated) }
+        } else {
+            viewModelScope.launch {
+                trainingRepository.updateActiveSession(updated)
+            }
         }
     }
 
@@ -141,7 +186,14 @@ class CurrentTrainingViewModel @Inject constructor(
         transform: (BoulderRoute) -> BoulderRoute
     ) {
         val nowElapsed = _uiState.value.elapsedSeconds
-        updateSession { it.updateRoute(sectionId, routeId, nowElapsed, transform) }
+        updateSession { session ->
+            val targetTimestamp = if (isHistoryEditMode) {
+                session.findRoute(sectionId, routeId)?.loggedAtSeconds ?: nowElapsed
+            } else {
+                nowElapsed
+            }
+            session.updateRoute(sectionId, routeId, targetTimestamp, transform)
+        }
     }
 
 
@@ -155,7 +207,10 @@ class CurrentTrainingViewModel @Inject constructor(
             state.copy(expandedRouteId = if (isClosingCurrent) null else routeId)
         }
 
-        // Czas commitu aktualizujemy wyłącznie dla najnowszej trasy w treningu
+        // W edycji historycznego treningu nie zmieniamy historycznych czasów commitu
+        if (isHistoryEditMode) return
+
+        // Czas commitu aktualizujemy wyłącznie dla najnowszej trasy w aktywnym treningu
         updateSession { session ->
             if (isClosingCurrent) {
                 session.refreshRouteCommitTimeIfNewest(routeId, nowElapsed)
@@ -364,6 +419,16 @@ class CurrentTrainingViewModel @Inject constructor(
         lastChosenMetricType = metricType
         updateSession {
             it.updateExercise(sectionId, exerciseId) { ex -> ex.copy(metricType = metricType) }
+        }
+    }
+
+    fun onExerciseUsesBodyWeightChange(
+        sectionId: String,
+        exerciseId: String,
+        usesBodyWeight: Boolean
+    ) {
+        updateSession {
+            it.updateExercise(sectionId, exerciseId) { ex -> ex.copy(usesBodyWeight = usesBodyWeight) }
         }
     }
 
@@ -717,6 +782,15 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
+    // --- Zapis edycji historycznego treningu ---
+    fun onSaveHistoryChanges() {
+        val editedSession = _uiState.value.session ?: return
+        viewModelScope.launch {
+            trainingRepository.updateFinishedSession(editedSession)
+            _uiState.update { it.copy(isTrainingClosed = true) }
+        }
+    }
+
     // --- Zakończenie treningu (FINISH dialog, zapis planu i porzucenie sesji) ---
     fun onOpenFinishDialog() {
         val session = _uiState.value.session ?: return
@@ -727,7 +801,10 @@ class CurrentTrainingViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 elapsedSeconds = frozenSeconds,
-                finishSummary = session.toSummary(frozenSeconds),
+                finishSummary = session.toSummary(
+                    durationSeconds = frozenSeconds,
+                    bodyWeightOverrideKg = currentProfileBodyWeightKg
+                ),
                 isDiscardConfirmOpen = false
             )
         }
@@ -771,8 +848,9 @@ class CurrentTrainingViewModel @Inject constructor(
 
     fun onSaveTrainingWithoutChangingPlan() {
         val duration = _uiState.value.finishSummary?.durationSeconds ?: _uiState.value.elapsedSeconds
+        val bodyWeightSnapshot = currentProfileBodyWeightKg
         viewModelScope.launch {
-            trainingRepository.finishActiveSession(duration)
+            trainingRepository.finishActiveSession(duration, bodyWeightSnapshot)
             pausedAtMillis = null
             accumulatedPausedMillis = 0L
             _uiState.update {
@@ -790,6 +868,7 @@ class CurrentTrainingViewModel @Inject constructor(
         val session = state.session ?: return
         val sourcePlanId = session.planId
         val duration = state.finishSummary?.durationSeconds ?: state.elapsedSeconds
+        val bodyWeightSnapshot = currentProfileBodyWeightKg
 
         viewModelScope.launch {
             if (!sourcePlanId.isNullOrBlank()) {
@@ -800,7 +879,7 @@ class CurrentTrainingViewModel @Inject constructor(
                 )
                 trainingRepository.savePlan(updatedPlan)
             }
-            trainingRepository.finishActiveSession(duration)
+            trainingRepository.finishActiveSession(duration, bodyWeightSnapshot)
             pausedAtMillis = null
             accumulatedPausedMillis = 0L
             _uiState.update {
@@ -818,6 +897,7 @@ class CurrentTrainingViewModel @Inject constructor(
         val session = state.session ?: return
         val cleanedName = planName.trim().ifBlank { session.title }
         val duration = state.finishSummary?.durationSeconds ?: state.elapsedSeconds
+        val bodyWeightSnapshot = currentProfileBodyWeightKg
 
         viewModelScope.launch {
             val newPlan = TrainingPlan.fromSession(
@@ -825,7 +905,7 @@ class CurrentTrainingViewModel @Inject constructor(
                 name = cleanedName
             )
             trainingRepository.savePlan(newPlan)
-            trainingRepository.finishActiveSession(duration)
+            trainingRepository.finishActiveSession(duration, bodyWeightSnapshot)
             pausedAtMillis = null
             accumulatedPausedMillis = 0L
             _uiState.update {

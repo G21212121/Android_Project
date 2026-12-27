@@ -11,9 +11,10 @@ interface TrainingRepository {
     suspend fun getSessionById(sessionId: String): TrainingSession?
     suspend fun startSession(session: TrainingSession)
     suspend fun updateActiveSession(session: TrainingSession)
+    suspend fun updateFinishedSession(session: TrainingSession)
     suspend fun savePlan(plan: TrainingPlan)
     suspend fun deletePlan(planId: String)
-    suspend fun finishActiveSession(durationSeconds: Long)
+    suspend fun finishActiveSession(durationSeconds: Long, userBodyWeightKg: Float? = null)
     suspend fun discardActiveSession()
     suspend fun deleteSession(sessionId: String)
 }

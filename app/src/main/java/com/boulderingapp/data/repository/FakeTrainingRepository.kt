@@ -54,6 +54,18 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
         _activeSession.value = session
     }
 
+    override suspend fun updateFinishedSession(session: TrainingSession) {
+        _finishedSessions.update { sessions ->
+            sessions.map { existing ->
+                if (existing.id == session.id) {
+                    session.copy(isFinished = true)
+                } else {
+                    existing
+                }
+            }
+        }
+    }
+
     override suspend fun savePlan(plan: TrainingPlan) {
         val now = System.currentTimeMillis()
         _plans.update { existing ->
@@ -81,10 +93,11 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
         }
     }
 
-    override suspend fun finishActiveSession(durationSeconds: Long) {
+    override suspend fun finishActiveSession(durationSeconds: Long, userBodyWeightKg: Float?) {
         val current = _activeSession.value ?: return
         val finished = current.copy(
             durationSeconds = durationSeconds,
+            userBodyWeightKg = userBodyWeightKg ?: current.userBodyWeightKg,
             isFinished = true
         )
         _finishedSessions.update { listOf(finished) + it }
@@ -334,6 +347,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                     startedAtMillis = now - 35 * ONE_DAY_MILLIS,
                     durationSeconds = 3300L, // 55m
                     isFinished = true,
+                    userBodyWeightKg = 70f,
                     sections = listOf(
                         TrainingSection.ExerciseSection(
                             id = "past-3-weights",
@@ -343,6 +357,7 @@ class FakeTrainingRepository @Inject constructor() : TrainingRepository {
                                     id = "past-3-ex-1",
                                     name = "Weighted Pull-ups",
                                     metricType = ExerciseMetricType.REPS,
+                                    usesBodyWeight = true,
                                     series = listOf(
                                         ExerciseSeries(seriesCount = 4, reps = 5, weightKg = 15f)
                                     )

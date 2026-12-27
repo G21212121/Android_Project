@@ -40,6 +40,7 @@ fun ExpandedExerciseCard(
     exercise: Exercise,
     onNameChange: (String) -> Unit,
     onMetricTypeChange: (ExerciseMetricType) -> Unit,
+    onUsesBodyWeightChange: (Boolean) -> Unit = {},
     onNoteChange: (String) -> Unit,
     onClearNote: () -> Unit,
     onPinNoteClick: () -> Unit,
@@ -152,6 +153,43 @@ fun ExpandedExerciseCard(
                 }
             }
 
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Load:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+
+                listOf(
+                    false to "Weight (kg)",
+                    true to "BW (±kg)"
+                ).forEach { (useBw, label) ->
+                    val isSelected = exercise.usesBodyWeight == useBw
+                    Surface(
+                        onClick = { onUsesBodyWeightChange(useBw) },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isSelected) colors.primaryButtonContainer else colors.innerSurface,
+                        border = if (isSelected) null else BorderStroke(1.dp, colors.dialogBorder),
+                        shadowElevation = if (isSelected) 2.dp else 0.dp,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSelected) colors.primaryButtonContent else colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = colors.innerSurface,
@@ -222,6 +260,7 @@ fun ExpandedExerciseCard(
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
+                usesBodyWeight = exercise.usesBodyWeight,
                 showDeleteRowButton = true,
                 onSeriesChange = onSeriesChange,
                 onDeleteSeriesClick = onDeleteSeriesClick

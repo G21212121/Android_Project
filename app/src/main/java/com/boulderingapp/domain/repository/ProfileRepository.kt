@@ -10,6 +10,7 @@ interface ProfileRepository {
     fun getUserProfile(): Flow<UserProfile>
     fun getProfileStats(period: TimePeriod): Flow<ProfileStats>
     suspend fun updateUsername(username: String)
+    suspend fun updateBodyWeight(bodyWeightKg: Float?)
     suspend fun updateAvatar(avatarUrl: String)
     suspend fun resetAvatar()
 }

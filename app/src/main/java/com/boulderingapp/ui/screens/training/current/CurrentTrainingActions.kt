@@ -28,6 +28,7 @@ data class ExerciseActions(
     val onToggleEditing: (exerciseId: String) -> Unit = {},
     val onNameChange: (sectionId: String, exerciseId: String, name: String) -> Unit = { _, _, _ -> },
     val onMetricTypeChange: (sectionId: String, exerciseId: String, metricType: ExerciseMetricType) -> Unit = { _, _, _ -> },
+    val onUsesBodyWeightChange: (sectionId: String, exerciseId: String, usesBodyWeight: Boolean) -> Unit = { _, _, _ -> },
     val onNoteChange: (sectionId: String, exerciseId: String, note: String) -> Unit = { _, _, _ -> },
     val onClearNote: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },
     val onRequestPinNote: (sectionId: String, exerciseId: String) -> Unit = { _, _ -> },

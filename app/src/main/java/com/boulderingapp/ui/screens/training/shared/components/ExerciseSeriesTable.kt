@@ -36,12 +36,13 @@ import com.boulderingapp.domain.model.ExerciseMetricType
 import com.boulderingapp.domain.model.ExerciseSeries
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Wspólna tabelka serii (Series | Reps / Time (s) | Weight) używana przez karty Exercise i Hangboard
+// Wspólna tabelka serii (Series | Reps / Time (s) | Weight / BW ± kg) używana przez karty Exercise i Hangboard
 @Composable
 fun ExerciseSeriesTable(
     seriesList: List<ExerciseSeries>,
     metricType: ExerciseMetricType,
     onSeriesChange: (ExerciseSeries) -> Unit = {},
+    usesBodyWeight: Boolean = false,
     showDeleteRowButton: Boolean = false,
     readOnly: Boolean = false,
     onDeleteSeriesClick: (seriesId: String) -> Unit = {},
@@ -73,7 +74,7 @@ fun ExerciseSeriesTable(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "Weight",
+                text = if (usesBodyWeight) "BW ± kg" else "Weight",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 textAlign = TextAlign.Center,
@@ -88,6 +89,7 @@ fun ExerciseSeriesTable(
             ExerciseSeriesInputRow(
                 series = row,
                 metricType = metricType,
+                usesBodyWeight = usesBodyWeight,
                 showDeleteRowButton = canDeleteRow,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange,
@@ -101,6 +103,7 @@ fun ExerciseSeriesTable(
 private fun ExerciseSeriesInputRow(
     series: ExerciseSeries,
     metricType: ExerciseMetricType,
+    usesBodyWeight: Boolean,
     showDeleteRowButton: Boolean,
     readOnly: Boolean,
     onSeriesChange: (ExerciseSeries) -> Unit,
@@ -118,8 +121,8 @@ private fun ExerciseSeriesInputRow(
     var metricText by remember(series.id, metricType, metricValue) {
         mutableStateOf(metricValue.toString())
     }
-    var weightText by remember(series.id, series.weightKg) {
-        mutableStateOf(formatWeightValue(series.weightKg))
+    var weightText by remember(series.id, series.weightKg, usesBodyWeight) {
+        mutableStateOf(formatWeightValue(series.weightKg, usesBodyWeight))
     }
 
     Row(
@@ -165,12 +168,17 @@ private fun ExerciseSeriesInputRow(
             value = weightText,
             onValueChange = { input ->
                 val normalized = input.replace(',', '.')
-                val isValid = normalized.isEmpty() || normalized.matches(Regex("^-?\\d{0,3}(\\.\\d{0,2})?$"))
+                val pattern = if (usesBodyWeight) {
+                    Regex("^[+-]?\\d{0,3}(\\.\\d{0,2})?$")
+                } else {
+                    Regex("^\\d{0,3}(\\.\\d{0,2})?$")
+                }
+                val isValid = normalized.isEmpty() || normalized.matches(pattern)
                 if (isValid) {
                     weightText = normalized
                     if (normalized.isEmpty()) {
                         onSeriesChange(series.copy(weightKg = null))
-                    } else if (normalized != "-") {
+                    } else if (normalized != "-" && normalized != "+") {
                         normalized.toFloatOrNull()?.let { parsed ->
                             onSeriesChange(series.copy(weightKg = parsed))
                         }
@@ -178,7 +186,7 @@ private fun ExerciseSeriesInputRow(
                 }
             },
             suffix = " kg",
-            placeholder = "BW",
+            placeholder = if (usesBodyWeight) "BW" else "0",
             keyboardType = KeyboardType.Number,
             readOnly = readOnly,
             modifier = Modifier.weight(1f)
@@ -298,8 +306,9 @@ private fun SeriesInputCell(
     }
 }
 
-private fun formatWeightValue(weightKg: Float?): String = when {
-    weightKg == null -> ""
-    weightKg % 1f == 0f -> weightKg.toInt().toString()
-    else -> weightKg.toString()
+private fun formatWeightValue(weightKg: Float?, usesBodyWeight: Boolean): String {
+    if (weightKg == null) return ""
+    if (usesBodyWeight && weightKg == 0f) return ""
+    val number = if (weightKg % 1f == 0f) weightKg.toInt().toString() else weightKg.toString()
+    return if (usesBodyWeight && weightKg > 0f) "+$number" else number
 }

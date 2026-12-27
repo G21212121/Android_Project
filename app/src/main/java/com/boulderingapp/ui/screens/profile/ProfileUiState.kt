@@ -9,6 +9,7 @@ import java.time.YearMonth
 data class ProfileUiState(
     val username: String = "",
     val avatarUrl: String? = null,
+    val bodyWeightKg: Float? = null,
     val highestGrade: ClimbGrade? = null,
     val selectedPeriod: TimePeriod = TimePeriod.TOTAL,
     val topCount: Int = 0,

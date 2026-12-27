@@ -183,6 +183,9 @@ fun CurrentTrainingScreen(
                                                         onMetricTypeChange = { metricType ->
                                                             actions.exercises.onMetricTypeChange(section.id, exercise.id, metricType)
                                                         },
+                                                        onUsesBodyWeightChange = { usesBw ->
+                                                            actions.exercises.onUsesBodyWeightChange(section.id, exercise.id, usesBw)
+                                                        },
                                                         onNoteChange = { note ->
                                                             actions.exercises.onNoteChange(section.id, exercise.id, note)
                                                         },
@@ -394,6 +397,7 @@ fun CurrentTrainingScreen(
 
                                 item(key = "footer_actions") {
                                     TrainingFooterActions(
+                                        isHistoryEditMode = uiState.isHistoryEditMode,
                                         onAddSectionClick = actions.onAddSectionClick,
                                         onFinishClick = actions.onFinishClick,
                                         modifier = Modifier.padding(bottom = 12.dp)
@@ -418,6 +422,7 @@ fun CurrentTrainingScreen(
 
 @Composable
 private fun TrainingFooterActions(
+    isHistoryEditMode: Boolean,
     onAddSectionClick: () -> Unit,
     onFinishClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -445,14 +450,18 @@ private fun TrainingFooterActions(
 
         Button(
             onClick = onFinishClick,
-            colors = BoulderingButtonDefaults.dangerActionColors(),
+            colors = if (isHistoryEditMode) {
+                BoulderingButtonDefaults.primaryActionColors()
+            } else {
+                BoulderingButtonDefaults.dangerActionColors()
+            },
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .fillMaxWidth(0.82f)
                 .height(52.dp)
         ) {
             Text(
-                text = "FINISH",
+                text = if (isHistoryEditMode) "SAVE CHANGES" else "FINISH",
                 style = MaterialTheme.typography.headlineMedium
             )
         }

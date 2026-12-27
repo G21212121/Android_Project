@@ -7,6 +7,7 @@ data class TrainingDetailsUiState(
     val session: TrainingSession? = null,
     val summary: TrainingSummary? = null,
     val isLoading: Boolean = true,
+    val isEditConfirmOpen: Boolean = false,
     val isDeleteConfirmOpen: Boolean = false,
     val isDeleted: Boolean = false
 )

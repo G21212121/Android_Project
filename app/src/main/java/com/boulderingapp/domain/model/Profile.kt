@@ -17,7 +17,8 @@ data class GradePyramidItem(
 // Podstawowe dane profilu użytkownika
 data class UserProfile(
     val username: String,
-    val avatarUrl: String? = null
+    val avatarUrl: String? = null,
+    val bodyWeightKg: Float? = null
 )
 
 // Statystyki wspinaczkowe użytkownika dla wybranego okresu czasu
