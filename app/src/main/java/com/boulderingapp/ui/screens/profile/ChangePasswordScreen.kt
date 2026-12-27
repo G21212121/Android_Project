@@ -6,10 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.boulderingapp.domain.repository.AuthResult
 import com.boulderingapp.ui.screens.profile.components.AccountActionOverlayHost
 import com.boulderingapp.ui.screens.profile.components.AccountActionState
 import com.boulderingapp.ui.screens.profile.components.AccountCredentialOverlay
@@ -18,6 +20,7 @@ import com.boulderingapp.ui.screens.profile.components.AccountOutlinedField
 import com.boulderingapp.ui.screens.profile.components.rememberAccountActionState
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.utils.PasswordValidator
+import kotlinx.coroutines.launch
 
 typealias ChangePasswordState = AccountActionState
 
@@ -27,17 +30,25 @@ fun rememberChangePasswordState(): ChangePasswordState = rememberAccountActionSt
 @Composable
 fun ChangePasswordHost(
     state: ChangePasswordState,
-    onPasswordChanged: (oldPassword: String, newPassword: String) -> Unit = { _, _ -> }
+    onPasswordSubmit: suspend (oldPassword: String, newPassword: String) -> AuthResult = { _, _ -> AuthResult.Success }
 ) {
+    val scope = rememberCoroutineScope()
+
     AccountActionOverlayHost(
         state = state,
         successMessage = "Your password was changed successfully"
     ) { onDismiss, onCompleted ->
         ChangePasswordScreen(
+            externalError = state.errorMessage,
+            onClearExternalError = state::clearError,
             onNavigateBack = onDismiss,
             onConfirmClick = { oldPassword, newPassword ->
-                onPasswordChanged(oldPassword, newPassword)
-                onCompleted()
+                scope.launch {
+                    when (val result = onPasswordSubmit(oldPassword, newPassword)) {
+                        is AuthResult.Success -> onCompleted()
+                        is AuthResult.Error -> state.showError(result.message)
+                    }
+                }
             }
         )
     }
@@ -63,7 +74,9 @@ fun ChangePasswordOverlay(
 @Composable
 fun ChangePasswordScreen(
     onNavigateBack: () -> Unit = {},
-    onConfirmClick: (oldPassword: String, newPassword: String) -> Unit = { _, _ -> }
+    onConfirmClick: (oldPassword: String, newPassword: String) -> Unit = { _, _ -> },
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {}
 ) {
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
@@ -74,7 +87,7 @@ fun ChangePasswordScreen(
         title = "Change Password",
         subtitle = "Enter your current password and choose a new one, if you forgot you password please logout and reset it.",
         submitButtonText = "CHANGE PASSWORD",
-        errorMessage = errorMessage,
+        errorMessage = errorMessage ?: externalError,
         onNavigateBack = onNavigateBack,
         onSubmitClick = {
             val error = PasswordValidator.validateChangePassword(
@@ -86,6 +99,7 @@ fun ChangePasswordScreen(
                 errorMessage = error
             } else {
                 errorMessage = null
+                onClearExternalError()
                 onConfirmClick(oldPassword, newPassword)
             }
         }
@@ -95,6 +109,7 @@ fun ChangePasswordScreen(
             onValueChange = {
                 oldPassword = it
                 errorMessage = null
+                onClearExternalError()
             },
             placeholder = "Old Password",
             isPassword = true
@@ -107,6 +122,7 @@ fun ChangePasswordScreen(
             onValueChange = {
                 newPassword = it
                 errorMessage = null
+                onClearExternalError()
             },
             placeholder = "New Password",
             isPassword = true
@@ -119,6 +135,7 @@ fun ChangePasswordScreen(
             onValueChange = {
                 confirmNewPassword = it
                 errorMessage = null
+                onClearExternalError()
             },
             placeholder = "Confirm New Password",
             isPassword = true

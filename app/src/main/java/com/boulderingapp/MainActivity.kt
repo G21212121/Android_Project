@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.boulderingapp.domain.repository.AuthRepository
+import com.boulderingapp.domain.repository.AuthResult
 import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.navigation.Screen
 import com.boulderingapp.ui.components.AppBottomNavBar
@@ -60,6 +63,7 @@ import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.LocalScreenAnimationsEnabled
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -68,13 +72,22 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var trainingRepository: TrainingRepository
 
+    @Inject
+    lateinit var authRepository: AuthRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             val navController = rememberNavController()
+            val coroutineScope = rememberCoroutineScope()
             val settingsState = rememberSettingsState()
             val changePasswordState = rememberChangePasswordState()
             val changeEmailState = rememberChangeEmailState()
+            var resetPasswordEmail by remember { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(Unit) {
+                authRepository.ensureInitialized()
+            }
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
             val activeSession by remember {
@@ -139,48 +152,94 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.Login.route) {
+                            var authError by remember { mutableStateOf<String?>(null) }
                             LoginScreen(
+                                externalError = authError,
+                                onClearExternalError = { authError = null },
                                 onNavigateToRegister = { navController.navigate(Screen.Register.route) },
                                 onNavigateToForgotPassword = { navController.navigate(Screen.ForgotPassword.route) },
                                 onNavigateToStart = { navController.navigate(Screen.Starting.route) },
                                 onLoginClick = { email, password ->
-                                    // TODO: Tutaj w przyszłości podepniesz FirebaseAuth.signInWithEmailAndPassword(email, password)
-                                    // Po przejściu walidacji z LoginScreen na razie przenosimy od razu na profil:
-                                    navController.navigate(Screen.Home.route) {
-                                        popUpTo(Screen.Starting.route) { inclusive = true }
+                                    coroutineScope.launch {
+                                        when (val result = authRepository.login(email, password)) {
+                                            is AuthResult.Success -> {
+                                                authError = null
+                                                navController.navigate(Screen.Home.route) {
+                                                    popUpTo(Screen.Starting.route) { inclusive = true }
+                                                }
+                                            }
+
+                                            is AuthResult.Error -> authError = result.message
+                                        }
                                     }
                                 }
                             )
                         }
 
                         composable(Screen.Register.route) {
+                            var authError by remember { mutableStateOf<String?>(null) }
                             RegisterScreen(
+                                externalError = authError,
+                                onClearExternalError = { authError = null },
                                 onNavigateToLogin = { navController.navigate(Screen.Login.route) },
-                                onNavigateToStart = { navController.navigate(Screen.Starting.route) }
+                                onNavigateToStart = { navController.navigate(Screen.Starting.route) },
+                                onRegisterClick = { email, password ->
+                                    coroutineScope.launch {
+                                        when (val result = authRepository.register(email, password)) {
+                                            is AuthResult.Success -> {
+                                                authError = null
+                                                navController.navigate(Screen.Home.route) {
+                                                    popUpTo(Screen.Starting.route) { inclusive = true }
+                                                }
+                                            }
+
+                                            is AuthResult.Error -> authError = result.message
+                                        }
+                                    }
+                                }
                             )
                         }
 
                         composable(Screen.ForgotPassword.route) {
                             ForgotPasswordScreen(
                                 onNavigateBack = { navController.popBackStack() },
-                                onSendCodeClick = { email -> },
+                                onSendCodeClick = { email ->
+                                    resetPasswordEmail = email.trim()
+                                },
                                 onNavigateToResetPassword = { navController.navigate(Screen.ResetPassword.route) }
                             )
                         }
 
                         composable(Screen.ResetPassword.route) {
+                            var authError by remember { mutableStateOf<String?>(null) }
                             ResetPasswordScreen(
+                                externalError = authError,
+                                onClearExternalError = { authError = null },
                                 onNavigateBack = { navController.popBackStack() },
                                 onResetPasswordClick = { newPassword ->
-                                    // TODO: Zaktualizować hasło w backendzie / FirebaseAuth
-                                    changePasswordState.showSuccessBanner()
-                                    val poppedToLogin = navController.popBackStack(
-                                        route = Screen.Login.route,
-                                        inclusive = false
-                                    )
-                                    if (!poppedToLogin) {
-                                        navController.navigate(Screen.Login.route) {
-                                            popUpTo(Screen.Starting.route) { inclusive = false }
+                                    val targetEmail = resetPasswordEmail
+                                    if (targetEmail.isNullOrBlank()) {
+                                        authError = "Please request a reset code first"
+                                        return@ResetPasswordScreen
+                                    }
+                                    coroutineScope.launch {
+                                        when (val result = authRepository.resetPassword(targetEmail, newPassword)) {
+                                            is AuthResult.Success -> {
+                                                authError = null
+                                                resetPasswordEmail = null
+                                                changePasswordState.showSuccessBanner()
+                                                val poppedToLogin = navController.popBackStack(
+                                                    route = Screen.Login.route,
+                                                    inclusive = false
+                                                )
+                                                if (!poppedToLogin) {
+                                                    navController.navigate(Screen.Login.route) {
+                                                        popUpTo(Screen.Starting.route) { inclusive = false }
+                                                    }
+                                                }
+                                            }
+
+                                            is AuthResult.Error -> authError = result.message
                                         }
                                     }
                                 }
@@ -348,24 +407,23 @@ class MainActivity : ComponentActivity() {
                     state = settingsState,
                     onChangePasswordClick = changePasswordState::open,
                     onLogout = {
-                        navController.navigate(Screen.Starting.route) {
-                            popUpTo(0) { inclusive = true }
+                        coroutineScope.launch {
+                            authRepository.logout()
+                            navController.navigate(Screen.Starting.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
                         }
                     }
                 )
 
                 ChangePasswordHost(
                     state = changePasswordState,
-                    onPasswordChanged = { oldPassword, newPassword ->
-                        // TODO: Zweryfikować oldPassword i zaktualizować hasło w backendzie / FirebaseAuth
-                    }
+                    onPasswordSubmit = authRepository::changePassword
                 )
 
                 ChangeEmailHost(
                     state = changeEmailState,
-                    onEmailChanged = { newEmail, currentPassword ->
-                        // TODO: Zweryfikować currentPassword i zaktualizować email w backendzie / FirebaseAuth
-                    }
+                    onEmailSubmit = authRepository::changeEmail
                 )
             }
         }

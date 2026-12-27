@@ -33,7 +33,9 @@ import com.boulderingapp.utils.PasswordValidator
 @Composable
 fun ResetPasswordScreen(
     onNavigateBack: () -> Unit = {},
-    onResetPasswordClick: (String) -> Unit = { _ -> }
+    onResetPasswordClick: (String) -> Unit = { _ -> },
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {}
 ) {
     var new_password by remember { mutableStateOf("") }
     var confirm_new_password by remember { mutableStateOf("") }
@@ -67,7 +69,11 @@ fun ResetPasswordScreen(
 
             CustomTextField(
                 value = new_password,
-                onValueChange = { new_password = it },
+                onValueChange = {
+                    new_password = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "New Password",
                 isPassword = true
             )
@@ -76,12 +82,16 @@ fun ResetPasswordScreen(
 
             CustomTextField(
                 value = confirm_new_password,
-                onValueChange = { confirm_new_password = it },
+                onValueChange = {
+                    confirm_new_password = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Confirm New Password",
                 isPassword = true
             )
 
-            errorMessage?.let { error ->
+            (errorMessage ?: externalError)?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedAuthText(
                     text = error,

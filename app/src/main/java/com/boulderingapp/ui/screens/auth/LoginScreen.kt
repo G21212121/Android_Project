@@ -27,6 +27,8 @@ fun LoginScreen(
     onLoginClick: (String, String) -> Unit = { _, _ -> },
     onNavigateToRegister: () -> Unit = {},
     onNavigateToForgotPassword: () -> Unit = {},
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -61,7 +63,11 @@ fun LoginScreen(
 
             CustomTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Email",
             )
 
@@ -69,7 +75,11 @@ fun LoginScreen(
 
             CustomTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = {
+                    password = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Password",
                 isPassword = true,
             )
@@ -82,7 +92,7 @@ fun LoginScreen(
                 modifier = Modifier.clickable { onNavigateToForgotPassword() }
             )
 
-            errorMessage?.let { error ->
+            (errorMessage ?: externalError)?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedAuthText(
                     text = error,

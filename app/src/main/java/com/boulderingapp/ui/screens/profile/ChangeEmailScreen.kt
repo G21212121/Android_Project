@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.boulderingapp.domain.repository.AuthResult
 import com.boulderingapp.ui.screens.profile.components.AccountActionOverlayHost
 import com.boulderingapp.ui.screens.profile.components.AccountActionState
 import com.boulderingapp.ui.screens.profile.components.AccountCredentialScreenLayout
@@ -39,6 +41,7 @@ import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
 import com.boulderingapp.utils.PasswordValidator
+import kotlinx.coroutines.launch
 
 typealias ChangeEmailState = AccountActionState
 
@@ -48,17 +51,25 @@ fun rememberChangeEmailState(): ChangeEmailState = rememberAccountActionState()
 @Composable
 fun ChangeEmailHost(
     state: ChangeEmailState,
-    onEmailChanged: (newEmail: String, currentPassword: String) -> Unit = { _, _ -> }
+    onEmailSubmit: suspend (newEmail: String, currentPassword: String) -> AuthResult = { _, _ -> AuthResult.Success }
 ) {
+    val scope = rememberCoroutineScope()
+
     AccountActionOverlayHost(
         state = state,
         successMessage = "Your email was changed successfully"
     ) { onDismiss, onCompleted ->
         ChangeEmailScreen(
+            externalError = state.errorMessage,
+            onClearExternalError = state::clearError,
             onNavigateBack = onDismiss,
             onConfirmClick = { newEmail, currentPassword ->
-                onEmailChanged(newEmail, currentPassword)
-                onCompleted()
+                scope.launch {
+                    when (val result = onEmailSubmit(newEmail, currentPassword)) {
+                        is AuthResult.Success -> onCompleted()
+                        is AuthResult.Error -> state.showError(result.message)
+                    }
+                }
             }
         )
     }
@@ -67,7 +78,9 @@ fun ChangeEmailHost(
 @Composable
 fun ChangeEmailScreen(
     onNavigateBack: () -> Unit = {},
-    onConfirmClick: (newEmail: String, currentPassword: String) -> Unit = { _, _ -> }
+    onConfirmClick: (newEmail: String, currentPassword: String) -> Unit = { _, _ -> },
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {}
 ) {
     var newEmail by remember { mutableStateOf("") }
     var currentPassword by remember { mutableStateOf("") }
@@ -78,7 +91,7 @@ fun ChangeEmailScreen(
         title = "Change Email",
         subtitle = "Enter your new email address and confirm the change with your current password.",
         submitButtonText = "CHANGE EMAIL",
-        errorMessage = errorMessage,
+        errorMessage = errorMessage ?: externalError,
         onNavigateBack = onNavigateBack,
         onSubmitClick = {
             val error = PasswordValidator.validateChangeEmail(
@@ -89,6 +102,7 @@ fun ChangeEmailScreen(
                 errorMessage = error
             } else {
                 errorMessage = null
+                onClearExternalError()
                 pendingConfirmedEmail = newEmail.trim()
             }
         }
@@ -98,6 +112,7 @@ fun ChangeEmailScreen(
             onValueChange = {
                 newEmail = it
                 errorMessage = null
+                onClearExternalError()
             },
             placeholder = "New Email",
             keyboardType = KeyboardType.Email
@@ -110,6 +125,7 @@ fun ChangeEmailScreen(
             onValueChange = {
                 currentPassword = it
                 errorMessage = null
+                onClearExternalError()
             },
             placeholder = "Current Password",
             isPassword = true

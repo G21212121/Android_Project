@@ -25,7 +25,9 @@ import com.boulderingapp.utils.PasswordValidator
 fun RegisterScreen(
     onNavigateToStart: () -> Unit = {},
     onNavigateToLogin: () -> Unit = {},
-    onRegisterClick: (String, String) -> Unit = { _, _ -> }
+    onRegisterClick: (String, String) -> Unit = { _, _ -> },
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -61,7 +63,11 @@ fun RegisterScreen(
 
             CustomTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Email",
             )
 
@@ -69,7 +75,11 @@ fun RegisterScreen(
 
             CustomTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = {
+                    password = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Password",
                 isPassword = true,
             )
@@ -78,12 +88,16 @@ fun RegisterScreen(
 
             CustomTextField(
                 value = confirmPassword,
-                onValueChange = { confirmPassword = it },
+                onValueChange = {
+                    confirmPassword = it
+                    errorMessage = null
+                    onClearExternalError()
+                },
                 placeholder = "Confirm Password",
                 isPassword = true,
             )
 
-            errorMessage?.let { error ->
+            (errorMessage ?: externalError)?.let { error ->
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedAuthText(
                     text = error,

@@ -54,12 +54,25 @@ class AccountActionState {
     var isSuccessBannerVisible by mutableStateOf(false)
         private set
 
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+
     fun open() {
+        errorMessage = null
         isVisible = true
     }
 
     fun dismiss() {
+        errorMessage = null
         isVisible = false
+    }
+
+    fun showError(message: String) {
+        errorMessage = message
+    }
+
+    fun clearError() {
+        errorMessage = null
     }
 
     fun complete() {
