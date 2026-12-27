@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
                                 onLoginClick = { email, password ->
                                     // TODO: Tutaj w przyszłości podepniesz FirebaseAuth.signInWithEmailAndPassword(email, password)
                                     // Po przejściu walidacji z LoginScreen na razie przenosimy od razu na profil:
-                                    navController.navigate(Screen.Profile.route) {
+                                    navController.navigate(Screen.Home.route) {
                                         popUpTo(Screen.Starting.route) { inclusive = true }
                                     }
                                 }

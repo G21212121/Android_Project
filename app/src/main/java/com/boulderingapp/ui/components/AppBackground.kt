@@ -8,16 +8,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.boulderingapp.R
@@ -58,8 +64,7 @@ fun AppBackground(
                     val fps = targetFps ?: return@LaunchedEffect
                     if (!shouldAnimate) return@LaunchedEffect
 
-                    val frameIntervalNanos = 1_000_000_000L / fps
-                    val minStepNanos = (frameIntervalNanos * 9L) / 10L
+                    val minStepNanos = GroovyWaveDefaults.minFrameStepNanos(fps)
 
                     lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                         val baseTime = time
@@ -111,10 +116,10 @@ fun AppBackground(
                         waveColors.background.blue,
                         waveColors.background.alpha
                     )
-                    shader.setFloatUniform("waveScale", 1.5f)
-                    shader.setFloatUniform("waviness", 1.0f)
-                    shader.setFloatUniform("angle", 180.0f)
-                    shader.setIntUniform("direction", 2)
+                    shader.setFloatUniform("waveScale", GroovyWaveDefaults.WAVE_SCALE)
+                    shader.setFloatUniform("waviness", GroovyWaveDefaults.WAVINESS)
+                    shader.setFloatUniform("angle", GroovyWaveDefaults.ANGLE)
+                    shader.setIntUniform("direction", GroovyWaveDefaults.DIRECTION)
 
                     drawRect(brush = ShaderBrush(shader))
                 }
@@ -126,13 +131,72 @@ fun AppBackground(
                 )
             }
         } else {
+            // Tło bazowe zabezpiecza przed mignięciem przed pierwszą klatką OpenGL oraz w podglądzie Preview
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(waveColors.background)
             )
+            if (!LocalInspectionMode.current) {
+                GroovyWavesGlBackground(
+                    waveColors = waveColors,
+                    shouldAnimate = shouldAnimate,
+                    targetFps = targetFps,
+                    lifecycleOwner = lifecycleOwner
+                )
+            }
         }
 
         content()
     }
+}
+
+@Composable
+private fun GroovyWavesGlBackground(
+    waveColors: WaveColors,
+    shouldAnimate: Boolean,
+    targetFps: Int?,
+    lifecycleOwner: LifecycleOwner
+) {
+    var isResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { source, _ ->
+            isResumed = source.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    val effectiveAnimate = shouldAnimate && isResumed
+
+    AndroidView(
+        factory = { context ->
+            GroovyWavesGlView(
+                context = context,
+                initialColors = waveColors
+            ).apply {
+                updateConfig(
+                    colors = waveColors,
+                    animate = effectiveAnimate,
+                    fps = targetFps
+                )
+            }
+        },
+        update = { view ->
+            view.updateConfig(
+                colors = waveColors,
+                animate = effectiveAnimate,
+                fps = targetFps
+            )
+        },
+        onRelease = { view ->
+            view.release()
+        },
+        modifier = Modifier.fillMaxSize()
+    )
 }
