@@ -290,15 +290,12 @@ private fun NonBoulderingVolumeSummary(summary: TrainingSummary) {
         if (summary.hasHangboard) {
             val primaryValue = when {
                 summary.hangboardTotalTimeSeconds > 0 -> formatDurationShort(summary.hangboardTotalTimeSeconds)
+                summary.hangboardTotalVolumeKg > 0f -> "${formatVolumeKg(summary.hangboardTotalVolumeKg)} kg"
                 else -> "${summary.hangboardTotalReps} reps"
             }
             val hangWord = if (summary.hangboardCount == 1) "hang" else "hangs"
-            val baseSub = "${summary.hangboardCount} $hangWord · ${summary.hangboardTotalSets} sets"
-            val subtitle = if (summary.hangboardTotalTimeSeconds > 0 && summary.hangboardTotalReps > 0) {
-                "$baseSub · ${summary.hangboardTotalReps} reps"
-            } else {
-                baseSub
-            }
+            val loadPart = summary.hangboardAvgLoadKg?.let { " · ${formatVolumeKg(it)} kg avg" }.orEmpty()
+            val subtitle = "${summary.hangboardCount} $hangWord · ${summary.hangboardTotalSets} sets$loadPart"
 
             SummaryStatCard(
                 label = "Hangboard volume",

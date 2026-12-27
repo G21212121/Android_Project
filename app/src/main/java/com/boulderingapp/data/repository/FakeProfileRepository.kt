@@ -35,6 +35,10 @@ class FakeProfileRepository @Inject constructor() : ProfileRepository {
         }
     }
 
+    override suspend fun updateBodyWeight(bodyWeightKg: Float?) {
+        _userProfile.update { it.copy(bodyWeightKg = bodyWeightKg) }
+    }
+
     override suspend fun updateAvatar(avatarUrl: String) {
         _userProfile.update { it.copy(avatarUrl = avatarUrl) }
     }
@@ -98,7 +102,8 @@ class FakeProfileRepository @Inject constructor() : ProfileRepository {
 
         fun createInitialUserProfile(): UserProfile = UserProfile(
             username = "Profile name",
-            avatarUrl = null
+            avatarUrl = null,
+            bodyWeightKg = 70f
         )
 
         fun createSampleStats(period: TimePeriod): ProfileStats {

@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -42,10 +43,12 @@ import com.boulderingapp.ui.theme.BoulderingTheme
 fun EditProfileDialog(
     currentName: String,
     avatarUrl: String?,
+    bodyWeightKg: Float? = null,
     onDismiss: () -> Unit,
     onAvatarSelected: (String) -> Unit,
     onResetAvatarClick: () -> Unit,
     onNameSaved: (String) -> Unit,
+    onBodyWeightSaved: (Float?) -> Unit = {},
     onChangeEmailClick: () -> Unit,
     onChangePasswordClick: () -> Unit
 ) {
@@ -61,6 +64,10 @@ fun EditProfileDialog(
     }
     var isEditingName by remember { mutableStateOf(false) }
     var editedName by remember(currentName) { mutableStateOf(currentName) }
+    var isEditingBodyWeight by remember { mutableStateOf(false) }
+    var editedBodyWeight by remember(bodyWeightKg) {
+        mutableStateOf(formatBodyWeightInput(bodyWeightKg))
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -288,6 +295,147 @@ fun EditProfileDialog(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Wiersz Body Weight (BW)
+                    if (!isEditingBodyWeight) {
+                        val bwDisplay = bodyWeightKg?.let {
+                            "Body weight (BW): ${formatBodyWeightInput(it)} kg"
+                        } ?: "Body weight (BW): Not set"
+
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            color = colors.dialogContainer,
+                            border = BorderStroke(1.dp, colors.dialogBorder)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(start = 14.dp, end = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = bwDisplay,
+                                    color = if (bodyWeightKg != null) colors.textPrimary else colors.textMuted,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        editedBodyWeight = formatBodyWeightInput(bodyWeightKg)
+                                        isEditingBodyWeight = true
+                                    },
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = "Edit body weight",
+                                        tint = colors.primaryButtonContainer,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        val parsedWeight = editedBodyWeight.trim().replace(',', '.').toFloatOrNull()
+                        val canSaveBw = editedBodyWeight.isBlank() ||
+                            (parsedWeight != null && parsedWeight in 20f..250f)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = editedBodyWeight,
+                                onValueChange = { input ->
+                                    val normalized = input.replace(',', '.')
+                                    if (normalized.isEmpty() || normalized.matches(Regex("^\\d{0,3}(\\.\\d?)?$"))) {
+                                        editedBodyWeight = normalized
+                                    }
+                                },
+                                singleLine = true,
+                                placeholder = {
+                                    Text(
+                                        text = "Body weight (kg)",
+                                        color = colors.textHint,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
+                                suffix = {
+                                    Text(
+                                        text = "kg",
+                                        color = colors.textMuted,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Decimal,
+                                    imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        if (canSaveBw) {
+                                            onBodyWeightSaved(
+                                                if (editedBodyWeight.isBlank()) null else parsedWeight
+                                            )
+                                            isEditingBodyWeight = false
+                                        }
+                                    }
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = colors.textPrimary,
+                                    unfocusedTextColor = colors.textPrimary,
+                                    focusedContainerColor = colors.dialogContainer,
+                                    unfocusedContainerColor = colors.dialogContainer,
+                                    focusedBorderColor = colors.primaryButtonContainer,
+                                    unfocusedBorderColor = colors.dialogBorder,
+                                    cursorColor = colors.textPrimary
+                                ),
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            IconButton(
+                                onClick = {
+                                    onBodyWeightSaved(
+                                        if (editedBodyWeight.isBlank()) null else parsedWeight
+                                    )
+                                    isEditingBodyWeight = false
+                                },
+                                enabled = canSaveBw,
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Save body weight",
+                                    tint = if (canSaveBw) colors.successText else colors.disabledIcon,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    editedBodyWeight = formatBodyWeightInput(bodyWeightKg)
+                                    isEditingBodyWeight = false
+                                },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Cancel editing body weight",
+                                    tint = colors.textHint,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     EditProfileActionButton(
                         text = "CHANGE EMAIL",
                         onClick = onChangeEmailClick
@@ -303,6 +451,12 @@ fun EditProfileDialog(
             }
         }
     }
+}
+
+private fun formatBodyWeightInput(bodyWeightKg: Float?): String = when {
+    bodyWeightKg == null -> ""
+    bodyWeightKg % 1f == 0f -> bodyWeightKg.toInt().toString()
+    else -> "%.1f".format(bodyWeightKg)
 }
 
 @Composable

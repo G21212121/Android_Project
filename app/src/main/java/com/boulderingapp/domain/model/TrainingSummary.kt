@@ -2,7 +2,7 @@ package com.boulderingapp.domain.model
 
 import kotlin.math.roundToInt
 
-// Podsumowanie sesji treningowej wyświetlane w oknie FINISH
+// Podsumowanie sesji treningowej wyświetlane w oknie FINISH, historii i szczegółach treningu
 data class TrainingSummary(
     val title: String,
     val durationSeconds: Long,
@@ -24,7 +24,9 @@ data class TrainingSummary(
     val hangboardCount: Int,
     val hangboardTotalSets: Int,
     val hangboardTotalTimeSeconds: Int,
-    val hangboardTotalReps: Int
+    val hangboardTotalReps: Int,
+    val hangboardTotalVolumeKg: Float = 0f,
+    val hangboardAvgLoadKg: Float? = null
 ) {
     val formattedDuration: String
         get() {
@@ -36,7 +38,17 @@ data class TrainingSummary(
         }
 }
 
-fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
+// Wylicza podsumowanie sesji; bodyWeightOverrideKg służy wyłącznie do aktywnej sesji przed jej zakończeniem
+fun TrainingSession.toSummary(
+    durationSeconds: Long,
+    bodyWeightOverrideKg: Float? = null
+): TrainingSummary {
+    val effectiveBodyWeightKg = if (isFinished) {
+        userBodyWeightKg
+    } else {
+        bodyWeightOverrideKg ?: userBodyWeightKg
+    }
+
     val trainingSections = sections.filterNot { it.isWarmUp }
 
     val allRoutes = trainingSections
@@ -83,10 +95,12 @@ fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
                 ExerciseMetricType.REPS -> {
                     val reps = series.reps.coerceAtLeast(0)
                     exerciseTotalReps += sets * reps
-                    val weight = series.weightKg
-                    if (weight != null && weight > 0f) {
-                        exerciseTotalVolumeKg += sets * reps * weight
+                    val loadKg = if (exercise.usesBodyWeight) {
+                        ((effectiveBodyWeightKg ?: 0f) + (series.weightKg ?: 0f)).coerceAtLeast(0f)
+                    } else {
+                        (series.weightKg ?: 0f).coerceAtLeast(0f)
                     }
+                    exerciseTotalVolumeKg += sets * reps * loadKg
                 }
 
                 ExerciseMetricType.TIME -> {
@@ -103,21 +117,36 @@ fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
     var hangboardTotalSets = 0
     var hangboardTotalTimeSeconds = 0
     var hangboardTotalReps = 0
+    var hangboardTotalVolumeKg = 0f
+    var hangboardWeightedLoadSeconds = 0f
 
     allHangboards.forEach { hang ->
         hang.series.forEach { series ->
             val sets = series.seriesCount.coerceAtLeast(0)
             hangboardTotalSets += sets
+            // Na hangboardzie zawsze działa BW + weightKg lub BW - weightKg
+            val loadKg = ((effectiveBodyWeightKg ?: 0f) + (series.weightKg ?: 0f)).coerceAtLeast(0f)
+
             when (hang.metricType) {
                 ExerciseMetricType.TIME -> {
-                    hangboardTotalTimeSeconds += sets * series.durationSeconds.coerceAtLeast(0)
+                    val seconds = sets * series.durationSeconds.coerceAtLeast(0)
+                    hangboardTotalTimeSeconds += seconds
+                    hangboardWeightedLoadSeconds += seconds * loadKg
                 }
 
                 ExerciseMetricType.REPS -> {
-                    hangboardTotalReps += sets * series.reps.coerceAtLeast(0)
+                    val reps = sets * series.reps.coerceAtLeast(0)
+                    hangboardTotalReps += reps
+                    hangboardTotalVolumeKg += reps * loadKg
                 }
             }
         }
+    }
+
+    val hangboardAvgLoadKg = if (hangboardTotalTimeSeconds > 0 && hangboardWeightedLoadSeconds > 0f) {
+        hangboardWeightedLoadSeconds / hangboardTotalTimeSeconds
+    } else {
+        null
     }
 
     return TrainingSummary(
@@ -141,6 +170,8 @@ fun TrainingSession.toSummary(durationSeconds: Long): TrainingSummary {
         hangboardCount = allHangboards.size,
         hangboardTotalSets = hangboardTotalSets,
         hangboardTotalTimeSeconds = hangboardTotalTimeSeconds,
-        hangboardTotalReps = hangboardTotalReps
+        hangboardTotalReps = hangboardTotalReps,
+        hangboardTotalVolumeKg = hangboardTotalVolumeKg,
+        hangboardAvgLoadKg = hangboardAvgLoadKg
     )
 }

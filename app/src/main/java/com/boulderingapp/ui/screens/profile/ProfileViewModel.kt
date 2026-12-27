@@ -61,6 +61,12 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun onBodyWeightSaved(bodyWeightKg: Float?) {
+        viewModelScope.launch {
+            profileRepository.updateBodyWeight(bodyWeightKg)
+        }
+    }
+
     fun onAvatarReset() {
         viewModelScope.launch {
             profileRepository.resetAvatar()
@@ -73,7 +79,8 @@ class ProfileViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         username = profile.username,
-                        avatarUrl = profile.avatarUrl
+                        avatarUrl = profile.avatarUrl,
+                        bodyWeightKg = profile.bodyWeightKg
                     )
                 }
             }

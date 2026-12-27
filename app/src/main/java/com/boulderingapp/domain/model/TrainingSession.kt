@@ -44,6 +44,7 @@ val TrainingSection.isWarmUp: Boolean
     }
 
 // Aktywna lub zakończona sesja treningowa
+// userBodyWeightKg przechowuje snapshot masy ciała (BW) z momentu sesji — zmiany BW w profilu nie modyfikują historii
 data class TrainingSession(
     val id: String = UUID.randomUUID().toString(),
     val planId: String? = null,                // ID planu źródłowego (null jeśli trening bez planu)
@@ -51,5 +52,6 @@ data class TrainingSession(
     val startedAtMillis: Long = System.currentTimeMillis(),
     val durationSeconds: Long = 0L,
     val isFinished: Boolean = false,
+    val userBodyWeightKg: Float? = null,
     val sections: List<TrainingSection> = emptyList()
 )

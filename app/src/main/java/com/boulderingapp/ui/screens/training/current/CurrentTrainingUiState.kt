@@ -70,6 +70,7 @@ data class CurrentTrainingUiState(
     val deleteSectionTarget: DeleteSectionTarget? = null,
     val finishSummary: TrainingSummary? = null,
     val isDiscardConfirmOpen: Boolean = false,
+    val isHistoryEditMode: Boolean = false,
     val isLoading: Boolean = true,
     val isTrainingClosed: Boolean = false // true po kliknięciu FINISH lub X
 ) {

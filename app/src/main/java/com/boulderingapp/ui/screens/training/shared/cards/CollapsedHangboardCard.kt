@@ -132,6 +132,7 @@ fun CollapsedHangboardCard(
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
+                usesBodyWeight = true,
                 readOnly = readOnly,
                 onSeriesChange = onSeriesChange
             )

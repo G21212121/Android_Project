@@ -464,10 +464,11 @@ fun ExpandedHangboardCard(
                 }
             }
 
-            // 9. Tabelka serii z przyciskiem usuwania wiersza
+            // 9. Tabelka serii z przyciskiem usuwania wiersza (Hangboard zawsze używa BW ± kg)
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
+                usesBodyWeight = true,
                 showDeleteRowButton = true,
                 onSeriesChange = onSeriesChange,
                 onDeleteSeriesClick = onDeleteSeriesClick
