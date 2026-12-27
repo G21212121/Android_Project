@@ -16,10 +16,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -34,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
 import com.boulderingapp.ui.components.AppBackground
+import com.boulderingapp.ui.screens.profile.SettingsTopBar
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
@@ -57,31 +56,11 @@ fun HistoryTrainingsScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                // 1. Górny pasek: tytuł + ikona Settings (spójna z HomeScreen)
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 8.dp, top = 4.dp)
-                ) {
-                    Text(
-                        text = "Training History",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.textPrimary,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Settings",
-                            tint = colors.textMuted,
-                            modifier = Modifier.size(34.dp)
-                        )
-                    }
-                }
+                // 1. Górny pasek: wyśrodkowany tytuł + ikona Settings (spójny z HomeScreen i ProfileScreen)
+                SettingsTopBar(
+                    title = "Training History",
+                    onSettingsClick = onSettingsClick
+                )
 
                 // 2. Pasek filtrów kategorii treningów
                 LazyRow(

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
+import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.training.shared.cards.CollapsedBoulderingCard
@@ -214,6 +215,7 @@ fun CurrentTrainingScreen(
                                                 } else {
                                                     CollapsedExerciseCard(
                                                         exercise = exercise,
+                                                        showCompletionToggle = !uiState.isHistoryEditMode,
                                                         onEditClick = {
                                                             actions.exercises.onToggleEditing(exercise.id)
                                                         },
@@ -287,6 +289,16 @@ fun CurrentTrainingScreen(
                                                         route = route,
                                                         onEditClick = {
                                                             actions.routes.onToggleExpanded(route.id)
+                                                        },
+                                                        onImagesClick = {
+                                                            actions.routes.onOpenMediaViewer(
+                                                                route.media.filter { it.type == MediaType.IMAGE }
+                                                            )
+                                                        },
+                                                        onVideosClick = {
+                                                            actions.routes.onOpenMediaViewer(
+                                                                route.media.filter { it.type == MediaType.VIDEO }
+                                                            )
                                                         }
                                                     )
                                                 }
@@ -359,6 +371,7 @@ fun CurrentTrainingScreen(
                                                 } else {
                                                     CollapsedHangboardCard(
                                                         exercise = hang,
+                                                        showCompletionToggle = !uiState.isHistoryEditMode,
                                                         onEditClick = {
                                                             actions.hangboard.onToggleEditing(hang.id)
                                                         },

@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.training.current
 import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.SendType
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.model.TrainingSummary
 
@@ -24,6 +25,11 @@ data class AddMediaTarget(
     val routeId: String,
     val photoCount: Int,
     val videoCount: Int
+)
+
+data class MediaViewerTarget(
+    val items: List<TrainingMedia>,
+    val initialIndex: Int = 0
 )
 
 sealed interface PinNoteTarget {
@@ -66,6 +72,7 @@ data class CurrentTrainingUiState(
     val gradePickerTarget: GradePickerTarget? = null,
     val tagPickerTarget: TagPickerTarget? = null,
     val addMediaTarget: AddMediaTarget? = null,
+    val mediaViewerTarget: MediaViewerTarget? = null,
     val pinNoteTarget: PinNoteTarget? = null,
     val deleteSectionTarget: DeleteSectionTarget? = null,
     val finishSummary: TrainingSummary? = null,

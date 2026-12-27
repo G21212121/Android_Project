@@ -18,7 +18,8 @@ data class ExerciseSeries(
     val seriesCount: Int = 1,
     val reps: Int = 10,
     val durationSeconds: Int = 30,
-    val weightKg: Float? = null
+    val weightKg: Float? = null,
+    val isCompleted: Boolean = false
 )
 
 // Pojedyncze ćwiczenie w sekcji (np.: DB Bench Press, Weighted Pull-ups, Plank):

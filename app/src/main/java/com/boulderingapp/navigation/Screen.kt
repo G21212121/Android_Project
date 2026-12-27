@@ -18,6 +18,12 @@ sealed class Screen(val route: String) {
         const val ARG_SESSION_ID = "sessionId"
         fun createRoute(sessionId: String): String = "edit_history_training_screen/$sessionId"
     }
+    data object PlanEditor : Screen("plan_editor_screen?planId={planId}") {
+        const val ARG_PLAN_ID = "planId"
+        fun createRoute(planId: String? = null): String =
+            if (planId.isNullOrBlank()) "plan_editor_screen"
+            else "plan_editor_screen?planId=$planId"
+    }
     data object Profile : Screen("profile_screen")
 
     companion object {

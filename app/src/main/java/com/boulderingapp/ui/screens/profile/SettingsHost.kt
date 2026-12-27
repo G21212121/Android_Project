@@ -5,9 +5,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.ui.theme.BackgroundAnimationFps
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -80,19 +85,38 @@ fun SettingsHost(
     }
 }
 
-// Gotowy pasek z ikoną zębatki (zakłada, że rodzic / Scaffold obsługuje insety systemowe).
+// Gotowy pasek z opcjonalnym wyśrodkowanym tytułem i ikoną zębatki po prawej
+// (zakłada, że rodzic / Scaffold obsługuje insety systemowe).
 @Composable
 fun SettingsTopBar(
     onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    title: String? = null
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        contentAlignment = Alignment.CenterEnd
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
-        IconButton(onClick = onSettingsClick) {
+        if (title != null) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = BoulderingTheme.colors.textPrimary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 52.dp)
+            )
+        }
+
+        IconButton(
+            onClick = onSettingsClick,
+            modifier = Modifier.align(Alignment.CenterEnd)
+        ) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
                 contentDescription = "Settings",

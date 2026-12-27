@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.boulderingapp.data.repository.FakeTrainingRepository
+import com.boulderingapp.domain.model.MediaType
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.TrainingSection
 import com.boulderingapp.domain.model.TrainingSummary
 import com.boulderingapp.domain.model.toSummary
@@ -53,6 +55,7 @@ import com.boulderingapp.ui.screens.training.shared.cards.CollapsedExerciseCard
 import com.boulderingapp.ui.screens.training.shared.cards.CollapsedHangboardCard
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
 import com.boulderingapp.ui.screens.training.shared.components.headers.SectionHeader
+import com.boulderingapp.ui.screens.training.shared.dialogs.MediaViewerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
@@ -75,6 +78,8 @@ private fun formatDetailsDate(epochMillis: Long): String =
 fun TrainingDetailsScreen(
     uiState: TrainingDetailsUiState,
     onBackClick: () -> Unit,
+    onOpenMediaViewer: (List<TrainingMedia>) -> Unit = {},
+    onDismissMediaViewer: () -> Unit = {},
     onRequestEdit: () -> Unit = {},
     onDismissEdit: () -> Unit = {},
     onConfirmEdit: (sessionId: String) -> Unit = {},
@@ -246,7 +251,17 @@ fun TrainingDetailsScreen(
                                         ) { route ->
                                             CollapsedBoulderingCard(
                                                 route = route,
-                                                readOnly = true
+                                                readOnly = true,
+                                                onImagesClick = {
+                                                    onOpenMediaViewer(
+                                                        route.media.filter { it.type == MediaType.IMAGE }
+                                                    )
+                                                },
+                                                onVideosClick = {
+                                                    onOpenMediaViewer(
+                                                        route.media.filter { it.type == MediaType.VIDEO }
+                                                    )
+                                                }
                                             )
                                         }
                                     }
@@ -287,6 +302,14 @@ fun TrainingDetailsScreen(
                 }
             }
         }
+    }
+
+    uiState.mediaViewerTarget?.let { target ->
+        MediaViewerDialog(
+            mediaItems = target.items,
+            initialIndex = target.initialIndex,
+            onDismiss = onDismissMediaViewer
+        )
     }
 
     if (uiState.isEditConfirmOpen && session != null) {

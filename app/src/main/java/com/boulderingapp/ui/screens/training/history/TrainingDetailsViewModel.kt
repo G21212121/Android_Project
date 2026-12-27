@@ -3,9 +3,11 @@ package com.boulderingapp.ui.screens.training.history
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.domain.model.toSummary
 import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.navigation.Screen
+import com.boulderingapp.ui.screens.training.current.MediaViewerTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +51,15 @@ class TrainingDetailsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun onOpenMediaViewer(items: List<TrainingMedia>) {
+        if (items.isEmpty()) return
+        _uiState.update { it.copy(mediaViewerTarget = MediaViewerTarget(items = items)) }
+    }
+
+    fun onDismissMediaViewer() {
+        _uiState.update { it.copy(mediaViewerTarget = null) }
     }
 
     fun onRequestEdit() {

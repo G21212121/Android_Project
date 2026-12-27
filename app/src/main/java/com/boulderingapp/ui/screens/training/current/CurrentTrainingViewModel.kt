@@ -332,6 +332,15 @@ class CurrentTrainingViewModel @Inject constructor(
         _uiState.update { it.copy(addMediaTarget = null) }
     }
 
+    fun onOpenMediaViewer(items: List<TrainingMedia>) {
+        if (items.isEmpty()) return
+        _uiState.update { it.copy(mediaViewerTarget = MediaViewerTarget(items = items)) }
+    }
+
+    fun onDismissMediaViewer() {
+        _uiState.update { it.copy(mediaViewerTarget = null) }
+    }
+
     fun onConfirmAddMedia(mediaItems: List<TrainingMedia>) {
         val target = _uiState.value.addMediaTarget ?: return
         if (mediaItems.isNotEmpty()) {
@@ -846,7 +855,7 @@ class CurrentTrainingViewModel @Inject constructor(
         }
     }
 
-    fun onSaveTrainingWithoutChangingPlan() {
+    fun onSaveTrainingWithoutChangingPlan(onFinished: () -> Unit = {}) {
         val duration = _uiState.value.finishSummary?.durationSeconds ?: _uiState.value.elapsedSeconds
         val bodyWeightSnapshot = currentProfileBodyWeightKg
         viewModelScope.launch {
@@ -860,10 +869,11 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 
-    fun onSaveTrainingAndUpdatePlan() {
+    fun onSaveTrainingAndUpdatePlan(onFinished: () -> Unit = {}) {
         val state = _uiState.value
         val session = state.session ?: return
         val sourcePlanId = session.planId
@@ -872,10 +882,12 @@ class CurrentTrainingViewModel @Inject constructor(
 
         viewModelScope.launch {
             if (!sourcePlanId.isNullOrBlank()) {
+                val existingPlan = trainingRepository.getPlanById(sourcePlanId)
                 val updatedPlan = TrainingPlan.fromSession(
                     session = session,
                     id = sourcePlanId,
-                    name = session.title
+                    name = session.title,
+                    scheduledDays = existingPlan?.scheduledDays.orEmpty()
                 )
                 trainingRepository.savePlan(updatedPlan)
             }
@@ -889,10 +901,14 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 
-    fun onSaveTrainingAndCreateNewPlan(planName: String) {
+    fun onSaveTrainingAndCreateNewPlan(
+        planName: String,
+        onFinished: () -> Unit = {}
+    ) {
         val state = _uiState.value
         val session = state.session ?: return
         val cleanedName = planName.trim().ifBlank { session.title }
@@ -915,6 +931,7 @@ class CurrentTrainingViewModel @Inject constructor(
                     isTrainingClosed = true
                 )
             }
+            onFinished()
         }
     }
 }

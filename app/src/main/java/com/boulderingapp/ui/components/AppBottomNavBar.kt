@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -44,6 +47,7 @@ import com.boulderingapp.ui.theme.BoulderingTheme
 private data class BottomNavTab(
     val route: String,
     val icon: ImageVector,
+    val selectedIcon: ImageVector,
     val contentDescription: String
 )
 
@@ -51,21 +55,25 @@ private val BottomNavTabs = listOf(
     BottomNavTab(
         route = Screen.HistoryTrainings.route,
         icon = Icons.Outlined.CalendarMonth,
+        selectedIcon = Icons.Filled.CalendarMonth,
         contentDescription = "History Trainings"
     ),
     BottomNavTab(
         route = Screen.CurrentTraining.route,
-        icon = Icons.Default.FitnessCenter,
-        contentDescription = "Current Training"
+        icon = Icons.Filled.FitnessCenter,
+        selectedIcon = Icons.Filled.FitnessCenter,
+        contentDescription = "Workout"
     ),
     BottomNavTab(
         route = Screen.Home.route,
         icon = Icons.Outlined.Home,
+        selectedIcon = Icons.Filled.Home,
         contentDescription = "Home"
     ),
     BottomNavTab(
         route = Screen.Profile.route,
         icon = Icons.Outlined.Person,
+        selectedIcon = Icons.Filled.Person,
         contentDescription = "Profile"
     )
 )
@@ -92,13 +100,14 @@ fun AppBottomNavBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomNavTabs.forEach { tab ->
+                val isSelected = currentRoute == tab.route
                 NavCircleButton(
-                    icon = tab.icon,
+                    icon = if (isSelected) tab.selectedIcon else tab.icon,
                     contentDescription = tab.contentDescription,
-                    containerColor = colors.navItemContainer,
-                    iconColor = colors.navItemIcon,
-                    borderColor = colors.navItemBorder,
-                    selected = currentRoute == tab.route,
+                    containerColor = if (isSelected) colors.primaryButtonContainer else colors.navItemContainer,
+                    iconColor = if (isSelected) colors.primaryButtonContent else colors.navItemIcon,
+                    borderColor = if (isSelected) Color.Transparent else colors.navItemBorder,
+                    selected = isSelected,
                     showActiveIndicator = hasActiveTraining && tab.route == Screen.CurrentTraining.route,
                     onClick = { onNavigate(tab.route) }
                 )
@@ -130,6 +139,7 @@ private fun NavCircleButton(
             shape = CircleShape,
             color = containerColor,
             border = border,
+            shadowElevation = if (selected) 3.dp else 0.dp,
             modifier = Modifier
                 .fillMaxSize()
                 .semantics { this.selected = selected }
@@ -187,7 +197,7 @@ private fun BlinkingActiveDot(modifier: Modifier = Modifier) {
 private fun AppBottomNavBarDarkPreview() {
     BoulderingAppTheme(darkTheme = true) {
         AppBottomNavBar(
-            currentRoute = Screen.Profile.route,
+            currentRoute = Screen.Home.route,
             onNavigate = {},
             hasActiveTraining = true
         )
