@@ -5,6 +5,7 @@ import com.boulderingapp.ui.screens.training.shared.dialogs.AddMediaDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.AddSectionDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.FinishTrainingDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.GradePickerDialog
+import com.boulderingapp.ui.screens.training.shared.dialogs.MediaViewerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TagPickerDialog
 import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
 
@@ -44,6 +45,14 @@ fun TrainingDialogsHost(
             videoCount = target.videoCount,
             onDismiss = actions.routes.onDismissAddMediaDialog,
             onMediaAdded = actions.routes.onMediaAdded
+        )
+    }
+
+    uiState.mediaViewerTarget?.let { target ->
+        MediaViewerDialog(
+            mediaItems = target.items,
+            initialIndex = target.initialIndex,
+            onDismiss = actions.routes.onDismissMediaViewer
         )
     }
 

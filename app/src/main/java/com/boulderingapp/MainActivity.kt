@@ -55,6 +55,9 @@ import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsViewModel
 import com.boulderingapp.ui.screens.training.history.TrainingDetailsScreen
 import com.boulderingapp.ui.screens.training.history.TrainingDetailsViewModel
+import com.boulderingapp.ui.screens.training.plans.PlanEditorActions
+import com.boulderingapp.ui.screens.training.plans.PlanEditorScreen
+import com.boulderingapp.ui.screens.training.plans.PlanEditorViewModel
 import com.boulderingapp.ui.screens.training.plans.StartWorkoutScreen
 import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -234,6 +237,8 @@ class MainActivity : ComponentActivity() {
                             TrainingDetailsScreen(
                                 uiState = uiState,
                                 onBackClick = { navController.popBackStack() },
+                                onOpenMediaViewer = viewModel::onOpenMediaViewer,
+                                onDismissMediaViewer = viewModel::onDismissMediaViewer,
                                 onRequestEdit = viewModel::onRequestEdit,
                                 onDismissEdit = viewModel::onDismissEdit,
                                 onConfirmEdit = { sessionId ->
@@ -331,14 +336,42 @@ class MainActivity : ComponentActivity() {
                                     uiState = plansUiState,
                                     onStartEmptyWorkout = plansViewModel::onStartEmptyWorkout,
                                     onStartFromPlan = plansViewModel::onStartFromPlan,
-                                    onEditPlanClick = plansViewModel::onEditPlanClick,
-                                    onDismissEditPlan = plansViewModel::onDismissEditPlan,
-                                    onSaveEditedPlan = plansViewModel::onSaveEditedPlan,
-                                    onRequestDeletePlan = plansViewModel::onRequestDeletePlan,
-                                    onDismissDeletePlan = plansViewModel::onDismissDeletePlan,
-                                    onConfirmDeletePlan = plansViewModel::onConfirmDeletePlan
+                                    onCreatePlanClick = {
+                                        navController.navigate(Screen.PlanEditor.createRoute())
+                                    },
+                                    onEditPlanClick = { plan ->
+                                        navController.navigate(Screen.PlanEditor.createRoute(plan.id))
+                                    }
                                 )
                             }
+                        }
+
+                        composable(
+                            route = Screen.PlanEditor.route,
+                            arguments = listOf(
+                                navArgument(Screen.PlanEditor.ARG_PLAN_ID) {
+                                    type = NavType.StringType
+                                    nullable = true
+                                    defaultValue = null
+                                }
+                            )
+                        ) {
+                            val viewModel: PlanEditorViewModel = hiltViewModel()
+                            val uiState by viewModel.uiState.collectAsState()
+
+                            LaunchedEffect(uiState.isFinished) {
+                                if (uiState.isFinished) {
+                                    navController.popBackStack()
+                                }
+                            }
+
+                            PlanEditorScreen(
+                                uiState = uiState,
+                                actions = buildPlanEditorActions(
+                                    viewModel = viewModel,
+                                    onBackClick = { navController.popBackStack() }
+                                )
+                            )
                         }
                     }
                     }
@@ -441,6 +474,8 @@ class MainActivity : ComponentActivity() {
             onAddMediaClick = viewModel::onOpenAddMediaDialog,
             onMediaAdded = viewModel::onConfirmAddMedia,
             onDismissAddMediaDialog = viewModel::onDismissAddMediaDialog,
+            onOpenMediaViewer = viewModel::onOpenMediaViewer,
+            onDismissMediaViewer = viewModel::onDismissMediaViewer,
             onRemoveMedia = viewModel::onRemoveMedia,
             onDeleteRoute = viewModel::onDeleteRoute,
             onAddRoute = viewModel::onAddRoute
@@ -453,6 +488,61 @@ class MainActivity : ComponentActivity() {
             onSaveAndUpdatePlan = viewModel::onSaveTrainingAndUpdatePlan,
             onSaveAndCreateNewPlan = viewModel::onSaveTrainingAndCreateNewPlan,
             onSaveWithoutChangingPlan = viewModel::onSaveTrainingWithoutChangingPlan
+        )
+    )
+
+    private fun buildPlanEditorActions(
+        viewModel: PlanEditorViewModel,
+        onBackClick: () -> Unit
+    ): PlanEditorActions = PlanEditorActions(
+        onBackClick = onBackClick,
+        onNameChange = viewModel::onNameChange,
+        onToggleDay = viewModel::onToggleDay,
+        onAddSectionClick = viewModel::onOpenAddSectionDialog,
+        onSelectSectionPreset = viewModel::onAddSectionPreset,
+        onDismissAddSectionDialog = viewModel::onDismissAddSectionDialog,
+        onSavePlanClick = viewModel::onSavePlan,
+        onRequestDeletePlan = viewModel::onRequestDeletePlan,
+        onDismissDeletePlan = viewModel::onDismissDeletePlan,
+        onConfirmDeletePlan = viewModel::onConfirmDeletePlan,
+        sections = SectionActions(
+            onToggleEditing = viewModel::onToggleSectionEditing,
+            onTitleChange = viewModel::onSectionTitleChange,
+            onNoteChange = viewModel::onSectionNoteChange,
+            onClearNote = viewModel::onClearSectionNote,
+            onRequestDelete = viewModel::onRequestDeleteSection,
+            onConfirmDelete = viewModel::onConfirmDeleteSection,
+            onDismissDelete = viewModel::onDismissDeleteSection
+        ),
+        exercises = ExerciseActions(
+            onToggleEditing = viewModel::onToggleExerciseEditing,
+            onNameChange = viewModel::onExerciseNameChange,
+            onMetricTypeChange = viewModel::onExerciseMetricTypeChange,
+            onUsesBodyWeightChange = viewModel::onExerciseUsesBodyWeightChange,
+            onNoteChange = viewModel::onExerciseNoteChange,
+            onClearNote = viewModel::onClearExerciseNote,
+            onAddSeries = viewModel::onAddSeries,
+            onSeriesChange = viewModel::onSeriesChange,
+            onDeleteSeries = viewModel::onDeleteSeries,
+            onDeleteExercise = viewModel::onDeleteExercise,
+            onAddExercise = viewModel::onAddExercise
+        ),
+        hangboard = HangboardActions(
+            onToggleEditing = viewModel::onToggleHangboardEditing,
+            onNameChange = viewModel::onHangboardNameChange,
+            onHandChange = viewModel::onHangboardHandChange,
+            onGripTypeChange = viewModel::onHangboardGripTypeChange,
+            onToggleFinger = viewModel::onHangboardToggleFinger,
+            onEdgeWidthChange = viewModel::onHangboardEdgeWidthChange,
+            onSlopeAngleChange = viewModel::onHangboardSlopeAngleChange,
+            onMetricTypeChange = viewModel::onHangboardMetricTypeChange,
+            onNoteChange = viewModel::onHangboardNoteChange,
+            onClearNote = viewModel::onClearHangboardNote,
+            onAddSeries = viewModel::onAddHangboardSeries,
+            onSeriesChange = viewModel::onHangboardSeriesChange,
+            onDeleteSeries = viewModel::onDeleteHangboardSeries,
+            onDeleteExercise = viewModel::onDeleteHangboardExercise,
+            onAddExercise = viewModel::onAddHangboardExercise
         )
     )
 }

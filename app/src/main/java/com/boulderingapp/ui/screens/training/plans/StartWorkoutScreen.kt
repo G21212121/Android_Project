@@ -43,13 +43,16 @@ import com.boulderingapp.data.repository.FakeTrainingRepository
 import com.boulderingapp.domain.model.TrainingPlan
 import com.boulderingapp.ui.components.AppBackground
 import com.boulderingapp.ui.screens.training.shared.components.buttons.EditCircleBtn
-import com.boulderingapp.ui.screens.training.shared.dialogs.TrainingConfirmDialog
+import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddPillBtn
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 private val PLAN_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
@@ -59,18 +62,18 @@ private fun formatPlanDate(epochMillis: Long): String =
         .toLocalDate()
         .format(PLAN_DATE_FORMATTER)
 
+private fun formatScheduledDays(days: Set<DayOfWeek>): String =
+    days.sortedBy { it.value }
+        .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) }
+
 // Ekran startowy treningu oraz lista zapisanych planów (wyświetlany pod ikoną hantla, gdy brak aktywnej sesji)
 @Composable
 fun StartWorkoutScreen(
     uiState: TrainingPlansUiState,
     onStartEmptyWorkout: () -> Unit,
     onStartFromPlan: (TrainingPlan) -> Unit,
+    onCreatePlanClick: () -> Unit,
     onEditPlanClick: (TrainingPlan) -> Unit,
-    onDismissEditPlan: () -> Unit,
-    onSaveEditedPlan: (TrainingPlan) -> Unit,
-    onRequestDeletePlan: (TrainingPlan) -> Unit,
-    onDismissDeletePlan: () -> Unit,
-    onConfirmDeletePlan: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -158,19 +161,30 @@ fun StartWorkoutScreen(
                     }
                 }
 
-                // 2. Nagłówek sekcji planów
+                // 2. Nagłówek sekcji planów + przycisk "+ New plan"
                 item(key = "plans_section_header") {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         HorizontalDivider(thickness = 1.dp, color = colors.divider)
-                        Text(
-                            text = "Your training plans:",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.textPrimary
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Your training plans",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary
+                            )
+
+                            SmallAddPillBtn(
+                                text = "+ New plan",
+                                onClick = onCreatePlanClick
+                            )
+                        }
                     }
                 }
 
@@ -204,7 +218,7 @@ fun StartWorkoutScreen(
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    text = "Finish a workout and select \"Save & Create New Plan\" to add your first plan here.",
+                                    text = "Tap \"+ New plan\" above or save a finished workout as a new plan.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.textMuted,
                                     textAlign = TextAlign.Center
@@ -227,27 +241,6 @@ fun StartWorkoutScreen(
             }
         }
     }
-
-    if (uiState.deletePlanTarget != null) {
-        TrainingConfirmDialog(
-            title = "Delete plan",
-            message = "Are you sure you want to delete plan \"${uiState.deletePlanTarget.name}\"?",
-            confirmText = "Delete",
-            dismissText = "Cancel",
-            isDestructive = true,
-            onDismiss = onDismissDeletePlan,
-            onConfirm = onConfirmDeletePlan
-        )
-    } else {
-        uiState.editingPlan?.let { plan ->
-            EditPlanDialog(
-                plan = plan,
-                onDismiss = onDismissEditPlan,
-                onSave = onSaveEditedPlan,
-                onRequestDelete = onRequestDeletePlan
-            )
-        }
-    }
 }
 
 @Composable
@@ -264,6 +257,9 @@ private fun TrainingPlanCard(
         val countLabel = if (plan.sections.size == 1) "1 section" else "${plan.sections.size} sections"
         val titles = plan.sections.joinToString(", ") { it.title }
         "$countLabel · $titles"
+    }
+    val scheduledDaysLabel = remember(plan.scheduledDays) {
+        if (plan.scheduledDays.isEmpty()) null else formatScheduledDays(plan.scheduledDays)
     }
     val createdDate = remember(plan.createdAtMillis) { formatPlanDate(plan.createdAtMillis) }
     val updatedDate = remember(plan.updatedAtMillis) { formatPlanDate(plan.updatedAtMillis) }
@@ -301,6 +297,17 @@ private fun TrainingPlanCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                if (scheduledDaysLabel != null) {
+                    Text(
+                        text = "Days: $scheduledDaysLabel",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.primaryButtonContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(2.dp))
 
@@ -362,12 +369,8 @@ private fun StartWorkoutEmptyDarkPreview() {
             uiState = TrainingPlansUiState(plans = emptyList()),
             onStartEmptyWorkout = {},
             onStartFromPlan = {},
-            onEditPlanClick = {},
-            onDismissEditPlan = {},
-            onSaveEditedPlan = {},
-            onRequestDeletePlan = {},
-            onDismissDeletePlan = {},
-            onConfirmDeletePlan = {}
+            onCreatePlanClick = {},
+            onEditPlanClick = {}
         )
     }
 }
@@ -377,6 +380,7 @@ private fun StartWorkoutEmptyDarkPreview() {
 private fun StartWorkoutWithPlansLightPreview() {
     val now = System.currentTimeMillis()
     val samplePlan = FakeTrainingRepository.createSamplePlans().first().copy(
+        scheduledDays = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
         createdAtMillis = now - 5L * 24 * 60 * 60 * 1000,
         updatedAtMillis = now
     )
@@ -385,12 +389,8 @@ private fun StartWorkoutWithPlansLightPreview() {
             uiState = TrainingPlansUiState(plans = listOf(samplePlan)),
             onStartEmptyWorkout = {},
             onStartFromPlan = {},
-            onEditPlanClick = {},
-            onDismissEditPlan = {},
-            onSaveEditedPlan = {},
-            onRequestDeletePlan = {},
-            onDismissDeletePlan = {},
-            onConfirmDeletePlan = {}
+            onCreatePlanClick = {},
+            onEditPlanClick = {}
         )
     }
 }

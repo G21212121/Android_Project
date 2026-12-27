@@ -332,6 +332,15 @@ class CurrentTrainingViewModel @Inject constructor(
         _uiState.update { it.copy(addMediaTarget = null) }
     }
 
+    fun onOpenMediaViewer(items: List<TrainingMedia>) {
+        if (items.isEmpty()) return
+        _uiState.update { it.copy(mediaViewerTarget = MediaViewerTarget(items = items)) }
+    }
+
+    fun onDismissMediaViewer() {
+        _uiState.update { it.copy(mediaViewerTarget = null) }
+    }
+
     fun onConfirmAddMedia(mediaItems: List<TrainingMedia>) {
         val target = _uiState.value.addMediaTarget ?: return
         if (mediaItems.isNotEmpty()) {
@@ -872,10 +881,12 @@ class CurrentTrainingViewModel @Inject constructor(
 
         viewModelScope.launch {
             if (!sourcePlanId.isNullOrBlank()) {
+                val existingPlan = trainingRepository.getPlanById(sourcePlanId)
                 val updatedPlan = TrainingPlan.fromSession(
                     session = session,
                     id = sourcePlanId,
-                    name = session.title
+                    name = session.title,
+                    scheduledDays = existingPlan?.scheduledDays.orEmpty()
                 )
                 trainingRepository.savePlan(updatedPlan)
             }

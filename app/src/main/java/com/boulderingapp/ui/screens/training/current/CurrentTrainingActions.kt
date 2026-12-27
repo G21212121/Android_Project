@@ -74,6 +74,8 @@ data class RouteActions(
     val onAddMediaClick: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onMediaAdded: (media: List<TrainingMedia>) -> Unit = {},
     val onDismissAddMediaDialog: () -> Unit = {},
+    val onOpenMediaViewer: (items: List<TrainingMedia>) -> Unit = {},
+    val onDismissMediaViewer: () -> Unit = {},
     val onRemoveMedia: (sectionId: String, routeId: String, mediaId: String) -> Unit = { _, _, _ -> },
     val onDeleteRoute: (sectionId: String, routeId: String) -> Unit = { _, _ -> },
     val onAddRoute: (sectionId: String) -> Unit = {}

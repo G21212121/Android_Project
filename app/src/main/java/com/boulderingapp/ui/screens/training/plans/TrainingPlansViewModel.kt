@@ -50,46 +50,4 @@ class TrainingPlansViewModel @Inject constructor(
             trainingRepository.startSession(plan.toNewSession())
         }
     }
-
-    fun onEditPlanClick(plan: TrainingPlan) {
-        _uiState.update { it.copy(editingPlan = plan) }
-    }
-
-    fun onDismissEditPlan() {
-        _uiState.update { it.copy(editingPlan = null) }
-    }
-
-    fun onSaveEditedPlan(updatedPlan: TrainingPlan) {
-        val cleanedName = updatedPlan.name.trim()
-        if (cleanedName.isEmpty()) return
-        val normalized = updatedPlan.copy(
-            name = cleanedName,
-            updatedAtMillis = System.currentTimeMillis()
-        )
-        viewModelScope.launch {
-            trainingRepository.savePlan(normalized)
-            _uiState.update { it.copy(editingPlan = null) }
-        }
-    }
-
-    fun onRequestDeletePlan(plan: TrainingPlan) {
-        _uiState.update { it.copy(deletePlanTarget = plan) }
-    }
-
-    fun onDismissDeletePlan() {
-        _uiState.update { it.copy(deletePlanTarget = null) }
-    }
-
-    fun onConfirmDeletePlan() {
-        val target = _uiState.value.deletePlanTarget ?: return
-        viewModelScope.launch {
-            trainingRepository.deletePlan(target.id)
-            _uiState.update { state ->
-                state.copy(
-                    deletePlanTarget = null,
-                    editingPlan = if (state.editingPlan?.id == target.id) null else state.editingPlan
-                )
-            }
-        }
-    }
 }
