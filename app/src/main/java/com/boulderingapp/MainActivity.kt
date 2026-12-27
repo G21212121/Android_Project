@@ -18,10 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.boulderingapp.domain.repository.TrainingRepository
 import com.boulderingapp.navigation.Screen
 import com.boulderingapp.ui.components.AppBottomNavBar
@@ -51,6 +53,8 @@ import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsViewModel
+import com.boulderingapp.ui.screens.training.history.TrainingDetailsScreen
+import com.boulderingapp.ui.screens.training.history.TrainingDetailsViewModel
 import com.boulderingapp.ui.screens.training.plans.StartWorkoutScreen
 import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -203,8 +207,36 @@ class MainActivity : ComponentActivity() {
                             HistoryTrainingsScreen(
                                 uiState = uiState,
                                 onFilterSelected = viewModel::onFilterSelected,
-                                onSessionClick = { /* Krok 3: nawigacja do TrainingDetailsScreen */ },
+                                onSessionClick = { sessionId ->
+                                    navController.navigate(Screen.TrainingDetails.createRoute(sessionId))
+                                },
                                 onSettingsClick = settingsState::open
+                            )
+                        }
+
+                        composable(
+                            route = Screen.TrainingDetails.route,
+                            arguments = listOf(
+                                navArgument(Screen.TrainingDetails.ARG_SESSION_ID) {
+                                    type = NavType.StringType
+                                }
+                            )
+                        ) {
+                            val viewModel: TrainingDetailsViewModel = hiltViewModel()
+                            val uiState by viewModel.uiState.collectAsState()
+
+                            LaunchedEffect(uiState.isDeleted) {
+                                if (uiState.isDeleted) {
+                                    navController.popBackStack()
+                                }
+                            }
+
+                            TrainingDetailsScreen(
+                                uiState = uiState,
+                                onBackClick = { navController.popBackStack() },
+                                onRequestDelete = viewModel::onRequestDelete,
+                                onDismissDelete = viewModel::onDismissDelete,
+                                onConfirmDelete = viewModel::onConfirmDelete
                             )
                         }
 
