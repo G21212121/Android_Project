@@ -50,6 +50,7 @@ import com.boulderingapp.ui.screens.training.current.HangboardActions
 import com.boulderingapp.ui.screens.training.current.RouteActions
 import com.boulderingapp.ui.screens.training.current.SectionActions
 import com.boulderingapp.ui.screens.training.history.HistoryTrainingsScreen
+import com.boulderingapp.ui.screens.training.history.HistoryTrainingsViewModel
 import com.boulderingapp.ui.screens.training.plans.StartWorkoutScreen
 import com.boulderingapp.ui.screens.training.plans.TrainingPlansViewModel
 import com.boulderingapp.ui.theme.BoulderingAppTheme
@@ -196,7 +197,15 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable(Screen.HistoryTrainings.route) {
-                            HistoryTrainingsScreen(onSettingsClick = settingsState::open)
+                            val viewModel: HistoryTrainingsViewModel = hiltViewModel()
+                            val uiState by viewModel.uiState.collectAsState()
+
+                            HistoryTrainingsScreen(
+                                uiState = uiState,
+                                onFilterSelected = viewModel::onFilterSelected,
+                                onSessionClick = { /* Krok 3: nawigacja do TrainingDetailsScreen */ },
+                                onSettingsClick = settingsState::open
+                            )
                         }
 
                         composable(Screen.Profile.route) {

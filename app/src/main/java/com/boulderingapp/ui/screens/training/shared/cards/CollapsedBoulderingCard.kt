@@ -3,6 +3,7 @@ package com.boulderingapp.ui.screens.training.shared.cards
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,11 +65,14 @@ private fun formatRouteTrainingTime(elapsedSeconds: Long): String {
     }
 }
 
-// Karta pojedynczego boulderu w trybie zwiniętym (podgląd + opcjonalne miniatury zdjęć i filmów)
+// Karta pojedynczego boulderu w trybie zwiniętym (podgląd + opcjonalne miniatury zdjęć i filmów; wspiera readOnly w historii)
 @Composable
 fun CollapsedBoulderingCard(
     route: BoulderRoute,
-    onEditClick: () -> Unit,
+    onEditClick: () -> Unit = {},
+    readOnly: Boolean = false,
+    onImagesClick: (() -> Unit)? = null,
+    onVideosClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -142,10 +146,12 @@ fun CollapsedBoulderingCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                EditCircleBtn(
-                    onClick = onEditClick,
-                    contentDescription = "Edit route ${route.grade.label}"
-                )
+                if (!readOnly) {
+                    EditCircleBtn(
+                        onClick = onEditClick,
+                        contentDescription = "Edit route ${route.grade.label}"
+                    )
+                }
             }
 
             route.note?.takeIf { it.isNotBlank() }?.let { note ->
@@ -178,6 +184,7 @@ fun CollapsedBoulderingCard(
                             media = images.first(),
                             count = images.size,
                             isVideo = false,
+                            onClick = onImagesClick,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -187,6 +194,7 @@ fun CollapsedBoulderingCard(
                             media = videos.first(),
                             count = videos.size,
                             isVideo = true,
+                            onClick = onVideosClick,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -264,6 +272,7 @@ private fun RouteMediaTile(
     media: TrainingMedia,
     count: Int,
     isVideo: Boolean,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -274,6 +283,7 @@ private fun RouteMediaTile(
             .aspectRatio(1f)
             .clip(RoundedCornerShape(10.dp))
             .background(colors.innerSurface)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         Icon(
             imageVector = if (isVideo) Icons.Outlined.Videocam else Icons.Outlined.Image,
@@ -395,7 +405,7 @@ private fun CollapsedBoulderingPreviewContent() {
             CollapsedBoulderingCard(route = flashRoute, onEditClick = {})
             CollapsedBoulderingCard(route = topRoute, onEditClick = {})
             CollapsedBoulderingCard(route = attemptWithMediaRoute, onEditClick = {})
-            CollapsedBoulderingCard(route = singlePhotoAndMultipleVideosRoute, onEditClick = {})
+            CollapsedBoulderingCard(route = singlePhotoAndMultipleVideosRoute, readOnly = true)
         }
     }
 }

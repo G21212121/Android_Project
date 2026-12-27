@@ -41,12 +41,14 @@ import com.boulderingapp.ui.theme.BoulderingTheme
 fun ExerciseSeriesTable(
     seriesList: List<ExerciseSeries>,
     metricType: ExerciseMetricType,
-    onSeriesChange: (ExerciseSeries) -> Unit,
+    onSeriesChange: (ExerciseSeries) -> Unit = {},
     showDeleteRowButton: Boolean = false,
+    readOnly: Boolean = false,
     onDeleteSeriesClick: (seriesId: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
+    val canDeleteRow = showDeleteRowButton && !readOnly
 
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -77,7 +79,7 @@ fun ExerciseSeriesTable(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f)
             )
-            if (showDeleteRowButton) {
+            if (canDeleteRow) {
                 Spacer(modifier = Modifier.width(30.dp))
             }
         }
@@ -86,7 +88,8 @@ fun ExerciseSeriesTable(
             ExerciseSeriesInputRow(
                 series = row,
                 metricType = metricType,
-                showDeleteRowButton = showDeleteRowButton,
+                showDeleteRowButton = canDeleteRow,
+                readOnly = readOnly,
                 onSeriesChange = onSeriesChange,
                 onDeleteClick = { onDeleteSeriesClick(row.id) }
             )
@@ -99,6 +102,7 @@ private fun ExerciseSeriesInputRow(
     series: ExerciseSeries,
     metricType: ExerciseMetricType,
     showDeleteRowButton: Boolean,
+    readOnly: Boolean,
     onSeriesChange: (ExerciseSeries) -> Unit,
     onDeleteClick: () -> Unit
 ) {
@@ -133,6 +137,7 @@ private fun ExerciseSeriesInputRow(
                 }
             },
             keyboardType = KeyboardType.Number,
+            readOnly = readOnly,
             modifier = Modifier.weight(1f)
         )
 
@@ -152,6 +157,7 @@ private fun ExerciseSeriesInputRow(
             },
             suffix = if (metricType == ExerciseMetricType.TIME) " s" else null,
             keyboardType = KeyboardType.Number,
+            readOnly = readOnly,
             modifier = Modifier.weight(1f)
         )
 
@@ -174,6 +180,7 @@ private fun ExerciseSeriesInputRow(
             suffix = " kg",
             placeholder = "BW",
             keyboardType = KeyboardType.Number,
+            readOnly = readOnly,
             modifier = Modifier.weight(1f)
         )
 
@@ -203,6 +210,7 @@ private fun SeriesInputCell(
     onValueChange: (String) -> Unit,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
     suffix: String? = null,
     placeholder: String? = null
 ) {
@@ -214,38 +222,26 @@ private fun SeriesInputCell(
         border = BorderStroke(1.dp, colors.dialogBorder),
         modifier = modifier.height(34.dp)
     ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = colors.textPrimary,
-                textAlign = TextAlign.Center
-            ),
-            cursorBrush = SolidColor(colors.textPrimary),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            modifier = Modifier.fillMaxSize(),
-            decorationBox = { innerTextField ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 6.dp)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.weight(1f, fill = false)
-                    ) {
-                        if (value.isEmpty() && placeholder != null) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = colors.textHint
-                            )
-                        }
-                        innerTextField()
-                    }
+        if (readOnly) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp)
+            ) {
+                if (value.isEmpty() && placeholder != null) {
+                    Text(
+                        text = placeholder,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textHint
+                    )
+                } else {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textPrimary
+                    )
                     if (suffix != null && value.isNotEmpty()) {
                         Text(
                             text = suffix,
@@ -255,7 +251,50 @@ private fun SeriesInputCell(
                     }
                 }
             }
-        )
+        } else {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                ),
+                cursorBrush = SolidColor(colors.textPrimary),
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                modifier = Modifier.fillMaxSize(),
+                decorationBox = { innerTextField ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 6.dp)
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.weight(1f, fill = false)
+                        ) {
+                            if (value.isEmpty() && placeholder != null) {
+                                Text(
+                                    text = placeholder,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = colors.textHint
+                                )
+                            }
+                            innerTextField()
+                        }
+                        if (suffix != null && value.isNotEmpty()) {
+                            Text(
+                                text = suffix,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textMuted
+                            )
+                        }
+                    }
+                }
+            )
+        }
     }
 }
 

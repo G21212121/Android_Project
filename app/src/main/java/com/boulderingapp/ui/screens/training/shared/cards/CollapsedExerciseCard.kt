@@ -27,14 +27,15 @@ import com.boulderingapp.ui.screens.training.shared.components.buttons.SmallAddP
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
 
-// Karta ćwiczenia w trybie zwiniętym (podgląd + szybkie wpisywanie serii na żywo)
+// Karta ćwiczenia w trybie zwiniętym (podgląd + szybkie wpisywanie serii na żywo lub tryb readOnly w historii)
 @Composable
 fun CollapsedExerciseCard(
     exercise: Exercise,
-    onEditClick: () -> Unit,
-    onAddSeriesClick: () -> Unit,
+    onEditClick: () -> Unit = {},
+    onAddSeriesClick: () -> Unit = {},
     onSeriesChange: (ExerciseSeries) -> Unit = {},
     onPinNoteClick: () -> Unit = {},
+    readOnly: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = BoulderingTheme.colors
@@ -61,10 +62,12 @@ fun CollapsedExerciseCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                EditCircleBtn(
-                    onClick = onEditClick,
-                    contentDescription = "Edit ${exercise.name}"
-                )
+                if (!readOnly) {
+                    EditCircleBtn(
+                        onClick = onEditClick,
+                        contentDescription = "Edit ${exercise.name}"
+                    )
+                }
             }
 
             exercise.note?.takeIf { it.isNotBlank() }?.let { note ->
@@ -79,7 +82,12 @@ fun CollapsedExerciseCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                            .padding(
+                                start = 10.dp,
+                                end = if (readOnly) 10.dp else 4.dp,
+                                top = if (readOnly) 6.dp else 4.dp,
+                                bottom = if (readOnly) 6.dp else 4.dp
+                            )
                     ) {
                         Text(
                             text = "Note: $note",
@@ -88,10 +96,12 @@ fun CollapsedExerciseCard(
                             modifier = Modifier.weight(1f)
                         )
 
-                        NotePinButton(
-                            isPinned = exercise.isNotePinned,
-                            onClick = onPinNoteClick
-                        )
+                        if (!readOnly) {
+                            NotePinButton(
+                                isPinned = exercise.isNotePinned,
+                                onClick = onPinNoteClick
+                            )
+                        }
                     }
                 }
             }
@@ -99,17 +109,20 @@ fun CollapsedExerciseCard(
             ExerciseSeriesTable(
                 seriesList = exercise.series,
                 metricType = exercise.metricType,
+                readOnly = readOnly,
                 onSeriesChange = onSeriesChange
             )
 
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                SmallAddPillBtn(
-                    text = "+ Add series",
-                    onClick = onAddSeriesClick
-                )
+            if (!readOnly) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    SmallAddPillBtn(
+                        text = "+ Add series",
+                        onClick = onAddSeriesClick
+                    )
+                }
             }
         }
     }
@@ -155,8 +168,7 @@ private fun CollapsedExercisePreviewContent() {
 
             CollapsedExerciseCard(
                 exercise = timeExercise,
-                onEditClick = {},
-                onAddSeriesClick = {}
+                readOnly = true
             )
         }
     }
