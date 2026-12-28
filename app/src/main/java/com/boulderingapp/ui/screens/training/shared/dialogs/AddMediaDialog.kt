@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,13 +44,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.boulderingapp.data.local.storage.LocalMediaStorage
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.TrainingMedia
 import com.boulderingapp.ui.screens.training.shared.components.createCameraMediaUri
-import com.boulderingapp.ui.screens.training.shared.components.tryPersistReadPermission
 import com.boulderingapp.ui.theme.BoulderingAppTheme
 import com.boulderingapp.ui.theme.BoulderingTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddMediaDialog(
@@ -59,6 +61,7 @@ fun AddMediaDialog(
     onMediaAdded: (List<TrainingMedia>) -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val remainingPhotos = (BoulderRoute.MAX_IMAGES - photoCount).coerceAtLeast(0)
     val remainingVideos = (BoulderRoute.MAX_VIDEOS - videoCount).coerceAtLeast(0)
 
@@ -68,12 +71,15 @@ fun AddMediaDialog(
 
     fun handlePickedUris(uris: List<Uri>, type: MediaType, maxCount: Int) {
         if (uris.isEmpty() || maxCount <= 0) return
-        val items = uris.take(maxCount).map { uri ->
-            tryPersistReadPermission(context, uri)
-            TrainingMedia(uri = uri.toString(), type = type)
-        }
-        if (items.isNotEmpty()) {
-            onMediaAdded(items)
+        val selected = uris.take(maxCount)
+        coroutineScope.launch {
+            val items = selected.map { uri ->
+                val persistedUri = LocalMediaStorage.persistRouteMedia(context, uri, type)
+                TrainingMedia(uri = persistedUri, type = type)
+            }
+            if (items.isNotEmpty()) {
+                onMediaAdded(items)
+            }
         }
     }
 

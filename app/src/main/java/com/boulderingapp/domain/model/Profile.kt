@@ -38,7 +38,9 @@ data class UserProfile(
     val username: String,
     val email: String = "",
     val avatarUrl: String? = null,
-    val bodyWeightKg: Float? = null
+    val bodyWeightKg: Float? = null,
+    val isDarkTheme: Boolean = true,
+    val animationFps: Int? = 60
 )
 
 // Statystyki wspinaczkowe użytkownika dla wybranego okresu czasu

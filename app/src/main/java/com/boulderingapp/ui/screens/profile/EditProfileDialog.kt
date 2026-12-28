@@ -22,11 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -38,8 +40,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.boulderingapp.R
+import com.boulderingapp.data.local.storage.LocalMediaStorage
 import com.boulderingapp.ui.theme.BoulderingButtonDefaults
 import com.boulderingapp.ui.theme.BoulderingTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditProfileDialog(
@@ -56,13 +60,18 @@ fun EditProfileDialog(
     onChangePasswordClick: () -> Unit
 ) {
     val colors = BoulderingTheme.colors
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
-    // Systemowy selektor zdjęć (galeria) — zwraca Uri wybranego obrazu
+    // Systemowy selektor zdjęć (galeria) — kopiuje obraz do pamięci wewnętrznej aplikacji
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            onAvatarSelected(uri.toString())
+            coroutineScope.launch {
+                val persistedUri = LocalMediaStorage.persistAvatar(context, uri)
+                onAvatarSelected(persistedUri)
+            }
         }
     }
     var isEditingName by remember { mutableStateOf(false) }

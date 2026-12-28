@@ -11,6 +11,7 @@ import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
+import java.time.DayOfWeek
 
 enum class TrainingSectionType {
     EXERCISE,
@@ -37,6 +38,7 @@ data class TrainingPlanEntity(
     val id: String,
     val userId: String,
     val name: String,
+    val scheduledDays: Set<DayOfWeek> = emptySet(),
     val createdAtMillis: Long,
     val updatedAtMillis: Long
 )
@@ -268,5 +270,6 @@ data class ExerciseSeriesEntity(
     val seriesCount: Int,
     val reps: Int,
     val durationSeconds: Int,
-    val weightKg: Float? = null
+    val weightKg: Float? = null,
+    val isCompleted: Boolean = false
 )

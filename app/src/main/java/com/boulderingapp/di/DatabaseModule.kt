@@ -26,7 +26,9 @@ object DatabaseModule {
         context,
         BoulderingDatabase::class.java,
         BoulderingDatabase.DATABASE_NAME
-    ).build()
+    )
+        .addMigrations(BoulderingDatabase.MIGRATION_1_2)
+        .build()
 
     @Provides
     fun provideUserDao(database: BoulderingDatabase): UserDao =

@@ -39,6 +39,9 @@ interface TrainingContentDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHangboardExercises(exercises: List<HangboardExerciseEntity>)
 
+    @Query("SELECT EXISTS(SELECT 1 FROM route_media WHERE uri = :uri)")
+    suspend fun mediaUriExists(uri: String): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSeries(series: List<ExerciseSeriesEntity>)
 }

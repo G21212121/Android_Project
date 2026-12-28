@@ -14,6 +14,8 @@ import com.boulderingapp.data.local.mapper.toEntitiesBundle
 import com.boulderingapp.data.local.mapper.toEntity
 import com.boulderingapp.data.local.mapper.toUserProfile
 import com.boulderingapp.data.local.security.PasswordHasher
+import com.boulderingapp.data.local.storage.LocalMediaStorage
+import com.boulderingapp.ui.theme.BackgroundAnimationFps
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.BoulderTag
 import com.boulderingapp.domain.model.ClimbGrade
@@ -36,6 +38,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 
 class BoulderingDatabaseUnitTest {
 
@@ -68,6 +71,10 @@ class BoulderingDatabaseUnitTest {
         val fingers = setOf(HangboardFinger.INDEX, HangboardFinger.RING, HangboardFinger.PINKY)
         assertEquals(fingers, converters.toHangboardFingers(converters.fromHangboardFingers(fingers)))
         assertEquals(emptySet<HangboardFinger>(), converters.toHangboardFingers(""))
+
+        val days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+        assertEquals(days, converters.toDayOfWeekSet(converters.fromDayOfWeekSet(days)))
+        assertEquals(emptySet<DayOfWeek>(), converters.toDayOfWeekSet(""))
     }
 
     @Test
@@ -87,8 +94,11 @@ class BoulderingDatabaseUnitTest {
         )
         val profile = userEntity.toUserProfile()
         assertEquals("Ola", profile.username)
+        assertEquals("climber@example.com", profile.email)
         assertEquals("content://avatars/ola.png", profile.avatarUrl)
         assertEquals(62.5f, profile.bodyWeightKg)
+        assertFalse(profile.isDarkTheme)
+        assertEquals(60, profile.animationFps)
 
         val session = TrainingSession(
             id = "session-1",
@@ -135,8 +145,8 @@ class BoulderingDatabaseUnitTest {
                             note = "Full ROM",
                             isNotePinned = true,
                             series = listOf(
-                                ExerciseSeries(id = "ser-1", seriesCount = 4, reps = 5, durationSeconds = 0, weightKg = 15f),
-                                ExerciseSeries(id = "ser-2", seriesCount = 1, reps = 8, durationSeconds = 0, weightKg = null)
+                                ExerciseSeries(id = "ser-1", seriesCount = 4, reps = 5, durationSeconds = 0, weightKg = 15f, isCompleted = true),
+                                ExerciseSeries(id = "ser-2", seriesCount = 1, reps = 8, durationSeconds = 0, weightKg = null, isCompleted = false)
                             )
                         )
                     )
@@ -211,6 +221,8 @@ class BoulderingDatabaseUnitTest {
         val exerciseSection = restored.sections[1] as TrainingSection.ExerciseSection
         assertTrue(exerciseSection.exercises[0].usesBodyWeight)
         assertEquals(listOf("ser-1", "ser-2"), exerciseSection.exercises[0].series.map { it.id })
+        assertTrue(exerciseSection.exercises[0].series[0].isCompleted)
+        assertFalse(exerciseSection.exercises[0].series[1].isCompleted)
 
         val hangboardSection = restored.sections[2] as TrainingSection.HangboardSection
         assertEquals(HangboardGripType.HALF_CRIMP, hangboardSection.exercises[0].gripType)
@@ -224,6 +236,7 @@ class BoulderingDatabaseUnitTest {
             sections = listOf(
                 TrainingSection.BoulderingSection(id = "p-sec-1", title = "BOULDERING")
             ),
+            scheduledDays = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
             createdAtMillis = 10L,
             updatedAtMillis = 20L
         )
@@ -248,5 +261,29 @@ class BoulderingDatabaseUnitTest {
     @Test(expected = IllegalArgumentException::class)
     fun `toEntitiesBundle requires exactly one owner id`() {
         emptyList<TrainingSection>().toEntitiesBundle(sessionId = "s1", planId = "p1")
+    }
+
+    @Test
+    fun `background animation fps resolves persisted values safely`() {
+        assertEquals(BackgroundAnimationFps.OFF, BackgroundAnimationFps.fromFps(null))
+        assertEquals(BackgroundAnimationFps.FPS_30, BackgroundAnimationFps.fromFps(30))
+        assertEquals(BackgroundAnimationFps.FPS_60, BackgroundAnimationFps.fromFps(60))
+        assertEquals(BackgroundAnimationFps.FPS_120, BackgroundAnimationFps.fromFps(120))
+        assertEquals(BackgroundAnimationFps.FPS_60, BackgroundAnimationFps.fromFps(999))
+    }
+
+    @Test
+    fun `local media storage guards directory containment and sanitizes extensions`() {
+        val baseDir = java.io.File(System.getProperty("java.io.tmpdir"), "bouldering_media_test")
+        val insideFile = java.io.File(baseDir, "photo_1.jpg")
+        val siblingPrefixTrap = java.io.File(baseDir.parentFile, "${baseDir.name}_evil/photo_1.jpg")
+
+        assertTrue(LocalMediaStorage.isPathInsideDirectory(insideFile.path, baseDir.path))
+        assertFalse(LocalMediaStorage.isPathInsideDirectory(siblingPrefixTrap.path, baseDir.path))
+        assertFalse(LocalMediaStorage.isPathInsideDirectory(baseDir.path, baseDir.path))
+
+        assertEquals("png", LocalMediaStorage.resolveExtension("image/png", "jpg") { "PNG" })
+        assertEquals("jpg", LocalMediaStorage.resolveExtension("image/bad", "jpg") { "../exe" })
+        assertEquals("mp4", LocalMediaStorage.resolveExtension(null, "mp4") { null })
     }
 }

@@ -1,11 +1,14 @@
 package com.boulderingapp.data.repository
 
+import android.content.Context
 import androidx.room.withTransaction
 import com.boulderingapp.data.local.BoulderingDatabase
 import com.boulderingapp.data.local.entity.BodyWeightEntryEntity
 import com.boulderingapp.data.local.mapper.toDomain
 import com.boulderingapp.data.local.mapper.toUserProfile
 import com.boulderingapp.data.local.session.LocalUserSessionManager
+import com.boulderingapp.data.local.storage.LocalMediaStorage
+import com.boulderingapp.domain.model.BodyWeightEntry
 import com.boulderingapp.domain.model.ClimbGrade
 import com.boulderingapp.domain.model.GradePyramidItem
 import com.boulderingapp.domain.model.ProfileStats
@@ -16,6 +19,8 @@ import com.boulderingapp.domain.model.TrainingSession
 import com.boulderingapp.domain.model.UserProfile
 import com.boulderingapp.domain.model.isWarmUp
 import com.boulderingapp.domain.repository.ProfileRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -23,6 +28,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,6 +41,7 @@ private val PYRAMID_GRADES: List<ClimbGrade> = ClimbGrade.entries.filter { it !=
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class RoomProfileRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val database: BoulderingDatabase,
     private val sessionManager: LocalUserSessionManager
 ) : ProfileRepository {
@@ -70,6 +79,17 @@ class RoomProfileRepository @Inject constructor(
             }
         }
 
+    override fun getBodyWeightHistory(): Flow<List<BodyWeightEntry>> =
+        observeActiveUserId().flatMapLatest { userId ->
+            if (userId == null) {
+                flowOf(emptyList())
+            } else {
+                userDao.observeBodyWeightHistory(userId).map { entries ->
+                    entries.toBodyWeightHistory()
+                }
+            }
+        }
+
     override suspend fun updateUsername(username: String) {
         val trimmed = username.trim()
         if (trimmed.isEmpty()) return
@@ -81,9 +101,25 @@ class RoomProfileRepository @Inject constructor(
         )
     }
 
+    override suspend fun updateEmail(email: String) {
+        val trimmed = email.trim()
+        if (trimmed.isEmpty()) return
+        val userId = sessionManager.getActiveUserId() ?: return
+        userDao.updateEmail(
+            userId = userId,
+            email = trimmed,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+    }
+
     override suspend fun updateBodyWeight(bodyWeightKg: Float?) {
         val userId = sessionManager.getActiveUserId() ?: return
         val now = System.currentTimeMillis()
+        val zoneId = ZoneId.systemDefault()
+        val today = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
+        val dayStartMillis = today.atStartOfDay(zoneId).toInstant().toEpochMilli()
+        val dayEndMillis = today.plusDays(1).atStartOfDay(zoneId).toInstant().toEpochMilli()
+
         database.withTransaction {
             userDao.updateBodyWeight(
                 userId = userId,
@@ -91,6 +127,11 @@ class RoomProfileRepository @Inject constructor(
                 updatedAtMillis = now
             )
             if (bodyWeightKg != null) {
+                userDao.deleteBodyWeightEntriesInRange(
+                    userId = userId,
+                    startMillis = dayStartMillis,
+                    endMillis = dayEndMillis
+                )
                 userDao.upsertBodyWeightEntry(
                     BodyWeightEntryEntity(
                         id = UUID.randomUUID().toString(),
@@ -105,18 +146,48 @@ class RoomProfileRepository @Inject constructor(
 
     override suspend fun updateAvatar(avatarUrl: String) {
         val userId = sessionManager.getActiveUserId() ?: return
+        val previousAvatar = userDao.getUserById(userId)?.avatarUri
         userDao.updateAvatarUri(
             userId = userId,
             avatarUri = avatarUrl,
             updatedAtMillis = System.currentTimeMillis()
         )
+        if (previousAvatar != null && previousAvatar != avatarUrl) {
+            withContext(Dispatchers.IO) {
+                LocalMediaStorage.deleteAvatarIfManaged(context, previousAvatar)
+            }
+        }
     }
 
     override suspend fun resetAvatar() {
         val userId = sessionManager.getActiveUserId() ?: return
+        val previousAvatar = userDao.getUserById(userId)?.avatarUri
         userDao.updateAvatarUri(
             userId = userId,
             avatarUri = null,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+        if (previousAvatar != null) {
+            withContext(Dispatchers.IO) {
+                LocalMediaStorage.deleteAvatarIfManaged(context, previousAvatar)
+            }
+        }
+    }
+
+    override suspend fun updateDarkTheme(isDarkTheme: Boolean) {
+        val userId = sessionManager.getActiveUserId() ?: return
+        userDao.updateDarkTheme(
+            userId = userId,
+            isDarkTheme = isDarkTheme,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+    }
+
+    override suspend fun updateAnimationFps(animationFps: Int?) {
+        val userId = sessionManager.getActiveUserId() ?: return
+        userDao.updateAnimationFps(
+            userId = userId,
+            animationFps = animationFps,
             updatedAtMillis = System.currentTimeMillis()
         )
     }
@@ -165,3 +236,15 @@ internal fun computeProfileStats(
         gradePyramid = pyramid
     )
 }
+
+internal fun List<BodyWeightEntryEntity>.toBodyWeightHistory(
+    zoneId: ZoneId = ZoneId.systemDefault()
+): List<BodyWeightEntry> =
+    groupBy { entry ->
+        Instant.ofEpochMilli(entry.recordedAtMillis).atZone(zoneId).toLocalDate()
+    }
+        .map { (date, dayEntries) ->
+            val latest = dayEntries.maxBy { it.recordedAtMillis }
+            BodyWeightEntry(date = date, weightKg = latest.weightKg)
+        }
+        .sortedBy { it.date }

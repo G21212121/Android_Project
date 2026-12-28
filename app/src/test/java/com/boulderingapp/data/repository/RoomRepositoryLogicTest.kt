@@ -1,5 +1,6 @@
 package com.boulderingapp.data.repository
 
+import com.boulderingapp.data.local.entity.BodyWeightEntryEntity
 import com.boulderingapp.data.local.session.LocalUserSessionManager
 import com.boulderingapp.domain.model.BoulderRoute
 import com.boulderingapp.domain.model.ClimbGrade
@@ -16,6 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -208,7 +210,7 @@ class RoomRepositoryLogicTest {
                         Exercise(
                             id = "ex-1",
                             name = "Pull-ups",
-                            series = listOf(ExerciseSeries(id = "ser-1"))
+                            series = listOf(ExerciseSeries(id = "ser-1", isCompleted = true))
                         )
                     )
                 ),
@@ -224,19 +226,25 @@ class RoomRepositoryLogicTest {
                         HangboardExercise(
                             id = "hb-1",
                             name = "Max hangs",
-                            series = listOf(ExerciseSeries(id = "ser-hb-1"))
+                            series = listOf(ExerciseSeries(id = "ser-hb-1", isCompleted = true))
                         )
                     )
                 )
             )
         )
 
-        val plan = TrainingPlan.fromSession(session = session, id = "plan-1")
+        val plan = TrainingPlan.fromSession(
+            session = session,
+            id = "plan-1",
+            scheduledDays = setOf(DayOfWeek.TUESDAY)
+        )
+        assertEquals(setOf(DayOfWeek.TUESDAY), plan.scheduledDays)
 
         val planExSection = plan.sections[0] as TrainingSection.ExerciseSection
         assertNotEquals("sec-ex", planExSection.id)
         assertNotEquals("ex-1", planExSection.exercises[0].id)
         assertNotEquals("ser-1", planExSection.exercises[0].series[0].id)
+        assertFalse(planExSection.exercises[0].series[0].isCompleted)
 
         val planBoulderSection = plan.sections[1] as TrainingSection.BoulderingSection
         assertNotEquals("sec-b", planBoulderSection.id)
@@ -246,6 +254,26 @@ class RoomRepositoryLogicTest {
         assertNotEquals("sec-hb", planHangSection.id)
         assertNotEquals("hb-1", planHangSection.exercises[0].id)
         assertNotEquals("ser-hb-1", planHangSection.exercises[0].series[0].id)
+        assertFalse(planHangSection.exercises[0].series[0].isCompleted)
+    }
+
+    @Test
+    fun `toBodyWeightHistory keeps latest entry per day sorted ascending`() {
+        val dec20Morning = epochMillis(2026, 12, 20) + 8 * 3600_000L
+        val dec20Evening = epochMillis(2026, 12, 20) + 20 * 3600_000L
+        val dec18 = epochMillis(2026, 12, 18) + 9 * 3600_000L
+
+        val mapped = listOf(
+            BodyWeightEntryEntity("1", "u1", 70.5f, dec20Morning),
+            BodyWeightEntryEntity("2", "u1", 69.8f, dec20Evening),
+            BodyWeightEntryEntity("3", "u1", 71.2f, dec18)
+        ).toBodyWeightHistory(zoneId = zoneUtc)
+
+        assertEquals(2, mapped.size)
+        assertEquals(LocalDate.of(2026, 12, 18), mapped[0].date)
+        assertEquals(71.2f, mapped[0].weightKg)
+        assertEquals(LocalDate.of(2026, 12, 20), mapped[1].date)
+        assertEquals(69.8f, mapped[1].weightKg)
     }
 
     @Test

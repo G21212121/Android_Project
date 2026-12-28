@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -97,15 +98,34 @@ class LocalUserSessionManager @Inject constructor(
                 )
             )
 
-            sampleProfile.bodyWeightKg?.let { bw ->
-                userDao.upsertBodyWeightEntry(
-                    BodyWeightEntryEntity(
-                        id = UUID.randomUUID().toString(),
-                        userId = DEFAULT_USER_ID,
-                        weightKg = bw,
-                        recordedAtMillis = now
+            val zoneId = ZoneId.systemDefault()
+            val sampleBodyWeightHistory = FakeProfileRepository.createSampleBodyWeightHistory()
+            if (sampleBodyWeightHistory.isNotEmpty()) {
+                sampleBodyWeightHistory.forEach { entry ->
+                    val recordedAtMillis = entry.date
+                        .atStartOfDay(zoneId)
+                        .toInstant()
+                        .toEpochMilli()
+                    userDao.upsertBodyWeightEntry(
+                        BodyWeightEntryEntity(
+                            id = UUID.randomUUID().toString(),
+                            userId = DEFAULT_USER_ID,
+                            weightKg = entry.weightKg,
+                            recordedAtMillis = recordedAtMillis
+                        )
                     )
-                )
+                }
+            } else {
+                sampleProfile.bodyWeightKg?.let { bw ->
+                    userDao.upsertBodyWeightEntry(
+                        BodyWeightEntryEntity(
+                            id = UUID.randomUUID().toString(),
+                            userId = DEFAULT_USER_ID,
+                            weightKg = bw,
+                            recordedAtMillis = now
+                        )
+                    )
+                }
             }
 
             userDao.upsertLocalSession(

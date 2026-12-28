@@ -40,8 +40,11 @@ data class TrainingSectionsBundle(
 
 fun UserEntity.toUserProfile(): UserProfile = UserProfile(
     username = username,
+    email = email,
     avatarUrl = avatarUri,
-    bodyWeightKg = bodyWeightKg
+    bodyWeightKg = bodyWeightKg,
+    isDarkTheme = isDarkTheme,
+    animationFps = animationFps
 )
 
 fun TrainingSession.toEntity(
@@ -65,6 +68,7 @@ fun TrainingPlan.toEntity(
     id = id,
     userId = userId,
     name = name,
+    scheduledDays = scheduledDays,
     createdAtMillis = createdAtMillis,
     updatedAtMillis = updatedAtMillis
 )
@@ -157,7 +161,8 @@ fun List<TrainingSection>.toEntitiesBundle(
                             seriesCount = item.seriesCount,
                             reps = item.reps,
                             durationSeconds = item.durationSeconds,
-                            weightKg = item.weightKg
+                            weightKg = item.weightKg,
+                            isCompleted = item.isCompleted
                         )
                     }
                 }
@@ -188,7 +193,8 @@ fun List<TrainingSection>.toEntitiesBundle(
                             seriesCount = item.seriesCount,
                             reps = item.reps,
                             durationSeconds = item.durationSeconds,
-                            weightKg = item.weightKg
+                            weightKg = item.weightKg,
+                            isCompleted = item.isCompleted
                         )
                     }
                 }
@@ -222,6 +228,7 @@ fun TrainingPlanWithDetails.toDomain(): TrainingPlan = TrainingPlan(
     id = plan.id,
     name = plan.name,
     sections = sections.sortedBy { it.section.orderIndex }.map { it.toDomain() },
+    scheduledDays = plan.scheduledDays,
     createdAtMillis = plan.createdAtMillis,
     updatedAtMillis = plan.updatedAtMillis
 )
@@ -296,5 +303,6 @@ private fun ExerciseSeriesEntity.toDomain(): ExerciseSeries = ExerciseSeries(
     seriesCount = seriesCount,
     reps = reps,
     durationSeconds = durationSeconds,
-    weightKg = weightKg
+    weightKg = weightKg,
+    isCompleted = isCompleted
 )

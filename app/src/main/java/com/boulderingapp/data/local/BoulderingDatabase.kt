@@ -3,7 +3,9 @@ package com.boulderingapp.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.room.withTransaction
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.boulderingapp.data.local.converter.BoulderingTypeConverters
 import com.boulderingapp.data.local.dao.TrainingContentDao
 import com.boulderingapp.data.local.dao.TrainingPlanDao
@@ -47,7 +49,7 @@ import com.boulderingapp.domain.model.TrainingSession
         HangboardExerciseEntity::class,
         ExerciseSeriesEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(BoulderingTypeConverters::class)
@@ -105,5 +107,12 @@ abstract class BoulderingDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "bouldering_app.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE training_plans ADD COLUMN scheduledDays TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE exercise_series ADD COLUMN isCompleted INTEGER NOT NULL DEFAULT 0")
+            }
+        }
     }
 }

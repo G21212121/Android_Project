@@ -9,6 +9,7 @@ import com.boulderingapp.domain.model.HangboardGripType
 import com.boulderingapp.domain.model.HangboardHand
 import com.boulderingapp.domain.model.MediaType
 import com.boulderingapp.domain.model.SendType
+import java.time.DayOfWeek
 
 class BoulderingTypeConverters {
 
@@ -74,6 +75,23 @@ class BoulderingTypeConverters {
             .mapNotNull { token ->
                 val trimmed = token.trim()
                 HangboardFinger.entries.firstOrNull { it.name == trimmed }
+            }
+            .toSet()
+    }
+
+    @TypeConverter
+    fun fromDayOfWeekSet(value: Set<DayOfWeek>): String =
+        DayOfWeek.entries
+            .filter { it in value }
+            .joinToString(separator = ",") { it.name }
+
+    @TypeConverter
+    fun toDayOfWeekSet(value: String): Set<DayOfWeek> {
+        if (value.isBlank()) return emptySet()
+        return value.split(",")
+            .mapNotNull { token ->
+                val trimmed = token.trim()
+                DayOfWeek.entries.firstOrNull { it.name == trimmed }
             }
             .toSet()
     }

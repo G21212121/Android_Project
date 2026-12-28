@@ -16,4 +16,6 @@ interface ProfileRepository {
     suspend fun updateBodyWeight(bodyWeightKg: Float?)
     suspend fun updateAvatar(avatarUrl: String)
     suspend fun resetAvatar()
+    suspend fun updateDarkTheme(isDarkTheme: Boolean)
+    suspend fun updateAnimationFps(animationFps: Int?)
 }

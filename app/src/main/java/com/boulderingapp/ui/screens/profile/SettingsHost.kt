@@ -39,14 +39,22 @@ class SettingsState(
         isVisible = false
     }
 
-    fun toggleTheme() {
-        isDarkTheme = !isDarkTheme
-        // TODO: Zapisz wybór motywu lokalnie w DataStore
+    fun applyPersisted(
+        isDarkTheme: Boolean,
+        animationFps: BackgroundAnimationFps
+    ) {
+        this.isDarkTheme = isDarkTheme
+        this.animationFps = animationFps
+    }
+
+    fun toggleTheme(): Boolean {
+        val next = !isDarkTheme
+        isDarkTheme = next
+        return next
     }
 
     fun updateAnimationFps(fps: BackgroundAnimationFps) {
         animationFps = fps
-        // TODO: Zapisz ustawienie animacji tła lokalnie w DataStore
     }
 }
 
@@ -66,19 +74,26 @@ fun rememberSettingsState(
 fun SettingsHost(
     state: SettingsState,
     onChangePasswordClick: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onDarkThemeChanged: (Boolean) -> Unit = {},
+    onAnimationFpsChanged: (BackgroundAnimationFps) -> Unit = {}
 ) {
     if (state.isVisible) {
         SettingsDialog(
             isDarkTheme = state.isDarkTheme,
             animationFps = state.animationFps,
             onDismiss = state::dismiss,
-            onToggleTheme = state::toggleTheme,
-            onAnimationFpsSelected = state::updateAnimationFps,
+            onToggleTheme = {
+                val next = state.toggleTheme()
+                onDarkThemeChanged(next)
+            },
+            onAnimationFpsSelected = { fps ->
+                state.updateAnimationFps(fps)
+                onAnimationFpsChanged(fps)
+            },
             onChangePasswordClick = onChangePasswordClick,
             onLogOutClick = {
                 state.dismiss()
-                // TODO: FirebaseAuth.getInstance().signOut()
                 onLogout()
             }
         )

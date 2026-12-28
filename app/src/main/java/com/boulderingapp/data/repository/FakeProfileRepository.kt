@@ -67,6 +67,14 @@ class FakeProfileRepository @Inject constructor() : ProfileRepository {
         _userProfile.update { it.copy(avatarUrl = null) }
     }
 
+    override suspend fun updateDarkTheme(isDarkTheme: Boolean) {
+        _userProfile.update { it.copy(isDarkTheme = isDarkTheme) }
+    }
+
+    override suspend fun updateAnimationFps(animationFps: Int?) {
+        _userProfile.update { it.copy(animationFps = animationFps) }
+    }
+
     companion object {
         private val PYRAMID_GRADES = ClimbGrade.entries.filter { it != ClimbGrade.UNKNOWN }
 

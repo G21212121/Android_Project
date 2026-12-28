@@ -250,7 +250,12 @@ enum class BackgroundAnimationFps(val label: String, val fps: Int?) {
     OFF("Off", null),
     FPS_30("30 FPS", 30),
     FPS_60("60 FPS", 60),
-    FPS_120("120 FPS", 120)
+    FPS_120("120 FPS", 120);
+
+    companion object {
+        fun fromFps(fps: Int?): BackgroundAnimationFps =
+            entries.firstOrNull { it.fps == fps } ?: FPS_60
+    }
 }
 
 object BoulderingTheme {

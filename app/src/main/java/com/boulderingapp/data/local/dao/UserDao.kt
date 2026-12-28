@@ -98,6 +98,18 @@ interface UserDao {
     @Query("SELECT * FROM body_weight_history WHERE userId = :userId ORDER BY recordedAtMillis DESC")
     fun observeBodyWeightHistory(userId: String): Flow<List<BodyWeightEntryEntity>>
 
+    @Query(
+        """
+        DELETE FROM body_weight_history
+        WHERE userId = :userId AND recordedAtMillis >= :startMillis AND recordedAtMillis < :endMillis
+        """
+    )
+    suspend fun deleteBodyWeightEntriesInRange(
+        userId: String,
+        startMillis: Long,
+        endMillis: Long
+    )
+
     @Query("DELETE FROM body_weight_history WHERE id = :entryId")
     suspend fun deleteBodyWeightEntry(entryId: String)
 }
