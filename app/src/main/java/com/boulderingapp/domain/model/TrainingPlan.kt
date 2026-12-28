@@ -79,42 +79,31 @@ data class TrainingPlan(
                 val keptSectionNote = section.note.takeIf { section.isNotePinned }
                 when (section) {
                     is TrainingSection.ExerciseSection -> section.copy(
-                        id = UUID.randomUUID().toString(),
                         note = keptSectionNote,
                         isNotePinned = keptSectionNote != null,
                         exercises = section.exercises.map { exercise ->
                             val keptExerciseNote = exercise.note.takeIf { exercise.isNotePinned }
                             exercise.copy(
-                                id = UUID.randomUUID().toString(),
                                 note = keptExerciseNote,
-                                isNotePinned = keptExerciseNote != null,
-                                series = exercise.series.map {
-                                    it.copy(id = UUID.randomUUID().toString())
-                                }
+                                isNotePinned = keptExerciseNote != null
                             )
                         }
                     )
 
                     is TrainingSection.BoulderingSection -> section.copy(
-                        id = UUID.randomUUID().toString(),
                         note = keptSectionNote,
                         isNotePinned = keptSectionNote != null,
                         routes = emptyList()
                     )
 
                     is TrainingSection.HangboardSection -> section.copy(
-                        id = UUID.randomUUID().toString(),
                         note = keptSectionNote,
                         isNotePinned = keptSectionNote != null,
                         exercises = section.exercises.map { hang ->
                             val keptHangNote = hang.note.takeIf { hang.isNotePinned }
                             hang.copy(
-                                id = UUID.randomUUID().toString(),
                                 note = keptHangNote,
-                                isNotePinned = keptHangNote != null,
-                                series = hang.series.map {
-                                    it.copy(id = UUID.randomUUID().toString())
-                                }
+                                isNotePinned = keptHangNote != null
                             )
                         }
                     )
